@@ -14,6 +14,7 @@
 | 健康检查 | GET | `/api/health` | 检查后端服务是否运行 |
 | 标签配置 | GET | `/api/tags` | 获取标签组配置，用于渲染多选标签 |
 | 饭局决策 | POST | `/api/decide` | 主接口，提交用户输入和标签，返回完整决策结果 |
+| 体检单店 | POST | `/api/diagnose` | 分析指定餐厅与当前饭局的适配度 |
 
 **Base URL**: 默认 `http://localhost:8000`，部署时由运维提供。
 
@@ -169,6 +170,7 @@
 | downgradeSuggestions | array | 复核降级建议列表 |
 | timing | object | 耗时统计 |
 | dataDisclaimer | string | 数据合规声明 |
+| counterfactualExplanations | array | 反事实解释列表，展示"如果偏好变化，推荐是否变化" |
 
 ### mealIntent 饭局画像
 
@@ -546,6 +548,45 @@
 |---------|---------|------|
 | 合规声明 | `dataDisclaimer` | 页面底部固定展示，不可省略 |
 
+### 15. 反事实解释（新增）
+
+|| 页面元素 | 绑定字段 | 说明 |
+||---------|---------|------|
+|| 反事实场景列表 | `counterfactualExplanations` | 可选展示，数组，每项代表一个"如果偏好变化"的场景 |
+|| 场景标题 | `counterfactualExplanations[].scenario` | 场景名称，如"如果你更重视味道" |
+|| 意图变化 | `counterfactualExplanations[].changedIntent` | 显示与原始意图的差异（新增的 priorityAspects、avoidRisks 等） |
+|| 变化前首选 | `counterfactualExplanations[].topRestaurantBefore` | 原始排名第一的餐厅（id/name/score） |
+|| 变化后首选 | `counterfactualExplanations[].topRestaurantAfter` | 反事实场景下排名第一的餐厅（id/name/score） |
+|| 排名是否变化 | `counterfactualExplanations[].rankingChanged` | 布尔值，Top 3 是否变化 |
+|| 摘要 | `counterfactualExplanations[].summary` | 基于权重/分数变化的自然语言摘要 |
+|| 关键原因 | `counterfactualExplanations[].keyReason` | 排名变化的关键原因 |
+|| 变化后 Top 3 | `counterfactualExplanations[].top3After` | 反事实场景下的前三名列表 |
+
+> **NoCode 说明**：`counterfactualExplanations` 为新增字段，**不影响已有字段绑定**。前端可选择性展示此模块，建议放在推荐结果下方作为"推荐稳定性说明"。
+
+#### counterfactualExplanations 子结构
+
+```json
+{
+  "counterfactualExplanations": [
+    {
+      "scenario": "如果你更重视味道",
+      "changedIntent": {
+        "priorityAspectsAdded": ["consistency", "ingredient", "taste"]
+      },
+      "topRestaurantBefore": { "id": "", "name": "", "score": 0 },
+      "topRestaurantAfter": { "id": "", "name": "", "score": 0 },
+      "rankingChanged": true,
+      "summary": "如果你更重视味道，权重最高的维度变为...",
+      "keyReason": "因为口味和食材权重上升，评分体系重新计算后排名发生了变化",
+      "top3After": [
+        { "id": "", "name": "", "score": 0 }
+      ]
+    }
+  ]
+}
+```
+
 完整文案：
 
 > ⚠️ 本 demo 使用合成餐饮数据，不使用真实美团/大众点评评论，不爬取平台数据，不代表真实消费建议，也不声称能判断真实商家好坏。真实落地需要接入平台授权评论、商家菜单、排队拿号、团购套餐、用户授权反馈和真实时间序列数据。
@@ -699,3 +740,94 @@
 8. **restaurant 各风险字段**取值范围为："none" / "low" / "medium" / "high" / "extreme"（仅 waitingRisk 有 extreme）
 9. **recentTrend 取值范围**："rising" / "stable" / "declining" / "volatile"
 10. **intentMatchScore 为百分制**（0-100），由 decisionScore 映射而来
+
+---
+
+## 十三、POST /api/diagnose — 体检单店
+
+> **新增接口**：与 `/api/decide` 完全独立，不影响已有接口和字段。
+
+### 定位
+
+针对指定餐厅，基于用户饭局画像生成适配分析。回答"这家店适不适合我这次饭局"。
+
+**注意**：本接口基于合成数据，不声称真实体检真实商家。
+
+### 请求
+
+```json
+{
+  "restaurantId": "r03",
+  "userInput": "约会，不想排队，环境安静点",
+  "selectedTags": []
+}
+```
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| restaurantId | string | 是 | 餐厅ID，来自 restaurants.json 的 id 字段 |
+| userInput | string | 否 | 用户自然语言输入 |
+| selectedTags | array | 否 | 用户选择的标签列表，格式与 /api/decide 相同 |
+
+### 响应
+
+```json
+{
+  "restaurant": {},
+  "mealIntent": {},
+  "fitScore": 3.45,
+  "suitableFor": [],
+  "notSuitableFor": [],
+  "strengths": [],
+  "risks": [],
+  "waitAdvice": "",
+  "dishAdvice": {},
+  "packageAdvice": {},
+  "finalAdvice": "",
+  "dataDisclaimer": ""
+}
+```
+
+### 字段说明
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| restaurant | object | 精简后的餐厅信息（不含 reviews 等大体积字段） |
+| mealIntent | object | 饭局画像（由 parse_meal_intent 生成） |
+| fitScore | float | 适配度评分（0-5，由 score_restaurant 统一算法计算） |
+| suitableFor | string[] | 适配维度列表，基于评分和权重变化 |
+| notSuitableFor | string[] | 不适配维度列表，基于评分和约束检查 |
+| strengths | string[] | 优势列表（全维度高分项） |
+| risks | string[] | 风险列表（等位/网红溢价/预制菜/刷评风险） |
+| waitAdvice | string | 等位建议（基于餐厅 waitingRisk 和用户 waitToleranceMinutes） |
+| dishAdvice | object | 点菜建议（复用 dish_advisor，含推荐菜/慎点菜/饮食提醒/点菜策略） |
+| packageAdvice | object | 套餐推荐（来自 dish_advisor 的 recommendedPackage） |
+| finalAdvice | string | 综合建议（基于适配度/硬约束/风险/优势生成，非固定文案） |
+| dataDisclaimer | string | 数据合规声明 |
+
+### dishAdvice 子结构
+
+```json
+{
+  "recommendedDishes": [{"name": "", "reason": ""}],
+  "riskyDishes": [{"name": "", "reason": ""}],
+  "dietWarnings": [],
+  "orderingStrategy": ""
+}
+```
+
+### NoCode 展示建议
+
+| 页面元素 | 绑定字段 | 说明 |
+|---------|---------|------|
+| 餐厅名 | `restaurant.name` | 标题 |
+| 适配度评分 | `fitScore` | 可转为百分制显示（fitScore / 5 * 100） |
+| 适配标签 | `suitableFor` | 绿色标签列表 |
+| 不适配标签 | `notSuitableFor` | 红色标签列表 |
+| 优势 | `strengths` | 蓝色标签列表 |
+| 风险 | `risks` | 橙色警告列表 |
+| 等位建议 | `waitAdvice` | 文本展示 |
+| 推荐菜 | `dishAdvice.recommendedDishes` | 列表，展示 name + reason |
+| 慎点菜 | `dishAdvice.riskyDishes` | 列表，展示 name + reason |
+| 综合建议 | `finalAdvice` | 文本展示，可高亮关键信息 |
+| 合规声明 | `dataDisclaimer` | 页面底部固定展示 |

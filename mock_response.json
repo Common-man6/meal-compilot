@@ -786,6 +786,15 @@
       "downgraded_count": 2
     },
     {
+      "step": "counterfactual",
+      "detail": "反事实解释生成完成，4 个场景",
+      "timestamp": 1746355200.52,
+      "usedTool": "CounterfactualTool",
+      "inputSummary": "scene=date",
+      "outputSummary": "4 scenarios",
+      "durationMs": 18
+    },
+    {
       "step": "review_decision",
       "detail": "预审完成，通过: True",
       "timestamp": 1746355200.55,
@@ -843,5 +852,105 @@
     "intentParsingMs": 100,
     "rankingMs": 650
   },
-  "dataDisclaimer": "⚠️ 本 demo 使用合成餐饮数据，不使用真实美团/大众点评评论，不爬取平台数据，不代表真实消费建议，也不声称能判断真实商家好坏。真实落地需要接入平台授权评论、商家菜单、排队拿号、团购套餐、用户授权反馈和真实时间序列数据。"
+  "dataDisclaimer": "⚠️ 本 demo 使用合成餐饮数据，不使用真实美团/大众点评评论，不爬取平台数据，不代表真实消费建议，也不声称能判断真实商家好坏。真实落地需要接入平台授权评论、商家菜单、排队拿号、团购套餐、用户授权反馈和真实时间序列数据。",
+  "counterfactualExplanations": [
+    {
+      "scenario": "如果你更重视味道",
+      "changedIntent": {
+        "priorityAspectsAdded": ["consistency", "ingredient", "taste"]
+      },
+      "topRestaurantBefore": {
+        "id": "rest_001",
+        "name": "云栖花舍",
+        "score": 82.5
+      },
+      "topRestaurantAfter": {
+        "id": "rest_015",
+        "name": "老陈味馆",
+        "score": 86.3
+      },
+      "rankingChanged": true,
+      "summary": "如果你更重视味道，权重最高的维度变为口味、食材、稳定性，首选从「云栖花舍」(评分 82.50) 变为「老陈味馆」(评分 86.30)。",
+      "keyReason": "因为口味和食材权重上升，评分体系重新计算后排名发生了变化",
+      "top3After": [
+        {"id": "rest_015", "name": "老陈味馆", "score": 86.3},
+        {"id": "rest_023", "name": "巷口小馆", "score": 84.7},
+        {"id": "rest_001", "name": "云栖花舍", "score": 80.1}
+      ]
+    },
+    {
+      "scenario": "如果你更重视拍照出片",
+      "changedIntent": {
+        "priorityAspectsAdded": ["environment", "photo"],
+        "photoNeed": "important"
+      },
+      "topRestaurantBefore": {
+        "id": "rest_001",
+        "name": "云栖花舍",
+        "score": 82.5
+      },
+      "topRestaurantAfter": {
+        "id": "rest_008",
+        "name": "花间集",
+        "score": 88.9
+      },
+      "rankingChanged": true,
+      "summary": "如果你更重视拍照出片，权重最高的维度变为拍照社交、环境，首选从「云栖花舍」(评分 82.50) 变为「花间集」(评分 88.90)。",
+      "keyReason": "因为拍照社交和环境权重上升，评分体系重新计算后排名发生了变化",
+      "top3After": [
+        {"id": "rest_008", "name": "花间集", "score": 88.9},
+        {"id": "rest_001", "name": "云栖花舍", "score": 85.2},
+        {"id": "rest_042", "name": "拾光咖啡", "score": 83.1}
+      ]
+    },
+    {
+      "scenario": "如果你完全不想排队",
+      "changedIntent": {
+        "avoidRisksAdded": ["long_queue"],
+        "waitToleranceMinutes": 15
+      },
+      "topRestaurantBefore": {
+        "id": "rest_001",
+        "name": "云栖花舍",
+        "score": 82.5
+      },
+      "topRestaurantAfter": {
+        "id": "rest_001",
+        "name": "云栖花舍",
+        "score": 81.2
+      },
+      "rankingChanged": false,
+      "summary": "如果你完全不想排队，权重最高的维度变为口味、环境、服务，前三排名没有变化，说明当前首选对这种偏好变化比较稳定。",
+      "keyReason": "虽然口味和环境权重上升，但当前首选在这些维度表现已经较好，排名未变",
+      "top3After": [
+        {"id": "rest_001", "name": "云栖花舍", "score": 81.2},
+        {"id": "rest_015", "name": "老陈味馆", "score": 79.8},
+        {"id": "rest_033", "name": "简素食坊", "score": 78.5}
+      ]
+    },
+    {
+      "scenario": "如果预算放宽到 200 元",
+      "changedIntent": {
+        "budgetMax": 200
+      },
+      "topRestaurantBefore": {
+        "id": "rest_001",
+        "name": "云栖花舍",
+        "score": 82.5
+      },
+      "topRestaurantAfter": {
+        "id": "rest_055",
+        "name": "璞玉轩",
+        "score": 87.6
+      },
+      "rankingChanged": true,
+      "summary": "如果预算放宽到 200 元，权重最高的维度变为口味、环境、服务，首选从「云栖花舍」(评分 82.50) 变为「璞玉轩」(评分 87.60)。",
+      "keyReason": "因为预算匹配权重调整，人均较高但环境更好的店评分上升，排名发生了变化",
+      "top3After": [
+        {"id": "rest_055", "name": "璞玉轩", "score": 87.6},
+        {"id": "rest_001", "name": "云栖花舍", "score": 83.4},
+        {"id": "rest_019", "name": "澜庭叙", "score": 81.9}
+      ]
+    }
+  ]
 }

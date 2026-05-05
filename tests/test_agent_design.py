@@ -61,6 +61,7 @@ class TestAgentTraceCompleteness:
         "extract_signals",
         "build_weights",
         "score_and_rank",
+        "counterfactual",
         "review_decision",
         "dish_advice",
         "plan_b",

@@ -18,12 +18,13 @@ from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from services.agent import decide_meal
 from services.tag_registry import get_nocode_tag_config, normalize_selected_tags
+from services.diagnose import diagnose_restaurant
 
 
 # ============================================================
@@ -151,6 +152,9 @@ def _slim_api_response(raw: dict) -> dict:
     # 16. dataDisclaimer — 合规声明
     result["dataDisclaimer"] = DATA_DISCLAIMER
 
+    # 17. counterfactualExplanations — 反事实解释
+    result["counterfactualExplanations"] = raw.get("counterfactualExplanations", [])
+
     return result
 
 
@@ -187,10 +191,23 @@ API_DESCRIPTION = """
 所有数据均为合成虚构数据，不使用真实美团/大众点评评论，不爬取平台数据，不代表真实消费建议。
 """
 
+class Utf8JSONResponse(JSONResponse):
+    """确保 JSON 响应 Content-Type 包含 charset=utf-8 的自定义响应类。
+
+    Starlette 默认 JSONResponse 的 media_type 为 'application/json'，
+    不含 charset。在某些 Windows 环境（cp936 系统编码）下，
+    Swagger UI / 浏览器可能以非 UTF-8 解读响应体，导致中文乱码。
+    此类将 media_type 设为 'application/json; charset=utf-8'，
+    显式告知客户端响应体为 UTF-8 编码。
+    """
+    media_type = "application/json; charset=utf-8"
+
+
 app = FastAPI(
     title="饭局决策 Copilot",
     description=API_DESCRIPTION,
     version="2.0.0",
+    default_response_class=Utf8JSONResponse,
     contact={
         "name": "Meal Decision Copilot",
     },
@@ -358,6 +375,74 @@ async def decide(request: DecideRequest):
     )
 
     return _slim_api_response(result)
+
+
+# ============================================================
+# 体检单店接口
+# ============================================================
+
+class DiagnoseRequest(BaseModel):
+    """体检请求模型"""
+    restaurantId: str = Field(
+        description="餐厅ID，如 'r03'",
+        examples=["r03"],
+    )
+    userInput: str = Field(
+        default="",
+        description="用户自然语言输入，如：'约会，不想排队，环境安静点'",
+        examples=["约会，不想排队，环境安静点"],
+    )
+    selectedTags: List[Any] = Field(
+        default=[],
+        description=(
+            "用户选择的标签列表，支持两种格式：\n"
+            "旧格式（纯字符串）：['约会推荐', '不想排队']\n"
+            "新格式（结构化对象）：[{\"group\": \"scene\", \"value\": \"date\", \"label\": \"约会\"}]"
+        ),
+        examples=[
+            [{"group": "scene", "value": "date", "label": "约会"}],
+        ],
+    )
+
+
+@app.post("/api/diagnose", tags=["体检"])
+async def diagnose(request: DiagnoseRequest):
+    """
+    体检单店接口 — 分析指定餐厅与当前饭局的适配度。
+
+    接收餐厅ID和用户需求，返回该餐厅的适配分析，包括：
+    - fitScore：适配度评分（0-5，由 score_restaurant 计算）
+    - suitableFor：适配维度列表
+    - notSuitableFor：不适配维度列表
+    - strengths：优势列表
+    - risks：风险列表
+    - waitAdvice：等位建议
+    - dishAdvice：点菜建议
+    - packageAdvice：套餐建议
+    - finalAdvice：综合建议
+
+    **注意**：本接口基于合成数据，不声称真实体检真实商家。
+    """
+    from services.intent_parser import parse_meal_intent
+
+    # 查找餐厅
+    restaurant = next((r for r in RESTAURANTS if r.get("id") == request.restaurantId), None)
+    if not restaurant:
+        return {"error": f"未找到ID为 '{request.restaurantId}' 的餐厅", "restaurantId": request.restaurantId}
+
+    # 将 selectedTags 统一 normalize
+    normalized_tags = normalize_selected_tags(request.selectedTags) if request.selectedTags else []
+
+    # 解析饭局画像（复用 parse_meal_intent）
+    meal_intent = parse_meal_intent(
+        request.userInput,
+        normalized_tags if normalized_tags else request.selectedTags,
+    )
+
+    # 体检（复用 score_restaurant + dish_advisor + reviewer）
+    result = diagnose_restaurant(restaurant, meal_intent)
+
+    return result
 
 
 # ============================================================

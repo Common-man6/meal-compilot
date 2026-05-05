@@ -677,6 +677,98 @@ POST /api/decide
 
 ---
 
+### 4. 体检单店
+
+```
+POST /api/diagnose
+```
+
+针对指定餐厅，基于用户饭局画像生成适配分析。回答"这家店适不适合我这次饭局"。
+
+> **注意**：本接口基于合成数据，不声称真实体检真实商家。与 `/api/decide` 完全独立，不影响已有接口。
+
+**请求体**：
+
+| 字段 | 类型 | 必填 | 默认值 | 说明 |
+|------|------|------|--------|------|
+| restaurantId | string | 是 | — | 餐厅ID，来自 restaurants.json 的 id 字段 |
+| userInput | string | 否 | "" | 用户自然语言输入 |
+| selectedTags | array | 否 | [] | 用户选择的标签列表（格式与 /api/decide 相同） |
+
+**请求示例**：
+
+```json
+{
+  "restaurantId": "r03",
+  "userInput": "约会，不想排队，环境安静点",
+  "selectedTags": []
+}
+```
+
+**响应**：
+
+```json
+{
+  "restaurant": {
+    "id": "r03",
+    "name": "粤海阁·精致粤菜",
+    "cuisine": "中餐-粤菜",
+    "avgPrice": 180,
+    "waitingRisk": "medium",
+    "..."
+  },
+  "mealIntent": {
+    "scene": "date",
+    "priorityAspects": ["environment", "taste"],
+    "avoidRisks": ["long_queue"],
+    "..."
+  },
+  "fitScore": 3.45,
+  "suitableFor": [
+    "环境评分较高（0.8），符合你的environment优先需求"
+  ],
+  "notSuitableFor": [
+    "人均 180 元，超出你 150 元预算较多"
+  ],
+  "strengths": [
+    "环境突出（0.8）",
+    "口味突出（0.7）"
+  ],
+  "risks": [
+    "等位风险：中等"
+  ],
+  "waitAdvice": "该店有一定等位可能性，建议错峰前往。",
+  "dishAdvice": {
+    "recommendedDishes": [{"name": "招牌虾饺", "reason": "口味评分高，符合味道优先"}],
+    "riskyDishes": [{"name": "避风塘炒蟹", "reason": "含海鲜，有过敏风险"}],
+    "dietWarnings": [],
+    "orderingStrategy": "建议2人点3-4道菜..."
+  },
+  "packageAdvice": {},
+  "finalAdvice": "对于你的约会场景，「粤海阁·精致粤菜」适配度中等（评分 3.45），需注意：等位风险：中等。优势方面，环境评分较高（0.8），符合你的environment优先需求。",
+  "dataDisclaimer": "⚠️ 本分析基于合成餐饮数据..."
+}
+```
+
+**响应字段说明**：
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| restaurant | object | 精简后的餐厅信息（不含 reviews 等大体积字段） |
+| mealIntent | object | 饭局画像（由 parse_meal_intent 生成） |
+| fitScore | float | 适配度评分（0-5，由 score_restaurant 统一算法计算，非独立公式） |
+| suitableFor | string[] | 适配维度列表，基于评分和权重变化 |
+| notSuitableFor | string[] | 不适配维度列表，基于评分和约束检查 |
+| strengths | string[] | 优势列表（全维度高分项，不限用户优先维度） |
+| risks | string[] | 风险列表（等位/网红溢价/预制菜/刷评风险） |
+| waitAdvice | string | 等位建议（基于 waitingRisk 和 waitToleranceMinutes） |
+| dishAdvice | object | 点菜建议（复用 dish_advisor） |
+| packageAdvice | object | 套餐推荐 |
+| finalAdvice | string | 综合建议（基于适配度/硬约束/风险/优势，非固定文案） |
+| dataDisclaimer | string | 数据合规声明 |
+
+---
+
 ### 响应字段详细说明
 
 #### mealIntent — 饭局画像
@@ -978,6 +1070,65 @@ GET /api/tags
 | fallback | LLM 失败则整体失败 | LLM 失败自动回退规则模式，结果仍然可用 |
 
 详细设计文档请参见 [docs/agent_design.md](docs/agent_design.md)。
+
+---
+
+## 反事实解释
+
+反事实解释用于回答"如果用户更重视味道/拍照/低等待/预算变化，推荐是否会改变"。它不是 LLM 编造的解释，而是通过改变 mealIntent、重新生成 weightProfile、重新调用 score_restaurant 得到结果，用来体现系统的可解释性和动态决策能力。
+
+### 设计原则
+
+1. **真实重算**：每个反事实场景都通过修改 mealIntent → `build_weight_profile()` → `rank_restaurants()` 完整重算，不使用独立评分公式
+2. **LLM 不直接排名**：反事实排名与主流程一样由 ScoringTool + RankingTool 的统一算法决定，LLM 不参与
+3. **不硬编码结果**：不按餐厅 name/id 预设任何排名变化
+4. **解释有依据**：summary 和 keyReason 基于权重和分数变化生成，不是固定文案
+
+### 默认场景
+
+| 场景 | 修改内容 |
+|------|----------|
+| 如果你更重视味道 | priorityAspects 增加 taste / ingredient / consistency |
+| 如果你更重视拍照出片 | priorityAspects 增加 photo / environment，photoNeed = important |
+| 如果你完全不想排队 | avoidRisks 增加 long_queue，waitToleranceMinutes = 15 |
+| 如果预算变化 | budgetMax +50 或加入人均100限制 |
+
+### 输出结构
+
+```json
+{
+  "counterfactualExplanations": [
+    {
+      "scenario": "如果你更重视味道",
+      "changedIntent": {
+        "priorityAspectsAdded": ["consistency", "ingredient", "taste"]
+      },
+      "topRestaurantBefore": {
+        "id": "xxx",
+        "name": "xxx",
+        "score": 85.2
+      },
+      "topRestaurantAfter": {
+        "id": "yyy",
+        "name": "yyy",
+        "score": 88.1
+      },
+      "rankingChanged": true,
+      "summary": "如果你更重视味道，权重最高的维度变为口味、食材、稳定性，首选从「A店」(评分 85.20) 变为「B店」(评分 88.10)。",
+      "keyReason": "因为口味和食材权重上升，评分体系重新计算后排名发生了变化",
+      "top3After": [
+        {"id": "yyy", "name": "yyy", "score": 88.1},
+        {"id": "zzz", "name": "zzz", "score": 86.5},
+        {"id": "xxx", "name": "xxx", "score": 84.3}
+      ]
+    }
+  ]
+}
+```
+
+### NoCode 对接
+
+`counterfactualExplanations` 是 `/api/decide` 新增字段，**不影响已有字段绑定**。NoCode 前端可选择性展示此字段，无需重新绑定已有字段。
 
 ---
 

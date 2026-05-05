@@ -1,0 +1,1128 @@
+﻿{
+    "mealIntent":  {
+                       "scene":  "date",
+                       "budgetMax":  null,
+                       "partySize":  2,
+                       "cuisinePreference":  [
+
+                                             ],
+                       "dietConstraints":  [
+
+                                           ],
+                       "priorityAspects":  [
+                                               "environment"
+                                           ],
+                       "toleratedWeaknesses":  [
+
+                                               ],
+                       "avoidRisks":  [
+                                          "long_queue"
+                                      ],
+                       "waitToleranceMinutes":  15,
+                       "distanceToleranceMinutes":  null,
+                       "distanceConcerned":  false,
+                       "locationPreference":  null,
+                       "photoNeed":  "nice_to_have",
+                       "riskTolerance":  "low",
+                       "needsDishAdvice":  true,
+                       "needsPlanB":  true,
+                       "needsPackageAdvice":  false,
+                       "wantsLocal":  false,
+                       "conflictPoints":  [
+
+                                          ],
+                       "explicitConstraints":  [
+                                                   "wait",
+                                                   "no_queue"
+                                               ],
+                       "softPreferences":  [
+                                               "environment"
+                                           ],
+                       "unspecifiedAspects":  [
+                                                  "budget",
+                                                  "distance"
+                                              ]
+                   },
+    "weightProfile":  {
+                          "weights":  {
+                                          "platform_rating":  0.5,
+                                          "taste_score":  1.0,
+                                          "ingredient_score":  0.7,
+                                          "consistency_score":  0.96,
+                                          "environment_score":  1.56,
+                                          "service_score":  0.66,
+                                          "value_score":  0.6,
+                                          "photo_social_score":  0.8,
+                                          "waiting_risk":  4.65,
+                                          "distance_minutes":  0.3,
+                                          "influencer_hype_risk":  0.6,
+                                          "prepared_food_risk":  0.45,
+                                          "recent_trend":  0.6,
+                                          "budget_match":  0.6,
+                                          "diet_constraint_match":  0.5
+                                      },
+                          "explanations":  [
+                                               {
+                                                   "reason":  "æ¨ä¼å\u0085ãç¯å¢ã",
+                                                   "affected_weights":  [
+                                                                            "ç¯å¢è¯å",
+                                                                            "æå¡è¯å",
+                                                                            "æç\u0085§ç¤¾äº¤è¯å"
+                                                                        ],
+                                                   "direction":  "boost"
+                                               },
+                                               {
+                                                   "reason":  "æ¨è§é¿ãæéãé£é©",
+                                                   "affected_weights":  [
+                                                                            "ç­ä½é£é©"
+                                                                        ],
+                                                   "direction":  "boost"
+                                               },
+                                               {
+                                                   "reason":  "ä¸æ³æé",
+                                                   "affected_weights":  [
+                                                                            "ç­ä½é£é©"
+                                                                        ],
+                                                   "direction":  "boost"
+                                               },
+                                               {
+                                                   "reason":  "æç\u0085§æä¸å®éæ±",
+                                                   "affected_weights":  [
+                                                                            "æç\u0085§ç¤¾äº¤è¯å"
+                                                                        ],
+                                                   "direction":  "boost"
+                                               },
+                                               {
+                                                   "reason":  "é£é©å®¹å¿åº¦ãlowã",
+                                                   "affected_weights":  [
+                                                                            "ç½çº¢æº¢ä»·é£é©",
+                                                                            "é¢å¶èé£é©",
+                                                                            "ç­ä½é£é©",
+                                                                            "è¿æè¶å¿"
+                                                                        ],
+                                                   "direction":  "boost"
+                                               },
+                                               {
+                                                   "reason":  "åºæ¯ä¸ºãçº¦ä¼ãï¼è¾\u0085å©è°æï¼",
+                                                   "affected_weights":  [
+                                                                            "ç¯å¢è¯å",
+                                                                            "æå¡è¯å",
+                                                                            "ç¨³å®æ§è¯å"
+                                                                        ],
+                                                   "direction":  "adjust"
+                                               }
+                                           ]
+                      },
+    "platformRanking":  [
+                            {
+                                "restaurant":  {
+                                                   "id":  "r63",
+                                                   "name":  "èè¯­åå¡",
+                                                   "cuisine":  "åå¡çç¹",
+                                                   "area":  "ç¿ æ¹ç",
+                                                   "avgPrice":  267,
+                                                   "distanceMinutes":  18,
+                                                   "platformRating":  4.9,
+                                                   "reviewCount":  4323,
+                                                   "tags":  [
+                                                                "ç½çº¢åº",
+                                                                "æç\u0085§åºç"
+                                                            ],
+                                                   "tasteScore":  3.1,
+                                                   "ingredientScore":  3.5,
+                                                   "consistencyScore":  3.7,
+                                                   "environmentScore":  4.7,
+                                                   "serviceScore":  3.6,
+                                                   "valueScore":  2.9,
+                                                   "photoSocialScore":  4.8,
+                                                   "waitingRisk":  "high",
+                                                   "fakeReviewRisk":  "none",
+                                                   "influencerHypeRisk":  "high",
+                                                   "preparedFoodRisk":  "none",
+                                                   "recentTrend":  "volatile"
+                                               },
+                                "rank":  1,
+                                "score":  4.9
+                            },
+                            {
+                                "restaurant":  {
+                                                   "id":  "r65",
+                                                   "name":  "éé¼é",
+                                                   "cuisine":  "ä¸­é¤-ç²¤è",
+                                                   "area":  "å®½çªå··",
+                                                   "avgPrice":  224,
+                                                   "distanceMinutes":  28,
+                                                   "platformRating":  4.9,
+                                                   "reviewCount":  4453,
+                                                   "tags":  [
+                                                                "ç½çº¢åº",
+                                                                "æç\u0085§åºç"
+                                                            ],
+                                                   "tasteScore":  3.8,
+                                                   "ingredientScore":  3.7,
+                                                   "consistencyScore":  3.9,
+                                                   "environmentScore":  4.8,
+                                                   "serviceScore":  3.2,
+                                                   "valueScore":  3.4,
+                                                   "photoSocialScore":  4.8,
+                                                   "waitingRisk":  "high",
+                                                   "fakeReviewRisk":  "none",
+                                                   "influencerHypeRisk":  "high",
+                                                   "preparedFoodRisk":  "none",
+                                                   "recentTrend":  "volatile"
+                                               },
+                                "rank":  2,
+                                "score":  4.9
+                            },
+                            {
+                                "restaurant":  {
+                                                   "id":  "r01",
+                                                   "name":  "äºæ è±è",
+                                                   "cuisine":  "è¥¿é¤",
+                                                   "area":  "ææ¾éåå",
+                                                   "avgPrice":  205,
+                                                   "distanceMinutes":  21,
+                                                   "platformRating":  4.8,
+                                                   "reviewCount":  3699,
+                                                   "tags":  [
+                                                                "ç½çº¢åº",
+                                                                "æç\u0085§åºç"
+                                                            ],
+                                                   "tasteScore":  3.5,
+                                                   "ingredientScore":  3.8,
+                                                   "consistencyScore":  3.8,
+                                                   "environmentScore":  4.7,
+                                                   "serviceScore":  3.5,
+                                                   "valueScore":  3.5,
+                                                   "photoSocialScore":  4.6,
+                                                   "waitingRisk":  "high",
+                                                   "fakeReviewRisk":  "none",
+                                                   "influencerHypeRisk":  "high",
+                                                   "preparedFoodRisk":  "none",
+                                                   "recentTrend":  "stable"
+                                               },
+                                "rank":  3,
+                                "score":  4.8
+                            },
+                            {
+                                "restaurant":  {
+                                                   "id":  "r03",
+                                                   "name":  "ççå\u0085å½±",
+                                                   "cuisine":  "åå¡çç¹",
+                                                   "area":  "ç¿ æ¹ç",
+                                                   "avgPrice":  219,
+                                                   "distanceMinutes":  19,
+                                                   "platformRating":  4.8,
+                                                   "reviewCount":  3400,
+                                                   "tags":  [
+                                                                "ç½çº¢åº",
+                                                                "æç\u0085§åºç"
+                                                            ],
+                                                   "tasteScore":  3.1,
+                                                   "ingredientScore":  3.8,
+                                                   "consistencyScore":  3.8,
+                                                   "environmentScore":  4.6,
+                                                   "serviceScore":  3.5,
+                                                   "valueScore":  3.5,
+                                                   "photoSocialScore":  4.9,
+                                                   "waitingRisk":  "high",
+                                                   "fakeReviewRisk":  "none",
+                                                   "influencerHypeRisk":  "high",
+                                                   "preparedFoodRisk":  "none",
+                                                   "recentTrend":  "volatile"
+                                               },
+                                "rank":  4,
+                                "score":  4.8
+                            },
+                            {
+                                "restaurant":  {
+                                                   "id":  "r40",
+                                                   "name":  "å¹»å½©æ»¤éå·¥å",
+                                                   "cuisine":  "é©é¤",
+                                                   "area":  "è±æºªè¡",
+                                                   "avgPrice":  196,
+                                                   "distanceMinutes":  19,
+                                                   "platformRating":  4.8,
+                                                   "reviewCount":  3904,
+                                                   "tags":  [
+                                                                "ç½çº¢åº",
+                                                                "æç\u0085§åºç"
+                                                            ],
+                                                   "tasteScore":  2.8,
+                                                   "ingredientScore":  3.8,
+                                                   "consistencyScore":  3.8,
+                                                   "environmentScore":  3.5,
+                                                   "serviceScore":  3.5,
+                                                   "valueScore":  3.5,
+                                                   "photoSocialScore":  4.9,
+                                                   "waitingRisk":  "low",
+                                                   "fakeReviewRisk":  "none",
+                                                   "influencerHypeRisk":  "high",
+                                                   "preparedFoodRisk":  "high",
+                                                   "recentTrend":  "volatile"
+                                               },
+                                "rank":  5,
+                                "score":  4.8
+                            }
+                        ],
+    "decisionRanking":  [
+                            {
+                                "restaurant":  {
+                                                   "id":  "r15",
+                                                   "name":  "è±é´æå½±",
+                                                   "cuisine":  "è¥¿é¤",
+                                                   "area":  "æ°å¤©å°å¹¿åº",
+                                                   "avgPrice":  143,
+                                                   "distanceMinutes":  9,
+                                                   "platformRating":  4.0,
+                                                   "reviewCount":  1333,
+                                                   "tags":  [
+                                                                "å®éæ°å´"
+                                                            ],
+                                                   "tasteScore":  4.2,
+                                                   "ingredientScore":  3.8,
+                                                   "consistencyScore":  4.5,
+                                                   "environmentScore":  4.7,
+                                                   "serviceScore":  4.4,
+                                                   "valueScore":  3.5,
+                                                   "photoSocialScore":  3.0,
+                                                   "waitingRisk":  "none",
+                                                   "fakeReviewRisk":  "none",
+                                                   "influencerHypeRisk":  "low",
+                                                   "preparedFoodRisk":  "none",
+                                                   "recentTrend":  "stable"
+                                               },
+                                "rank":  1,
+                                "score":  3.54,
+                                "scoreBreakdown":  {
+                                                       "taste":  0.8,
+                                                       "ingredient":  0.49,
+                                                       "consistency":  0.84,
+                                                       "environment":  3.6075,
+                                                       "service":  0.561,
+                                                       "value":  0.375,
+                                                       "photo_social":  0.4,
+                                                       "budget_match":  0.06,
+                                                       "waiting":  4.65,
+                                                       "distance":  0.1275,
+                                                       "review_reliability":  0.0,
+                                                       "influencer_risk":  0.0,
+                                                       "prepared_food_risk":  0.0,
+                                                       "recent_trend":  0.0,
+                                                       "negative_signals":  0.0,
+                                                       "diet_constraint":  0.0
+                                                   },
+                                "boostReasons":  [
+                                                     {
+                                                         "type":  "no_queue",
+                                                         "description":  "åºæ¬ä¸ç¨ç­ä½ï¼çº¦ 0 åéï¼",
+                                                         "dimension":  "waiting"
+                                                     }
+                                                 ],
+                                "penaltyReasons":  [
+
+                                                   ]
+                            },
+                            {
+                                "restaurant":  {
+                                                   "id":  "r17",
+                                                   "name":  "æ¸\u0085é\u0085è±é´",
+                                                   "cuisine":  "ä¸åäºè",
+                                                   "area":  "é¶æå¤§é",
+                                                   "avgPrice":  153,
+                                                   "distanceMinutes":  10,
+                                                   "platformRating":  4.0,
+                                                   "reviewCount":  1306,
+                                                   "tags":  [
+                                                                "å®éæ°å´"
+                                                            ],
+                                                   "tasteScore":  4.3,
+                                                   "ingredientScore":  3.8,
+                                                   "consistencyScore":  4.5,
+                                                   "environmentScore":  4.8,
+                                                   "serviceScore":  4.7,
+                                                   "valueScore":  3.5,
+                                                   "photoSocialScore":  3.0,
+                                                   "waitingRisk":  "none",
+                                                   "fakeReviewRisk":  "none",
+                                                   "influencerHypeRisk":  "low",
+                                                   "preparedFoodRisk":  "none",
+                                                   "recentTrend":  "stable"
+                                               },
+                                "rank":  2,
+                                "score":  3.54,
+                                "scoreBreakdown":  {
+                                                       "taste":  0.825,
+                                                       "ingredient":  0.49,
+                                                       "consistency":  0.84,
+                                                       "environment":  3.705,
+                                                       "service":  0.6105,
+                                                       "value":  0.375,
+                                                       "photo_social":  0.4,
+                                                       "budget_match":  0.06,
+                                                       "waiting":  4.4873,
+                                                       "distance":  0.125,
+                                                       "review_reliability":  0.0,
+                                                       "influencer_risk":  0.0,
+                                                       "prepared_food_risk":  0.0,
+                                                       "recent_trend":  0.0,
+                                                       "negative_signals":  0.0,
+                                                       "diet_constraint":  0.0
+                                                   },
+                                "boostReasons":  [
+                                                     {
+                                                         "type":  "no_queue",
+                                                         "description":  "åºæ¬ä¸ç¨ç­ä½ï¼çº¦ 6 åéï¼",
+                                                         "dimension":  "waiting"
+                                                     }
+                                                 ],
+                                "penaltyReasons":  [
+
+                                                   ]
+                            },
+                            {
+                                "restaurant":  {
+                                                   "id":  "r19",
+                                                   "name":  "æ°´å²¸è½©",
+                                                   "cuisine":  "è¥¿é¤",
+                                                   "area":  "æ§åå¢",
+                                                   "avgPrice":  148,
+                                                   "distanceMinutes":  9,
+                                                   "platformRating":  4.0,
+                                                   "reviewCount":  1033,
+                                                   "tags":  [
+                                                                "å®éæ°å´"
+                                                            ],
+                                                   "tasteScore":  4.3,
+                                                   "ingredientScore":  3.8,
+                                                   "consistencyScore":  4.2,
+                                                   "environmentScore":  4.7,
+                                                   "serviceScore":  4.7,
+                                                   "valueScore":  3.5,
+                                                   "photoSocialScore":  3.0,
+                                                   "waitingRisk":  "none",
+                                                   "fakeReviewRisk":  "none",
+                                                   "influencerHypeRisk":  "low",
+                                                   "preparedFoodRisk":  "none",
+                                                   "recentTrend":  "stable"
+                                               },
+                                "rank":  3,
+                                "score":  3.54,
+                                "scoreBreakdown":  {
+                                                       "taste":  0.825,
+                                                       "ingredient":  0.49,
+                                                       "consistency":  0.768,
+                                                       "environment":  3.6075,
+                                                       "service":  0.6105,
+                                                       "value":  0.375,
+                                                       "photo_social":  0.4,
+                                                       "budget_match":  0.06,
+                                                       "waiting":  4.65,
+                                                       "distance":  0.1275,
+                                                       "review_reliability":  0.0,
+                                                       "influencer_risk":  0.0,
+                                                       "prepared_food_risk":  0.0,
+                                                       "recent_trend":  0.0,
+                                                       "negative_signals":  0.0,
+                                                       "diet_constraint":  0.0
+                                                   },
+                                "boostReasons":  [
+                                                     {
+                                                         "type":  "no_queue",
+                                                         "description":  "åºæ¬ä¸ç¨ç­ä½ï¼çº¦ 0 åéï¼",
+                                                         "dimension":  "waiting"
+                                                     }
+                                                 ],
+                                "penaltyReasons":  [
+
+                                                   ]
+                            },
+                            {
+                                "restaurant":  {
+                                                   "id":  "r73",
+                                                   "name":  "é¾äºå±\u0085â\u0085¡",
+                                                   "cuisine":  "ä¸­é¤-æ±æµè",
+                                                   "area":  "äºéå£",
+                                                   "avgPrice":  140,
+                                                   "distanceMinutes":  16,
+                                                   "platformRating":  4.6,
+                                                   "reviewCount":  2685,
+                                                   "tags":  [
+                                                                "å®éæ°å´"
+                                                            ],
+                                                   "tasteScore":  4.2,
+                                                   "ingredientScore":  4.0,
+                                                   "consistencyScore":  4.3,
+                                                   "environmentScore":  4.7,
+                                                   "serviceScore":  4.6,
+                                                   "valueScore":  3.7,
+                                                   "photoSocialScore":  4.2,
+                                                   "waitingRisk":  "low",
+                                                   "fakeReviewRisk":  "none",
+                                                   "influencerHypeRisk":  "none",
+                                                   "preparedFoodRisk":  "none",
+                                                   "recentTrend":  "stable"
+                                               },
+                                "rank":  4,
+                                "score":  3.54,
+                                "scoreBreakdown":  {
+                                                       "taste":  0.8,
+                                                       "ingredient":  0.525,
+                                                       "consistency":  0.792,
+                                                       "environment":  3.6075,
+                                                       "service":  0.594,
+                                                       "value":  0.405,
+                                                       "photo_social":  0.64,
+                                                       "budget_match":  0.06,
+                                                       "waiting":  4.3749,
+                                                       "distance":  0.11,
+                                                       "review_reliability":  0.0,
+                                                       "influencer_risk":  0.0,
+                                                       "prepared_food_risk":  0.0,
+                                                       "recent_trend":  0.0,
+                                                       "negative_signals":  0.0,
+                                                       "diet_constraint":  0.0
+                                                   },
+                                "boostReasons":  [
+                                                     {
+                                                         "type":  "no_queue",
+                                                         "description":  "åºæ¬ä¸ç¨ç­ä½ï¼çº¦ 5 åéï¼",
+                                                         "dimension":  "waiting"
+                                                     }
+                                                 ],
+                                "penaltyReasons":  [
+
+                                                   ]
+                            },
+                            {
+                                "restaurant":  {
+                                                   "id":  "r105",
+                                                   "name":  "ç²¤æµ·éÂ·",
+                                                   "cuisine":  "ä¸­é¤-ç²¤è",
+                                                   "area":  "æ¹æ»¨è·¯",
+                                                   "avgPrice":  338,
+                                                   "distanceMinutes":  13,
+                                                   "platformRating":  4.5,
+                                                   "reviewCount":  2434,
+                                                   "tags":  [
+                                                                "é«ç«¯åå¡",
+                                                                "å\u0085é´"
+                                                            ],
+                                                   "tasteScore":  4.2,
+                                                   "ingredientScore":  4.6,
+                                                   "consistencyScore":  4.5,
+                                                   "environmentScore":  4.8,
+                                                   "serviceScore":  4.4,
+                                                   "valueScore":  3.3,
+                                                   "photoSocialScore":  3.5,
+                                                   "waitingRisk":  "low",
+                                                   "fakeReviewRisk":  "low",
+                                                   "influencerHypeRisk":  "none",
+                                                   "preparedFoodRisk":  "none",
+                                                   "recentTrend":  "stable"
+                                               },
+                                "rank":  5,
+                                "score":  3.54,
+                                "scoreBreakdown":  {
+                                                       "taste":  0.8,
+                                                       "ingredient":  0.63,
+                                                       "consistency":  0.84,
+                                                       "environment":  3.705,
+                                                       "service":  0.561,
+                                                       "value":  0.345,
+                                                       "photo_social":  0.5,
+                                                       "budget_match":  0.06,
+                                                       "waiting":  4.3478,
+                                                       "distance":  0.1175,
+                                                       "review_reliability":  0.0,
+                                                       "influencer_risk":  0.0,
+                                                       "prepared_food_risk":  0.0,
+                                                       "recent_trend":  0.0,
+                                                       "negative_signals":  0.0,
+                                                       "diet_constraint":  0.0
+                                                   },
+                                "boostReasons":  [
+                                                     {
+                                                         "type":  "no_queue",
+                                                         "description":  "åºæ¬ä¸ç¨ç­ä½ï¼çº¦ 6 åéï¼",
+                                                         "dimension":  "waiting"
+                                                     }
+                                                 ],
+                                "penaltyReasons":  [
+
+                                                   ]
+                            }
+                        ],
+    "topRecommendation":  {
+                              "restaurantId":  "r15",
+                              "restaurantName":  "è±é´æå½±",
+                              "recommendationReasons":  [
+                                                            "åºæ¬ä¸ç¨ç­ä½ï¼çº¦ 0 åéï¼",
+                                                            "ç¯å¢è¯å 4.7ï¼ç¬¦åæ¨\"ç¯å¢\"çéæ±",
+                                                            "ç¯å¢ãæå¡ãç¨³å®æ§è¡¨ç°å¥½ï¼éåçº¦ä¼",
+                                                            "ç¯å¢å®éæ°å´å¥½ï¼éåçº¦ä¼èå¤©",
+                                                            "äººå 143 å\u0085ï¼ä»·æ ¼éä¸­",
+                                                            "ç­ä½çº¦ 0 åéï¼å¨æ¨ 15 åéå®¹å¿èå´å\u0085",
+                                                            "è·ç¦»çº¦ 9 åéï¼å¾è¿"
+                                                        ],
+                              "riskWarnings":  [
+
+                                               ],
+                              "recentTrendSummary":  "è¿æå£ç¢ç¨³å®",
+                              "dishAdviceSummary":  "æ¨èï¼é¦èç¤åé¸¡ãææç±³èãå¥¶æ²¹èèæé¢ãè±åæ²æï¼æ\u0085ç¹ï¼æ¾é²æé¢ãå®æ ¼æ¯çæ",
+                              "intentMatchScore":  71,
+                              "oneLiner":  "åºæ¬ä¸ç¨ç­ä½ï¼çº¦ 0 åéï¼ï¼æ¨èéæ©"
+                          },
+    "downgradedHighScoreShops":  [
+                                     {
+                                         "restaurant":  {
+                                                            "id":  "r63",
+                                                            "name":  "èè¯­åå¡",
+                                                            "cuisine":  "åå¡çç¹",
+                                                            "area":  "ç¿ æ¹ç",
+                                                            "avgPrice":  267,
+                                                            "distanceMinutes":  18,
+                                                            "platformRating":  4.9,
+                                                            "reviewCount":  4323,
+                                                            "tags":  [
+                                                                         "ç½çº¢åº",
+                                                                         "æç\u0085§åºç"
+                                                                     ],
+                                                            "tasteScore":  3.1,
+                                                            "ingredientScore":  3.5,
+                                                            "consistencyScore":  3.7,
+                                                            "environmentScore":  4.7,
+                                                            "serviceScore":  3.6,
+                                                            "valueScore":  2.9,
+                                                            "photoSocialScore":  4.8,
+                                                            "waitingRisk":  "high",
+                                                            "fakeReviewRisk":  "none",
+                                                            "influencerHypeRisk":  "high",
+                                                            "preparedFoodRisk":  "none",
+                                                            "recentTrend":  "volatile"
+                                                        },
+                                         "platformRank":  1,
+                                         "decisionRank":  null,
+                                         "downgradeReasons":  [
+                                                                  {
+                                                                      "type":  "queue_exceeds_tolerance",
+                                                                      "description":  "ç­ä½çº¦ 60 åéï¼è¶\u0085åºæ¨ 15 åéçå®¹å¿",
+                                                                      "dimension":  "waiting",
+                                                                      "constraint_level":  "hard"
+                                                                  },
+                                                                  {
+                                                                      "type":  "influencer_hype",
+                                                                      "description":  "ç½çº¢æº¢ä»·é£é©é«ï¼æµéé«å³°æåè´¨å¯è½ä¸é",
+                                                                      "dimension":  "influencer_risk"
+                                                                  },
+                                                                  {
+                                                                      "type":  "recent_negative_signals",
+                                                                      "description":  "è¿ææå¤æ¡è´é¢åé¦",
+                                                                      "dimension":  "negative_signals"
+                                                                  }
+                                                              ]
+                                     },
+                                     {
+                                         "restaurant":  {
+                                                            "id":  "r65",
+                                                            "name":  "éé¼é",
+                                                            "cuisine":  "ä¸­é¤-ç²¤è",
+                                                            "area":  "å®½çªå··",
+                                                            "avgPrice":  224,
+                                                            "distanceMinutes":  28,
+                                                            "platformRating":  4.9,
+                                                            "reviewCount":  4453,
+                                                            "tags":  [
+                                                                         "ç½çº¢åº",
+                                                                         "æç\u0085§åºç"
+                                                                     ],
+                                                            "tasteScore":  3.8,
+                                                            "ingredientScore":  3.7,
+                                                            "consistencyScore":  3.9,
+                                                            "environmentScore":  4.8,
+                                                            "serviceScore":  3.2,
+                                                            "valueScore":  3.4,
+                                                            "photoSocialScore":  4.8,
+                                                            "waitingRisk":  "high",
+                                                            "fakeReviewRisk":  "none",
+                                                            "influencerHypeRisk":  "high",
+                                                            "preparedFoodRisk":  "none",
+                                                            "recentTrend":  "volatile"
+                                                        },
+                                         "platformRank":  2,
+                                         "decisionRank":  null,
+                                         "downgradeReasons":  [
+                                                                  {
+                                                                      "type":  "queue_exceeds_tolerance",
+                                                                      "description":  "ç­ä½çº¦ 62 åéï¼è¶\u0085åºæ¨ 15 åéçå®¹å¿",
+                                                                      "dimension":  "waiting",
+                                                                      "constraint_level":  "hard"
+                                                                  },
+                                                                  {
+                                                                      "type":  "influencer_hype",
+                                                                      "description":  "ç½çº¢æº¢ä»·é£é©é«ï¼æµéé«å³°æåè´¨å¯è½ä¸é",
+                                                                      "dimension":  "influencer_risk"
+                                                                  },
+                                                                  {
+                                                                      "type":  "recent_negative_signals",
+                                                                      "description":  "è¿ææå¤æ¡è´é¢åé¦",
+                                                                      "dimension":  "negative_signals"
+                                                                  }
+                                                              ]
+                                     },
+                                     {
+                                         "restaurant":  {
+                                                            "id":  "r01",
+                                                            "name":  "äºæ è±è",
+                                                            "cuisine":  "è¥¿é¤",
+                                                            "area":  "ææ¾éåå",
+                                                            "avgPrice":  205,
+                                                            "distanceMinutes":  21,
+                                                            "platformRating":  4.8,
+                                                            "reviewCount":  3699,
+                                                            "tags":  [
+                                                                         "ç½çº¢åº",
+                                                                         "æç\u0085§åºç"
+                                                                     ],
+                                                            "tasteScore":  3.5,
+                                                            "ingredientScore":  3.8,
+                                                            "consistencyScore":  3.8,
+                                                            "environmentScore":  4.7,
+                                                            "serviceScore":  3.5,
+                                                            "valueScore":  3.5,
+                                                            "photoSocialScore":  4.6,
+                                                            "waitingRisk":  "high",
+                                                            "fakeReviewRisk":  "none",
+                                                            "influencerHypeRisk":  "high",
+                                                            "preparedFoodRisk":  "none",
+                                                            "recentTrend":  "stable"
+                                                        },
+                                         "platformRank":  3,
+                                         "decisionRank":  null,
+                                         "downgradeReasons":  [
+                                                                  {
+                                                                      "type":  "queue_exceeds_tolerance",
+                                                                      "description":  "ç­ä½çº¦ 67 åéï¼è¶\u0085åºæ¨ 15 åéçå®¹å¿",
+                                                                      "dimension":  "waiting",
+                                                                      "constraint_level":  "hard"
+                                                                  },
+                                                                  {
+                                                                      "type":  "influencer_hype",
+                                                                      "description":  "ç½çº¢æº¢ä»·é£é©é«ï¼æµéé«å³°æåè´¨å¯è½ä¸é",
+                                                                      "dimension":  "influencer_risk"
+                                                                  },
+                                                                  {
+                                                                      "type":  "recent_negative_signals",
+                                                                      "description":  "è¿ææå¤æ¡è´é¢åé¦",
+                                                                      "dimension":  "negative_signals"
+                                                                  }
+                                                              ]
+                                     },
+                                     {
+                                         "restaurant":  {
+                                                            "id":  "r03",
+                                                            "name":  "ççå\u0085å½±",
+                                                            "cuisine":  "åå¡çç¹",
+                                                            "area":  "ç¿ æ¹ç",
+                                                            "avgPrice":  219,
+                                                            "distanceMinutes":  19,
+                                                            "platformRating":  4.8,
+                                                            "reviewCount":  3400,
+                                                            "tags":  [
+                                                                         "ç½çº¢åº",
+                                                                         "æç\u0085§åºç"
+                                                                     ],
+                                                            "tasteScore":  3.1,
+                                                            "ingredientScore":  3.8,
+                                                            "consistencyScore":  3.8,
+                                                            "environmentScore":  4.6,
+                                                            "serviceScore":  3.5,
+                                                            "valueScore":  3.5,
+                                                            "photoSocialScore":  4.9,
+                                                            "waitingRisk":  "high",
+                                                            "fakeReviewRisk":  "none",
+                                                            "influencerHypeRisk":  "high",
+                                                            "preparedFoodRisk":  "none",
+                                                            "recentTrend":  "volatile"
+                                                        },
+                                         "platformRank":  4,
+                                         "decisionRank":  null,
+                                         "downgradeReasons":  [
+                                                                  {
+                                                                      "type":  "queue_exceeds_tolerance",
+                                                                      "description":  "ç­ä½çº¦ 61 åéï¼è¶\u0085åºæ¨ 15 åéçå®¹å¿",
+                                                                      "dimension":  "waiting",
+                                                                      "constraint_level":  "hard"
+                                                                  },
+                                                                  {
+                                                                      "type":  "influencer_hype",
+                                                                      "description":  "ç½çº¢æº¢ä»·é£é©é«ï¼æµéé«å³°æåè´¨å¯è½ä¸é",
+                                                                      "dimension":  "influencer_risk"
+                                                                  },
+                                                                  {
+                                                                      "type":  "recent_negative_signals",
+                                                                      "description":  "è¿ææå¤æ¡è´é¢åé¦",
+                                                                      "dimension":  "negative_signals"
+                                                                  }
+                                                              ]
+                                     },
+                                     {
+                                         "restaurant":  {
+                                                            "id":  "r40",
+                                                            "name":  "å¹»å½©æ»¤éå·¥å",
+                                                            "cuisine":  "é©é¤",
+                                                            "area":  "è±æºªè¡",
+                                                            "avgPrice":  196,
+                                                            "distanceMinutes":  19,
+                                                            "platformRating":  4.8,
+                                                            "reviewCount":  3904,
+                                                            "tags":  [
+                                                                         "ç½çº¢åº",
+                                                                         "æç\u0085§åºç"
+                                                                     ],
+                                                            "tasteScore":  2.8,
+                                                            "ingredientScore":  3.8,
+                                                            "consistencyScore":  3.8,
+                                                            "environmentScore":  3.5,
+                                                            "serviceScore":  3.5,
+                                                            "valueScore":  3.5,
+                                                            "photoSocialScore":  4.9,
+                                                            "waitingRisk":  "low",
+                                                            "fakeReviewRisk":  "none",
+                                                            "influencerHypeRisk":  "high",
+                                                            "preparedFoodRisk":  "high",
+                                                            "recentTrend":  "volatile"
+                                                        },
+                                         "platformRank":  5,
+                                         "decisionRank":  null,
+                                         "downgradeReasons":  [
+                                                                  {
+                                                                      "type":  "influencer_hype",
+                                                                      "description":  "ç½çº¢æº¢ä»·é£é©é«ï¼æµéé«å³°æåè´¨å¯è½ä¸é",
+                                                                      "dimension":  "influencer_risk"
+                                                                  },
+                                                                  {
+                                                                      "type":  "prepared_food",
+                                                                      "description":  "é¢å¶èé£é©è¾é«ï¼ä»æé£ææ°é²åº¦éæ³¨æ",
+                                                                      "dimension":  "prepared_food_risk"
+                                                                  },
+                                                                  {
+                                                                      "type":  "recent_negative_signals",
+                                                                      "description":  "è¿ææå¤æ¡è´é¢åé¦",
+                                                                      "dimension":  "negative_signals"
+                                                                  }
+                                                              ]
+                                     }
+                                 ],
+    "whyRankingChanged":  "ãå¹³å°è¯åä¸é¥­å±å³ç­æåºçå·®å¼ã\nå¹³å°è¯ååæ çæ¯éç¨å£°èªï¼ä½æ¨çé¥­å±æç¹å®éæ±ï¼çº¦ä¼ï¼ä¼å\u0085ç¯å¢ï¼ç­ä½ 15 åéä»¥å\u0085ï¼è§é¿ä¸æ³æéï¼ï¼å³ç­æåºç»¼åèèäºå¤ç»´åº¦éé\u0085åº¦ãé£é©æç¤ºåç­ä½/è·ç¦»å ç´ ï¼åç­çæ¯\"è¿é¡¿é¥­éä¸éåæ\"ã\n\nãå¹³å°é«ååºå¨å³ç­æåºä¸­çå·®å¼åå ã\nâ¢ èè¯­åå¡ï¼å¹³å° 4.9 åï¼å¹³å°æ¦#1ï¼å¨å³ç­æ¦è·åºTop5ï¼åå ï¼ç­ä½çº¦ 60 åéï¼è¶\u0085åºæ¨ 15 åéçå®¹å¿;ç½çº¢æº¢ä»·é£é©é«ï¼æµéé«å³°æåè´¨å¯è½ä¸é;è¿ææå¤æ¡è´é¢åé¦\nâ¢ éé¼éï¼å¹³å° 4.9 åï¼å¹³å°æ¦#2ï¼å¨å³ç­æ¦è·åºTop5ï¼åå ï¼ç­ä½çº¦ 62 åéï¼è¶\u0085åºæ¨ 15 åéçå®¹å¿;ç½çº¢æº¢ä»·é£é©é«ï¼æµéé«å³°æåè´¨å¯è½ä¸é;è¿ææå¤æ¡è´é¢åé¦\nâ¢ äºæ è±èï¼å¹³å° 4.8 åï¼å¹³å°æ¦#3ï¼å¨å³ç­æ¦è·åºTop5ï¼åå ï¼ç­ä½çº¦ 67 åéï¼è¶\u0085åºæ¨ 15 åéçå®¹å¿;ç½çº¢æº¢ä»·é£é©é«ï¼æµéé«å³°æåè´¨å¯è½ä¸é;è¿ææå¤æ¡è´é¢åé¦\nâ¢ ççå\u0085å½±ï¼å¹³å° 4.8 åï¼å¹³å°æ¦#4ï¼å¨å³ç­æ¦è·åºTop5ï¼åå ï¼ç­ä½çº¦ 61 åéï¼è¶\u0085åºæ¨ 15 åéçå®¹å¿;ç½çº¢æº¢ä»·é£é©é«ï¼æµéé«å³°æåè´¨å¯è½ä¸é;è¿ææå¤æ¡è´é¢åé¦\nâ¢ å¹»å½©æ»¤éå·¥åï¼å¹³å° 4.8 åï¼å¹³å°æ¦#5ï¼å¨å³ç­æ¦è·åºTop5ï¼åå ï¼ç½çº¢æº¢ä»·é£é©é«ï¼æµéé«å³°æåè´¨å¯è½ä¸é;é¢å¶èé£é©è¾é«ï¼ä»æé£ææ°é²åº¦éæ³¨æ;è¿ææå¤æ¡è´é¢åé¦\n\nãè±é´æå½±ä¸ºä»ä¹å¨å½åé¥­å±éæ±ä¸éé\u0085åº¦æ´é«ï¼ã\nâ¢ åºæ¬ä¸ç¨ç­ä½ï¼çº¦ 0 åéï¼ï¼ç¯å¢è¯å 4.7ï¼ç¬¦åæ¨\"ç¯å¢\"çéæ±ï¼ç¯å¢ãæå¡ãç¨³å®æ§è¡¨ç°å¥½ï¼éåçº¦ä¼ï¼ç¯å¢å®éæ°å´å¥½ï¼éåçº¦ä¼èå¤©ï¼äººå 143 å\u0085ï¼ä»·æ ¼éä¸­ï¼ç­ä½çº¦ 0 åéï¼å¨æ¨ 15 åéå®¹å¿èå´å\u0085ï¼è·ç¦»çº¦ 9 åéï¼å¾è¿",
+    "dishAdvice":  {
+                       "restaurantId":  "r15",
+                       "restaurantName":  "è±é´æå½±",
+                       "recommendedDishes":  [
+                                                 {
+                                                     "name":  "ææç±³è",
+                                                     "reason":  "æçç²¾è´å³éæ­£å®",
+                                                     "referencePrice":  42,
+                                                     "tags":  [
+                                                                  "photo_friendly"
+                                                              ]
+                                                 },
+                                                 {
+                                                     "name":  "å¥¶æ²¹èèæé¢",
+                                                     "reason":  "ä¸­è§ä¸­ç©åºåç¨³å®",
+                                                     "referencePrice":  48,
+                                                     "tags":  [
+                                                                  "mild"
+                                                              ]
+                                                 },
+                                                 {
+                                                     "name":  "é¦èç¤åé¸¡",
+                                                     "reason":  "ç®èèå«©é¦èå\u0085¥å³",
+                                                     "referencePrice":  78,
+                                                     "tags":  [
+                                                                  "signature"
+                                                              ]
+                                                 }
+                                             ],
+                       "riskyDishes":  [
+                                           {
+                                               "name":  "æ¾é²æé¢",
+                                               "reason":  "æ¾é²å³æ·¡æ§ä»·æ¯è¾ä½",
+                                               "referencePrice":  98,
+                                               "tags":  [
+
+                                                        ]
+                                           },
+                                           {
+                                               "name":  "å®æ ¼æ¯çæ",
+                                               "reason":  "ç«åä¸ç¨³å®ç¿»è½¦åé¦å¤",
+                                               "referencePrice":  188,
+                                               "tags":  [
+
+                                                        ]
+                                           }
+                                       ],
+                       "dietWarnings":  [
+
+                                        ],
+                       "budgetCombo":  {
+                                           "totalPrice":  168,
+                                           "dishes":  [
+                                                          "ææç±³è",
+                                                          "å¥¶æ²¹èèæé¢",
+                                                          "é¦èç¤åé¸¡"
+                                                      ],
+                                           "suitPartySize":  2,
+                                           "comment":  "ç²¾è´åäººç»åï¼ææç±³è + å¥¶æ²¹èèæé¢ + é¦èç¤åé¸¡ï¼æ»ä»· 168 å\u0085ï¼éåä¸¤äººåäº«"
+                                       },
+                       "recommendedPackage":  {
+                                                  "name":  "åäººåäº«å¥é¤",
+                                                  "price":  257,
+                                                  "reason":  "åç¹çº¦ 300 å\u0085ï¼å¥é¤ç 42 å\u0085ï¼éåçº¦ä¼åäº«"
+                                              },
+                       "orderingStrategy":  "çº¦ä¼æ¨èå°èç²¾ï¼æ³¨éé¢å¼åå£å³å¹³è¡¡ï¼ä¸¤äººç¨é¤æ¨è2-3ä¸ªèå ä¸»é£"
+                   },
+    "planB":  {
+                  "restaurant":  {
+                                     "id":  "r73",
+                                     "name":  "é¾äºå±\u0085â\u0085¡",
+                                     "cuisine":  "ä¸­é¤-æ±æµè",
+                                     "area":  "äºéå£",
+                                     "avgPrice":  140,
+                                     "distanceMinutes":  16,
+                                     "platformRating":  4.6,
+                                     "reviewCount":  2685,
+                                     "tags":  [
+                                                  "å®éæ°å´"
+                                              ],
+                                     "tasteScore":  4.2,
+                                     "ingredientScore":  4.0,
+                                     "consistencyScore":  4.3,
+                                     "environmentScore":  4.7,
+                                     "serviceScore":  4.6,
+                                     "valueScore":  3.7,
+                                     "photoSocialScore":  4.2,
+                                     "waitingRisk":  "low",
+                                     "fakeReviewRisk":  "none",
+                                     "influencerHypeRisk":  "none",
+                                     "preparedFoodRisk":  "none",
+                                     "recentTrend":  "stable"
+                                 },
+                  "triggerConditions":  [
+                                            "å¦æå°åºåç°æ°å´ä¸éåçº¦ä¼",
+                                            "å¦æå°åºåç°æ»¡åº§æç¯å¢ä¸ç¬¦åé¢æ"
+                                        ],
+                  "tradeOffSummary":  "ä½ç­ä½ç¨é¿ï¼5 åé vs 0 åéï¼ï¼è·ç¦»ç¨è¿ï¼16 åé vs 9 åéï¼ï¼ä»·æ ¼æ´ä½ï¼äººå 140 vs 143ï¼ï¼ç½çº¢æº¢ä»·é£é©æ´ä½ï¼èç³»ä¸åï¼ä¸­é¤-æ±æµè vs è¥¿é¤ï¼",
+                  "constraintGuarantees":  [
+                                               "äººå 140 å\u0085ï¼ä»·æ ¼éä¸­",
+                                               "ç­ä½çº¦ 5 åéå¨æ¨ 15 åéå®¹å¿èå´å\u0085"
+                                           ]
+              },
+    "decisionReview":  {
+                           "passed":  true,
+                           "checks":  [
+                                          {
+                                              "name":  "é¢ç®ï¼æªæåï¼",
+                                              "passed":  true,
+                                              "detail":  "æ¨æªæåé¢ç®ï¼é¦éäººå 143 å\u0085"
+                                          },
+                                          {
+                                              "name":  "ç­ä½ç¡¬çº¦æ",
+                                              "passed":  true,
+                                              "detail":  "é¦éç­ä½çº¦ 0 åéï¼å¨æ¨ 15 åéå®¹å¿å\u0085"
+                                          },
+                                          {
+                                              "name":  "é£é©è§é¿çº¦æ",
+                                              "passed":  true,
+                                              "detail":  "é¦éæ æªè§é¿çé«é£é©"
+                                          },
+                                          {
+                                              "name":  "éçº§å¯è§£éæ§",
+                                              "passed":  true,
+                                              "detail":  "ææè¢«éçº§çåºéºåææç¡®åå "
+                                          },
+                                          {
+                                              "name":  "Plan B å·®å¼å",
+                                              "passed":  true,
+                                              "detail":  "Plan B ä¸é¦éå¨èç³»æç­å¾\u0085æ¶é´ä¸å½¢æå·®å¼å"
+                                          },
+                                          {
+                                              "name":  "è·ç¦»ï¼æªæåï¼",
+                                              "passed":  true,
+                                              "detail":  "æ¨æªæåè·ç¦»å®¹å¿ï¼é¦éè·ç¦»çº¦ 9 åé"
+                                          },
+                                          {
+                                              "name":  "ç½çº¢æº¢ä»·çº¦æ",
+                                              "passed":  true,
+                                              "detail":  "é¦éæ ç½çº¢æº¢ä»·å²çª"
+                                          }
+                                      ],
+                           "suggestions":  [
+
+                                           ]
+                       },
+    "explanation":  {
+                        "rankingLogicSummary":  "åºäºæ¨çé¥­å±éæ±ï¼çº¦ä¼ï¼ä¼å\u0085ç¯å¢ï¼ç­ä½ 15 åéä»¥å\u0085ï¼ï¼å³ç­æåºç»¼åèèäºå¤ç»´åº¦å¹é\u0085åº¦ãé£é©æ£ååç­ä½/è·ç¦»å ç´ ãå¹³å°è¯ååæ éç¨å£°èªï¼å³ç­æåºåç­å½åé¥­å±éé\u0085åº¦ã",
+                        "keyDifferencesFromPlatform":  [
+                                                           "èè¯­åå¡ï¼å¹³å°ç¬¬1 â å³ç­è·åºTop5ï¼åå ï¼ç­ä½çº¦ 60 åéï¼è¶\u0085åºæ¨ 15 åéçå®¹å¿;ç½çº¢æº¢ä»·é£é©é«ï¼æµéé«å³°æåè´¨å¯è½ä¸é;è¿ææå¤æ¡è´é¢åé¦",
+                                                           "éé¼éï¼å¹³å°ç¬¬2 â å³ç­è·åºTop5ï¼åå ï¼ç­ä½çº¦ 62 åéï¼è¶\u0085åºæ¨ 15 åéçå®¹å¿;ç½çº¢æº¢ä»·é£é©é«ï¼æµéé«å³°æåè´¨å¯è½ä¸é;è¿ææå¤æ¡è´é¢åé¦",
+                                                           "äºæ è±èï¼å¹³å°ç¬¬3 â å³ç­è·åºTop5ï¼åå ï¼ç­ä½çº¦ 67 åéï¼è¶\u0085åºæ¨ 15 åéçå®¹å¿;ç½çº¢æº¢ä»·é£é©é«ï¼æµéé«å³°æåè´¨å¯è½ä¸é;è¿ææå¤æ¡è´é¢åé¦",
+                                                           "ççå\u0085å½±ï¼å¹³å°ç¬¬4 â å³ç­è·åºTop5ï¼åå ï¼ç­ä½çº¦ 61 åéï¼è¶\u0085åºæ¨ 15 åéçå®¹å¿;ç½çº¢æº¢ä»·é£é©é«ï¼æµéé«å³°æåè´¨å¯è½ä¸é;è¿ææå¤æ¡è´é¢åé¦",
+                                                           "å¹»å½©æ»¤éå·¥åï¼å¹³å°ç¬¬5 â å³ç­è·åºTop5ï¼åå ï¼ç½çº¢æº¢ä»·é£é©é«ï¼æµéé«å³°æåè´¨å¯è½ä¸é;é¢å¶èé£é©è¾é«ï¼ä»æé£ææ°é²åº¦éæ³¨æ;è¿ææå¤æ¡è´é¢åé¦"
+                                                       ],
+                        "overallAdvice":  "åºæ¬ä¸ç¨ç­ä½ï¼çº¦ 0 åéï¼ï¼æ¨èéæ© å¤éï¼é¾äºå±\u0085â\u0085¡ï¼å¦æå°åºåç°æ°å´ä¸éåçº¦ä¼æ¶åæ¢ï¼"
+                    },
+    "agentTrace":  [
+                       {
+                           "step":  "start",
+                           "detail":  "å¼å§å³ç­ï¼ç¨æ·è¾å\u0085¥: çº¦ä¼ï¼ä¸æ³æéï¼ç¯å¢å®éç¹",
+                           "timestamp":  1777984020.7336695,
+                           "inputSummary":  "input=\u0027çº¦ä¼ï¼ä¸æ³æéï¼ç¯å¢å®éç¹\u0027, tags=0"
+                       },
+                       {
+                           "step":  "parse_intent",
+                           "detail":  "LLM è¾åºä¸¥éå¼å¸¸ï¼fallback å°è§å",
+                           "timestamp":  1777984022.9184992,
+                           "usedTool":  "IntentParsingTool",
+                           "inputSummary":  "input=\u0027çº¦ä¼ï¼ä¸æ³æéï¼ç¯å¢å®éç¹\u0027",
+                           "outputSummary":  "fallback to rule",
+                           "fallback":  "rule",
+                           "durationMs":  2184,
+                           "source":  "rule_fallback",
+                           "llmWarnings":  [
+                                               "budgetMax éæ°å­: Noneï¼åé 200"
+                                           ]
+                       },
+                       {
+                           "step":  "parse_intent",
+                           "detail":  "è§åè§£æå®æ",
+                           "timestamp":  1777984022.9186513,
+                           "usedTool":  "IntentParsingTool",
+                           "inputSummary":  "input=\u0027çº¦ä¼ï¼ä¸æ³æéï¼ç¯å¢å®éç¹\u0027",
+                           "outputSummary":  "scene=date, priorities=[\u0027environment\u0027]",
+                           "durationMs":  0,
+                           "source":  "rule",
+                           "scene":  "date",
+                           "has_tags":  false
+                       },
+                       {
+                           "step":  "extract_signals",
+                           "detail":  "å·²ä¸º 107 å®¶é¤å\u0085æ½ååºç¡ä¿¡å·ï¼è§åï¼",
+                           "timestamp":  1777984022.9194489,
+                           "usedTool":  "SignalExtractionTool",
+                           "inputSummary":  "107 å®¶é¤å\u0085",
+                           "outputSummary":  "107 ç»ä¿¡å·",
+                           "durationMs":  0,
+                           "total":  107,
+                           "llm_enhanced":  0
+                       },
+                       {
+                           "step":  "build_weights",
+                           "detail":  "å¨ææéçæå®æ",
+                           "timestamp":  1777984022.9206803,
+                           "usedTool":  "WeightProfileTool",
+                           "inputSummary":  "scene=date, priorities=[\u0027environment\u0027]",
+                           "outputSummary":  "top_weights=[\u0027waiting_risk\u0027, \u0027environment_score\u0027, \u0027taste_score\u0027, \u0027consistency_score\u0027, \u0027photo_social_score\u0027]",
+                           "durationMs":  1,
+                           "top_weights":  {
+                                               "waiting_risk":  4.65,
+                                               "environment_score":  1.56,
+                                               "taste_score":  1.0,
+                                               "consistency_score":  0.96,
+                                               "photo_social_score":  0.8
+                                           }
+                       },
+                       {
+                           "step":  "score_and_rank",
+                           "detail":  "è¯åæåºå®æ",
+                           "timestamp":  1777984022.9224863,
+                           "usedTool":  "ScoringTool+RankingTool",
+                           "inputSummary":  "107 å®¶é¤å\u0085, scene=date",
+                           "outputSummary":  "top_decision=è±é´æå½±, downgraded=5",
+                           "durationMs":  1,
+                           "top_decision":  "è±é´æå½±",
+                           "downgraded_count":  5
+                       },
+                       {
+                           "step":  "counterfactual",
+                           "detail":  "åäºå®è§£éçæå®æï¼3 ä¸ªåºæ¯",
+                           "timestamp":  1777984022.9295561,
+                           "usedTool":  "CounterfactualTool",
+                           "inputSummary":  "scene=date",
+                           "outputSummary":  "3 scenarios",
+                           "durationMs":  7
+                       },
+                       {
+                           "step":  "review_decision",
+                           "detail":  "é¢å®¡å®æï¼éè¿: True",
+                           "timestamp":  1777984022.9295788,
+                           "usedTool":  "ReviewTool",
+                           "inputSummary":  "top=è±é´æå½±",
+                           "outputSummary":  "passed=True, failed=0",
+                           "durationMs":  0,
+                           "failed_checks":  [
+
+                                             ]
+                       },
+                       {
+                           "step":  "dish_advice",
+                           "detail":  "ç¹èå»ºè®®çæå®æï¼èåé¥­å±ç»åï¼",
+                           "timestamp":  1777984022.9296327,
+                           "usedTool":  "DishAdviceTool",
+                           "inputSummary":  "restaurant=è±é´æå½±, diet=[]",
+                           "outputSummary":  "recommended=3, risky=2",
+                           "durationMs":  0,
+                           "recommendedCount":  3,
+                           "riskyCount":  2,
+                           "dietWarningsCount":  0,
+                           "hasBudgetCombo":  true,
+                           "hasPackage":  true
+                       },
+                       {
+                           "step":  "plan_b",
+                           "detail":  "Plan B çæ: True",
+                           "timestamp":  1777984022.9307384,
+                           "usedTool":  "PlanBTool",
+                           "inputSummary":  "top=è±é´æå½±, candidates=4",
+                           "outputSummary":  "plan_b=é¾äºå±\u0085â\u0085¡",
+                           "durationMs":  1
+                       },
+                       {
+                           "step":  "explanation",
+                           "detail":  "è§£éçæå®æ",
+                           "timestamp":  1777984022.9308586,
+                           "usedTool":  "ExplanationTool",
+                           "inputSummary":  "top=è±é´æå½±, downgraded=5",
+                           "outputSummary":  "whyChanged=718chars, llmExplanation=no",
+                           "durationMs":  0
+                       },
+                       {
+                           "step":  "final_review",
+                           "detail":  "æç»å®¡æ¥éè¿",
+                           "timestamp":  1777984022.930876,
+                           "usedTool":  "ReviewTool",
+                           "inputSummary":  "top=è±é´æå½±, planB=é¾äºå±\u0085â\u0085¡",
+                           "outputSummary":  "passed=true",
+                           "durationMs":  0
+                       }
+                   ],
+    "downgradeSuggestions":  [
+
+                             ],
+    "llmUsed":  false,
+    "aiMode":  "rule",
+    "llmUsedFor":  [
+
+                   ],
+    "llmWarnings":  [
+                        "budgetMax éæ°å­: Noneï¼åé 200",
+                        "LLM ç»åè§£æè¾åºä¸¥éå¼å¸¸ï¼å·²åéå°è§åæ¨¡å¼"
+                    ],
+    "llmExplanation":  null,
+    "timing":  {
+                   "totalMs":  2197,
+                   "intentParsingMs":  2184,
+                   "rankingMs":  13
+               },
+    "dataDisclaimer":  "â ï¸ æ¬ demo ä½¿ç¨åæé¤é¥®æ°æ®ï¼ä¸ä½¿ç¨çå®ç¾å¢/å¤§ä¼ç¹è¯è¯è®ºï¼ä¸ç¬åå¹³å°æ°æ®ï¼ä¸ä»£è¡¨çå®æ¶è´¹å»ºè®®ï¼ä¹ä¸å£°ç§°è½å¤æ­çå®åå®¶å¥½åãçå®è½å°éè¦æ¥å\u0085¥å¹³å°ææè¯è®ºãåå®¶èåãæéæ¿å·ãå¢è´­å¥é¤ãç¨æ·ææåé¦åçå®æ¶é´åºåæ°æ®ã"
+}

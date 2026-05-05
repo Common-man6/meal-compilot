@@ -45,6 +45,7 @@ from .explainer import (
 from .dish_advisor import generate_dish_advice
 from .plan_b import generate_plan_b
 from .reviewer import review_decision
+from .counterfactual import generate_counterfactuals
 from .llm_interface import (
     is_llm_enabled,
     get_llm_mode,
@@ -365,6 +366,24 @@ class MealDecisionAgent:
                       data={"top_decision": top_decision_name, "downgraded_count": len(rank_result["downgradedHighScoreShops"])})
 
         # ============================================================
+        # Step 5.5: counterfactual_explanations (CounterfactualTool)
+        # 反事实解释：通过改变 mealIntent → 重新 build_weight_profile → 重新 score_restaurant
+        # ============================================================
+        t0 = time.time()
+        counterfactual_explanations = generate_counterfactuals(
+            base_meal_intent=meal_intent,
+            restaurants=restaurants,
+            current_decision_ranking=rank_result["decisionRanking"],
+            precomputed_signals=shop_signals,
+        )
+        dur_cf = int((time.time() - t0) * 1000)
+        ctx.add_trace("counterfactual", f"反事实解释生成完成，{len(counterfactual_explanations)} 个场景",
+                      used_tool="CounterfactualTool",
+                      input_summary=f"scene={meal_intent.get('scene')}",
+                      output_summary=f"{len(counterfactual_explanations)} scenarios",
+                      duration_ms=dur_cf)
+
+        # ============================================================
         # Step 6: review_decision (ReviewTool — 预审)
         # ============================================================
         t0 = time.time()
@@ -576,6 +595,7 @@ class MealDecisionAgent:
             "agentTrace": ctx.trace,
             "downgradeSuggestions": downgrade_suggestions,
             "dataDisclaimer": DATA_DISCLAIMER,
+            "counterfactualExplanations": counterfactual_explanations,
         }
 
         return result
