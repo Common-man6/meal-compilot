@@ -1,0 +1,137 @@
+{
+  "tagGroups": [
+    {
+      "group": "scene",
+      "title": "场景目的",
+      "tags": [
+        { "value": "solo", "label": "一个人吃" },
+        { "value": "friends", "label": "朋友聚餐" },
+        { "value": "date", "label": "约会" },
+        { "value": "family", "label": "家庭聚餐" },
+        { "value": "business", "label": "商务请客" },
+        { "value": "celebration", "label": "生日纪念" },
+        { "value": "novelty", "label": "探店尝鲜" },
+        { "value": "casual", "label": "快速解决一餐" }
+      ]
+    },
+    {
+      "group": "cuisine",
+      "title": "菜系",
+      "tags": [
+        { "value": "中餐-川菜", "label": "川菜" },
+        { "value": "中餐-湘菜", "label": "湘菜" },
+        { "value": "火锅", "label": "火锅" },
+        { "value": "烧烤", "label": "烤肉" },
+        { "value": "日料", "label": "日料" },
+        { "value": "韩餐", "label": "韩餐" },
+        { "value": "西餐", "label": "西餐" },
+        { "value": "中餐-江浙菜", "label": "江浙菜" },
+        { "value": "中餐-粤菜", "label": "粤菜" },
+        { "value": "小吃快餐", "label": "小吃快餐" },
+        { "value": "甜品咖啡", "label": "甜品咖啡" },
+        { "value": "素食轻食", "label": "素食轻食" },
+        { "value": "any", "label": "不限菜系" }
+      ]
+    },
+    {
+      "group": "taste",
+      "title": "味道",
+      "tags": [
+        { "value": "taste_first", "label": "味道优先" },
+        { "value": "fresh_ingredient", "label": "食材新鲜" },
+        { "value": "consistency", "label": "菜品稳定" },
+        { "value": "signature_strong", "label": "招牌菜强" },
+        { "value": "local_frequent", "label": "本地人常去" },
+        { "value": "no_prepared_food", "label": "不要预制菜感" },
+        { "value": "taste_baseline", "label": "不能难吃" }
+      ]
+    },
+    {
+      "group": "environment",
+      "title": "环境",
+      "tags": [
+        { "value": "env_comfortable", "label": "环境舒服" },
+        { "value": "quiet_chat", "label": "安静好聊天" },
+        { "value": "photo_friendly", "label": "适合拍照" },
+        { "value": "atmosphere", "label": "氛围感强" },
+        { "value": "elderly_friendly", "label": "适合带长辈" },
+        { "value": "kid_friendly", "label": "适合带小孩" },
+        { "value": "need_private_room", "label": "需要包间" },
+        { "value": "no_noisy", "label": "不要太吵" }
+      ]
+    },
+    {
+      "group": "service",
+      "title": "服务",
+      "tags": [
+        { "value": "service_good", "label": "服务好" },
+        { "value": "fast_serving", "label": "上菜快" },
+        { "value": "tolerate_service", "label": "不介意服务一般" },
+        { "value": "no_bad_service", "label": "不接受服务差" }
+      ]
+    },
+    {
+      "group": "price",
+      "title": "价格",
+      "tags": [
+        { "value": "value_for_money", "label": "性价比高" },
+        { "value": "budget_50", "label": "人均50以内" },
+        { "value": "budget_100", "label": "人均100以内" },
+        { "value": "budget_150", "label": "人均150以内" },
+        { "value": "budget_200", "label": "人均200以内" },
+        { "value": "can_price_high", "label": "可以贵一点" },
+        { "value": "not_too_expensive", "label": "不要太贵" }
+      ]
+    },
+    {
+      "group": "convenience",
+      "title": "距离与等待",
+      "tags": [
+        { "value": "nearby", "label": "附近优先" },
+        { "value": "can_far", "label": "可以远一点" },
+        { "value": "no_queue", "label": "不想排队" },
+        { "value": "wait_30", "label": "可以等30分钟" },
+        { "value": "wait_60", "label": "可以等60分钟" },
+        { "value": "in_hurry", "label": "赶时间" },
+        { "value": "online_queue", "label": "需要线上拿号" }
+      ]
+    },
+    {
+      "group": "risk",
+      "title": "风险规避",
+      "tags": [
+        { "value": "no_influencer", "label": "不要网红溢价" },
+        { "value": "no_photo_trap", "label": "不要照骗" },
+        { "value": "no_fake_reviews", "label": "不要刷评感" },
+        { "value": "no_fail", "label": "不要踩雷" },
+        { "value": "no_hygiene_risk", "label": "不要卫生风险" },
+        { "value": "no_long_queue", "label": "不要排队太久" },
+        { "value": "no_declining", "label": "不要近期口碑下滑" }
+      ]
+    },
+    {
+      "group": "diet",
+      "title": "饮食限制",
+      "tags": [
+        { "value": "no_spicy", "label": "不吃辣" },
+        { "value": "light", "label": "清淡一点" },
+        { "value": "vegetarian", "label": "素食" },
+        { "value": "no_raw", "label": "不吃生食" },
+        { "value": "allergy_seafood", "label": "海鲜过敏" },
+        { "value": "no_alcohol", "label": "不喝酒" }
+      ]
+    },
+    {
+      "group": "feature",
+      "title": "额外需求",
+      "tags": [
+        { "value": "need_dish_advice", "label": "想知道点什么" },
+        { "value": "need_plan_b", "label": "需要Plan B" },
+        { "value": "follow_trend", "label": "关注近期口碑" },
+        { "value": "see_ranking_reason", "label": "想看排序原因" },
+        { "value": "see_dish_trap", "label": "想看点菜避坑" },
+        { "value": "see_package_value", "label": "想看套餐是否划算" }
+      ]
+    }
+  ]
+}

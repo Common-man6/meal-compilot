@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>饭局决策 Copilot</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <h1>🍽️ 饭局决策 Copilot</h1>
+            <p class="subtitle">平台评分之上的个性化决策解释层 — 根据当前饭局需求，输出行动建议</p>
+        </header>
+
+        <!-- 输入区 -->
+        <section class="input-section">
+            <h2>📝 输入饭局需求</h2>
+            <div class="input-group">
+                <textarea id="userInput" placeholder="自由描述你的饭局需求，例如：今晚约会，预算150，环境安静一点，不想排队太久，味道不能翻车" rows="3"></textarea>
+            </div>
+
+            <!-- 标准标签组 -->
+            <div class="tags-section">
+                <h3>选择标签（可选，点击展开）</h3>
+                <div id="tagGroupsContainer"></div>
+            </div>
+
+            <button id="decideBtn" class="primary-btn" onclick="handleDecide()">
+                🎯 生成决策
+            </button>
+        </section>
+
+        <!-- 测试样例（底部，标注为测试用例） -->
+        <section class="test-examples-section">
+            <h3>🧪 测试样例（仅供测试，不是正式标签）</h3>
+            <div class="example-buttons">
+                <button class="example-btn" data-input="约会不想排队，环境安静点，味道不能翻车">🌹 约会不想排队</button>
+                <button class="example-btn" data-input="我只关心味道，服务差点没关系">👅 只在意味道</button>
+                <button class="example-btn" data-input="想找拍照出片的店，但不能难吃">📸 拍照出片</button>
+                <button class="example-btn" data-input="朋友聚餐，人均100左右，别太贵">💰 朋友聚餐性价比</button>
+                <button class="example-btn" data-input="一个人随便吃，快一点，别排队">🏃 一个人快吃</button>
+                <button class="example-btn" data-input="四个人，一个不吃辣，一个想拍照，找家折中的">🤝 多人折中</button>
+            </div>
+        </section>
+
+        <!-- 加载状态 -->
+        <div id="loading" class="loading" style="display:none;">
+            <div class="spinner"></div>
+            <p>正在分析饭局需求...</p>
+        </div>
+
+        <!-- 结果区 -->
+        <div id="results" style="display:none;">
+
+            <!-- 饭局画像 -->
+            <section class="result-card">
+                <h2>📋 饭局画像</h2>
+                <div id="mealIntent" class="intent-grid"></div>
+            </section>
+
+            <!-- 动态权重解释 -->
+            <section class="result-card">
+                <h2>⚖️ 动态权重</h2>
+                <div id="weightProfile" class="weight-section"></div>
+            </section>
+
+            <!-- 平台评分榜 vs 决策榜 -->
+            <section class="result-card">
+                <h2>🏆 双榜对比</h2>
+                <div class="dual-ranking">
+                    <div class="ranking-col">
+                        <h3>平台评分榜 Top 5</h3>
+                        <div id="platformRanking" class="ranking-list"></div>
+                    </div>
+                    <div class="ranking-col">
+                        <h3>🎯 饭局决策榜 Top 5</h3>
+                        <div id="decisionRanking" class="ranking-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 降级说明 -->
+            <section class="result-card" id="downgradedSection" style="display:none;">
+                <h2>⚠️ 适配度差异说明</h2>
+                <div id="downgradedShops"></div>
+            </section>
+
+            <!-- 排序变化解释 -->
+            <section class="result-card">
+                <h2>💡 排序变化与适配度说明</h2>
+                <div id="whyRankingChanged" class="explanation-text"></div>
+            </section>
+
+            <!-- 首选推荐 -->
+            <section class="result-card top-rec">
+                <h2>⭐ 当前饭局首选</h2>
+                <div id="topRecommendation"></div>
+            </section>
+
+            <!-- Score Breakdown -->
+            <section class="result-card" id="scoreBreakdownSection" style="display:none;">
+                <h2>📊 决策分拆解</h2>
+                <div id="scoreBreakdown"></div>
+            </section>
+
+            <!-- 点菜建议 -->
+            <section class="result-card">
+                <h2>🍽️ 点菜建议</h2>
+                <div id="dishAdvice"></div>
+            </section>
+
+            <!-- Plan B -->
+            <section class="result-card" id="planBSection" style="display:none;">
+                <h2>🔄 Plan B</h2>
+                <div id="planB"></div>
+            </section>
+
+            <!-- 决策审查 -->
+            <section class="result-card">
+                <h2>✅ 决策审查</h2>
+                <div id="decisionReview"></div>
+            </section>
+
+            <!-- 数据合规声明 -->
+            <section class="result-card disclaimer">
+                <h2>📜 数据合规声明</h2>
+                <p id="dataDisclaimer"></p>
+            </section>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

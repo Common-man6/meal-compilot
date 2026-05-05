@@ -1,0 +1,387 @@
+# -*- coding: utf-8 -*-
+"""
+饭局决策 Copilot — FastAPI 主应用
+
+饭局决策 Copilot 不是替代平台评分，也不是判断真实商家好坏，
+而是在平台评分之上增加一层 AI 决策解释能力。
+
+所有数据均为合成数据，不使用真实美团/大众点评评论，不爬取平台数据。
+
+前端正式页面由 NoCode 实现，本 API 只负责后端核心逻辑和结构化 JSON 输出。
+static/index.html 仅作为本地调试页面和备用演示页面。
+"""
+from __future__ import annotations
+
+import json
+import os
+from typing import Any, Dict, List, Optional
+
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+from services.agent import decide_meal
+from services.tag_registry import get_nocode_tag_config, normalize_selected_tags
+
+
+# ============================================================
+# 加载餐厅数据
+# ============================================================
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+RESTAURANTS_PATH = os.path.join(DATA_DIR, "restaurants.json")
+
+with open(RESTAURANTS_PATH, "r", encoding="utf-8") as f:
+    _data = json.load(f)
+    RESTAURANTS = _data.get("restaurants", [])
+
+# 数据合规声明
+DATA_DISCLAIMER = (
+    "⚠️ 本 demo 使用合成餐饮数据，不使用真实美团/大众点评评论，"
+    "不爬取平台数据，不代表真实消费建议，也不声称能判断真实商家好坏。"
+    "真实落地需要接入平台授权评论、商家菜单、排队拿号、团购套餐、"
+    "用户授权反馈和真实时间序列数据。"
+)
+
+
+# ============================================================
+# 餐厅对象精简 — 只保留前端展示必要字段，去除评论等大体积数据
+# ============================================================
+RESTAURANT_SUMMARY_FIELDS = [
+    "id", "name", "cuisine", "area", "avgPrice", "distanceMinutes",
+    "platformRating", "reviewCount", "tags",
+    "tasteScore", "ingredientScore", "consistencyScore",
+    "environmentScore", "serviceScore", "valueScore", "photoSocialScore",
+    "waitingRisk", "fakeReviewRisk", "influencerHypeRisk",
+    "preparedFoodRisk", "recentTrend",
+]
+
+
+def _slim_restaurant(r: dict) -> dict:
+    """精简餐厅对象，只保留前端展示必要的字段。"""
+    return {k: r.get(k) for k in RESTAURANT_SUMMARY_FIELDS if k in r}
+
+
+def _slim_ranking_item(item: dict) -> dict:
+    """精简排序项中的 restaurant 字段。"""
+    result = dict(item)
+    if "restaurant" in result and isinstance(result["restaurant"], dict):
+        result["restaurant"] = _slim_restaurant(result["restaurant"])
+    return result
+
+
+def _slim_api_response(raw: dict) -> dict:
+    """
+    将 Agent 返回的完整结果精简为 API 响应格式。
+
+    核心变化：
+    - restaurant 对象去除 reviews / recommendedDishes / riskyDishes / packages / queueInfo 等大体积字段
+    - 去除 allScored（仅供内部使用）
+    - 添加 dataDisclaimer
+    """
+    result: dict = {}
+
+    # 1. mealIntent — 原样返回
+    result["mealIntent"] = raw.get("mealIntent", {})
+
+    # 2. weightProfile — 原样返回
+    result["weightProfile"] = raw.get("weightProfile", {})
+
+    # 3. platformRanking — 精简 restaurant
+    result["platformRanking"] = [
+        _slim_ranking_item(item) for item in raw.get("platformRanking", [])
+    ]
+
+    # 4. decisionRanking — 精简 restaurant
+    result["decisionRanking"] = [
+        _slim_ranking_item(item) for item in raw.get("decisionRanking", [])
+    ]
+
+    # 5. topRecommendation — 原样返回（不含大体积 restaurant 对象）
+    result["topRecommendation"] = raw.get("topRecommendation", {})
+
+    # 6. downgradedHighScoreShops — 精简 restaurant
+    result["downgradedHighScoreShops"] = [
+        _slim_ranking_item(item) for item in raw.get("downgradedHighScoreShops", [])
+    ]
+
+    # 7. whyRankingChanged — 原样返回
+    result["whyRankingChanged"] = raw.get("whyRankingChanged", "")
+
+    # 8. dishAdvice — 原样返回
+    result["dishAdvice"] = raw.get("dishAdvice", {})
+
+    # 9. planB — 精简 restaurant
+    plan_b = raw.get("planB")
+    if plan_b and isinstance(plan_b, dict):
+        slim_plan_b = dict(plan_b)
+        if "restaurant" in slim_plan_b and isinstance(slim_plan_b["restaurant"], dict):
+            slim_plan_b["restaurant"] = _slim_restaurant(slim_plan_b["restaurant"])
+        result["planB"] = slim_plan_b
+    else:
+        result["planB"] = None
+
+    # 10. decisionReview — 原样返回
+    result["decisionReview"] = raw.get("decisionReview", {})
+
+    # 11. explanation — 原样返回
+    result["explanation"] = raw.get("explanation", {})
+
+    # 12. agentTrace — Agent 执行 trace
+    result["agentTrace"] = raw.get("agentTrace", [])
+
+    # 13. downgradeSuggestions — 复核降级建议
+    result["downgradeSuggestions"] = raw.get("downgradeSuggestions", [])
+
+    # 14. LLM 状态字段
+    result["llmUsed"] = raw.get("llmUsed", False)
+    result["aiMode"] = raw.get("aiMode", "rule")
+    result["llmUsedFor"] = raw.get("llmUsedFor", [])
+    result["llmWarnings"] = raw.get("llmWarnings", [])
+    result["llmExplanation"] = raw.get("llmExplanation")
+
+    # 15. Timing
+    result["timing"] = raw.get("timing", {
+        "totalMs": 0,
+        "intentParsingMs": 0,
+        "rankingMs": 0,
+    })
+
+    # 16. dataDisclaimer — 合规声明
+    result["dataDisclaimer"] = DATA_DISCLAIMER
+
+    return result
+
+
+# ============================================================
+# FastAPI 应用
+# ============================================================
+API_DESCRIPTION = """
+## 饭局决策 Copilot API
+
+**核心定位**：饭局决策 Copilot 不是替代平台评分，而是在平台评分之上增加一层 AI 决策解释能力。
+
+平台评分回答"大家总体觉得怎么样"，饭局决策 Copilot 回答"这顿饭适不适合我"。
+
+### 工作流程
+
+1. **parse_meal_intent** — 解析用户自然语言，生成饭局画像
+2. **build_weight_profile** — 根据画像动态生成多维权重
+3. **score_restaurant** — 统一算法计算每家餐厅的当前饭局适配度
+4. **rank_restaurants** — 生成平台评分榜 + 饭局决策榜
+5. **generate_explanation** — 解释排序变化和适配度差异
+6. **generate_dish_advice** — 根据画像生成点菜建议
+7. **generate_plan_b** — 根据首选风险提示生成备选方案
+8. **review_decision** — 检查推荐是否违反硬约束
+
+### 前端对接说明
+
+- NoCode 前端调用 `POST /api/decide` 获取完整决策结果
+- 响应 JSON 结构稳定，所有字段均有文档说明
+- 餐厅对象已精简，仅含展示必要字段（不含评论等大体积数据）
+- 如需获取餐厅完整数据（评论、菜品、套餐），可扩展新接口
+
+### 数据合规
+
+所有数据均为合成虚构数据，不使用真实美团/大众点评评论，不爬取平台数据，不代表真实消费建议。
+"""
+
+app = FastAPI(
+    title="饭局决策 Copilot",
+    description=API_DESCRIPTION,
+    version="2.0.0",
+    contact={
+        "name": "Meal Decision Copilot",
+    },
+)
+
+# ============================================================
+# CORS 配置 — 允许 NoCode 前端跨域调用
+# ============================================================
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # 生产环境应替换为 NoCode 前端的实际域名
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# ============================================================
+# 请求/响应 Pydantic 模型
+# ============================================================
+
+class DecideRequest(BaseModel):
+    """决策请求模型"""
+    userInput: str = Field(
+        default="",
+        description="用户自然语言输入，如：'今晚约会，预算150，不想排队，味道不能翻车'",
+        examples=["今晚约会，预算150，不想排队，味道不能翻车"],
+    )
+    selectedTags: List[Any] = Field(
+        default=[],
+        description=(
+            "用户选择的标签列表，支持两种格式：\n"
+            "旧格式（纯字符串）：['约会推荐', '不想排队', '不能难吃']\n"
+            "新格式（结构化对象）：[{\"group\": \"scene\", \"value\": \"date\", \"label\": \"约会\"}]\n"
+            "两种格式可混用，后端会自动 normalize"
+        ),
+        examples=[
+            ["约会推荐", "不想排队", "不能难吃"],
+            [{"group": "scene", "value": "date", "label": "约会"}, {"group": "taste", "value": "taste_first", "label": "味道优先"}],
+        ],
+    )
+
+
+class HealthResponse(BaseModel):
+    """健康检查响应模型"""
+    status: str = Field(description="服务状态")
+    message: str = Field(description="状态消息")
+
+
+# ============================================================
+# API 路由
+# ============================================================
+
+@app.get("/health", tags=["健康检查"])
+async def health_simple():
+    """Render 健康检查接口（简化版）"""
+    return {"status": "ok"}
+
+
+@app.get("/api/health", response_model=HealthResponse, tags=["健康检查"])
+async def health_check():
+    """健康检查接口（详细版）"""
+    return HealthResponse(
+        status="ok",
+        message="饭局决策 Copilot API is running (v2.0)",
+    )
+
+
+@app.get("/api/tags", tags=["标签"])
+async def get_tags():
+    """
+    获取标签配置。
+
+    返回 NoCode 前端需要的标准标签组配置，包含所有可用标签的 group / value / label。
+
+    前端应按标签组渲染多选组件，用户选择的标签以 selectedTags 传给 /api/decide。
+    """
+    return get_nocode_tag_config()
+
+
+@app.post("/api/decide", tags=["决策"])
+async def decide(request: DecideRequest):
+    """
+    饭局决策主接口。
+
+    接收用户自然语言输入和选择标签，返回完整的饭局决策结果。
+
+    ## 请求参数
+
+    | 字段 | 类型 | 必填 | 说明 |
+    |------|------|------|------|
+    | userInput | string | 否 | 用户自然语言输入 |
+    | selectedTags | string[] | 否 | 用户选择的标签列表 |
+
+    ## 响应字段说明
+
+    | 字段 | 类型 | 说明 |
+    |------|------|------|
+    | mealIntent | object | 饭局画像，包含场景/预算/优先维度/规避风险等 |
+    | weightProfile | object | 动态权重，含 weights 和 explanations |
+    | platformRanking | array | 平台评分榜 Top5，含 restaurant/rank/score |
+    | decisionRanking | array | 饭局决策榜 Top5，含 scoreBreakdown/boostReasons/penaltyReasons |
+    | topRecommendation | object | 首选推荐详情，含推荐理由/风险警告/匹配度 |
+    | downgradedHighScoreShops | array | 被降级的高分店，含降级原因 |
+    | whyRankingChanged | string | 排序变化解释文本 |
+    | dishAdvice | object | 点菜建议，含推荐菜/慎点菜/预算组合/套餐 |
+    | planB | object/null | 备选方案，含触发条件和权衡说明 |
+    | decisionReview | object | 决策审查，含 passed/checks/suggestions |
+    | explanation | object | 全局解释，含排序逻辑摘要/关键差异/总体建议 |
+    | dataDisclaimer | string | 数据合规声明 |
+
+    ## mealIntent 字段详情
+
+    | 字段 | 类型 | 说明 | 示例 |
+    |------|------|------|------|
+    | scene | string | 饭局场景 | "date" / "friends" / "solo" / "business" / "family" / "celebration" / "casual" / "late_night" |
+    | budgetMax | int | 人均预算上限（元） | 150 |
+    | partySize | int | 用餐人数 | 2 |
+    | cuisinePreference | string[] | 菜系偏好 | ["中餐-川菜"] |
+    | dietConstraints | string[] | 饮食约束 | ["no_spicy"] |
+    | priorityAspects | string[] | 优先维度 | ["taste", "environment"] |
+    | toleratedWeaknesses | string[] | 容忍短板 | ["service"] |
+    | avoidRisks | string[] | 规避风险 | ["long_queue", "influencer_hype"] |
+    | waitToleranceMinutes | int | 等位容忍时间 | 15 |
+    | distanceToleranceMinutes | int | 距离容忍时间 | 25 |
+    | photoNeed | string | 拍照需求 | "none" / "nice_to_have" / "important" / "must" |
+    | riskTolerance | string | 风险容忍度 | "very_low" / "low" / "medium" / "high" |
+    | needsPlanB | bool | 是否需要备选 | true |
+    | wantsLocal | bool | 是否偏好本地小馆 | false |
+    | conflictPoints | string[] | 需求冲突点 | [] |
+
+    ## restaurant 精简对象字段（排序榜中使用）
+
+    | 字段 | 类型 | 说明 |
+    |------|------|------|
+    | id | string | 餐厅ID |
+    | name | string | 餐厅名称 |
+    | cuisine | string | 菜系 |
+    | area | string | 商圈/位置 |
+    | avgPrice | int | 人均价格（元） |
+    | distanceMinutes | int | 距离（分钟） |
+    | platformRating | float | 平台评分 |
+    | reviewCount | int | 评论数 |
+    | tags | string[] | 标签 |
+    | tasteScore | float | 口味评分 |
+    | ingredientScore | float | 食材评分 |
+    | consistencyScore | float | 稳定性评分 |
+    | environmentScore | float | 环境评分 |
+    | serviceScore | float | 服务评分 |
+    | valueScore | float | 性价比评分 |
+    | photoSocialScore | float | 拍照社交评分 |
+    | waitingRisk | string | 等位风险等级 |
+    | fakeReviewRisk | string | 刷评风险等级 |
+    | influencerHypeRisk | string | 网红溢价风险等级 |
+    | preparedFoodRisk | string | 预制菜风险等级 |
+    | recentTrend | string | 近期趋势 |
+    """
+    # 将 selectedTags 统一 normalize
+    normalized_tags = normalize_selected_tags(request.selectedTags) if request.selectedTags else []
+
+    result = await decide_meal(
+        user_input=request.userInput,
+        selected_tags=normalized_tags if normalized_tags else request.selectedTags,
+        restaurants=RESTAURANTS,
+    )
+
+    return _slim_api_response(result)
+
+
+# ============================================================
+# 静态文件服务（本地调试页面，非正式前端）
+# ============================================================
+STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/", tags=["健康检查"])
+async def root():
+    """根路径健康检查"""
+    return {"message": "API is running"}
+
+
+@app.get("/debug", tags=["页面"], include_in_schema=False)
+async def debug_page():
+    """返回本地调试首页（正式前端由 NoCode 实现）"""
+    return FileResponse(os.path.join(STATIC_DIR, "index.html"))
+
+
+# ============================================================
+# 启动入口
+# ============================================================
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("app:app", host="0.0.0.0", port=8000, reload=True)

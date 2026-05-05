@@ -1,0 +1,847 @@
+{
+  "mealIntent": {
+    "scene": "date",
+    "budgetMax": 150,
+    "partySize": 2,
+    "cuisinePreference": [],
+    "dietConstraints": [],
+    "priorityAspects": ["taste", "environment"],
+    "toleratedWeaknesses": ["service"],
+    "avoidRisks": ["long_queue", "influencer_hype"],
+    "waitToleranceMinutes": 15,
+    "distanceToleranceMinutes": 25,
+    "photoNeed": "nice_to_have",
+    "riskTolerance": "low",
+    "needsPlanB": true,
+    "wantsLocal": false,
+    "conflictPoints": [],
+    "distanceConcerned": false
+  },
+  "weightProfile": {
+    "weights": {
+      "platform_rating": 0.5,
+      "taste_score": 2.0,
+      "ingredient_score": 1.5,
+      "consistency_score": 1.04,
+      "environment_score": 1.858,
+      "service_score": 0.2,
+      "value_score": 0.6,
+      "photo_social_score": 0.8,
+      "waiting_risk": 1.9,
+      "distance_minutes": 0.3,
+      "influencer_hype_risk": 1.9,
+      "prepared_food_risk": 0.3,
+      "recent_trend": 0.2,
+      "budget_match": 0.9,
+      "diet_constraint_match": 0.5
+    },
+    "explanations": [
+      {
+        "reason": "您优先「味道」",
+        "affected_weights": ["口味评分", "食材评分", "稳定性评分", "预制菜风险"],
+        "direction": "boost"
+      },
+      {
+        "reason": "您优先「环境」",
+        "affected_weights": ["环境评分", "服务评分", "拍照社交评分"],
+        "direction": "boost"
+      },
+      {
+        "reason": "您规避「排队」风险",
+        "affected_weights": ["等位风险"],
+        "direction": "boost"
+      },
+      {
+        "reason": "您规避「网红溢价」风险",
+        "affected_weights": ["网红溢价风险"],
+        "direction": "boost"
+      },
+      {
+        "reason": "预算适中（150元/人）",
+        "affected_weights": ["预算匹配"],
+        "direction": "boost"
+      },
+      {
+        "reason": "不想排队",
+        "affected_weights": ["等位风险"],
+        "direction": "boost"
+      },
+      {
+        "reason": "您容忍「服务」的短板",
+        "affected_weights": ["服务评分"],
+        "direction": "reduce"
+      },
+      {
+        "reason": "风险容忍度「low」",
+        "affected_weights": ["网红溢价风险", "预制菜风险", "等位风险", "近期趋势"],
+        "direction": "boost"
+      },
+      {
+        "reason": "场景为「约会」（辅助调权）",
+        "affected_weights": ["环境评分", "服务评分", "稳定性评分"],
+        "direction": "adjust"
+      }
+    ]
+  },
+  "platformRanking": [
+    {
+      "restaurant": {
+        "id": "R001",
+        "name": "翠园私房菜",
+        "cuisine": "中餐-粤菜",
+        "area": "望京SOHO",
+        "avgPrice": 128,
+        "distanceMinutes": 18,
+        "platformRating": 4.8,
+        "reviewCount": 3256,
+        "tags": ["老字号", "本地人常去", "安静氛围"],
+        "tasteScore": 4.6,
+        "ingredientScore": 4.5,
+        "consistencyScore": 4.4,
+        "environmentScore": 4.3,
+        "serviceScore": 4.0,
+        "valueScore": 3.8,
+        "photoSocialScore": 3.5,
+        "waitingRisk": "low",
+        "fakeReviewRisk": "none",
+        "influencerHypeRisk": "none",
+        "preparedFoodRisk": "none",
+        "recentTrend": "stable"
+      },
+      "rank": 1,
+      "score": 4.8
+    },
+    {
+      "restaurant": {
+        "id": "R002",
+        "name": "花见小路日料",
+        "cuisine": "日料",
+        "area": "三里屯",
+        "avgPrice": 198,
+        "distanceMinutes": 25,
+        "platformRating": 4.7,
+        "reviewCount": 2103,
+        "tags": ["适合拍照", "氛围感强"],
+        "tasteScore": 4.5,
+        "ingredientScore": 4.7,
+        "consistencyScore": 4.3,
+        "environmentScore": 4.6,
+        "serviceScore": 4.2,
+        "valueScore": 3.2,
+        "photoSocialScore": 4.5,
+        "waitingRisk": "medium",
+        "fakeReviewRisk": "low",
+        "influencerHypeRisk": "medium",
+        "preparedFoodRisk": "none",
+        "recentTrend": "rising"
+      },
+      "rank": 2,
+      "score": 4.7
+    },
+    {
+      "restaurant": {
+        "id": "R003",
+        "name": "巷子里火锅",
+        "cuisine": "火锅",
+        "area": "朝阳大悦城",
+        "avgPrice": 112,
+        "distanceMinutes": 12,
+        "platformRating": 4.6,
+        "reviewCount": 5420,
+        "tags": ["本地人常去", "性价比高"],
+        "tasteScore": 4.4,
+        "ingredientScore": 4.0,
+        "consistencyScore": 4.2,
+        "environmentScore": 3.8,
+        "serviceScore": 3.9,
+        "valueScore": 4.3,
+        "photoSocialScore": 3.0,
+        "waitingRisk": "high",
+        "fakeReviewRisk": "none",
+        "influencerHypeRisk": "none",
+        "preparedFoodRisk": "low",
+        "recentTrend": "stable"
+      },
+      "rank": 3,
+      "score": 4.6
+    },
+    {
+      "restaurant": {
+        "id": "R004",
+        "name": "网红打卡川菜馆",
+        "cuisine": "中餐-川菜",
+        "area": "国贸CBD",
+        "avgPrice": 142,
+        "distanceMinutes": 22,
+        "platformRating": 4.5,
+        "reviewCount": 8901,
+        "tags": ["适合拍照", "出片", "网红店"],
+        "tasteScore": 4.1,
+        "ingredientScore": 3.6,
+        "consistencyScore": 3.4,
+        "environmentScore": 4.2,
+        "serviceScore": 3.5,
+        "valueScore": 3.0,
+        "photoSocialScore": 4.8,
+        "waitingRisk": "extreme",
+        "fakeReviewRisk": "high",
+        "influencerHypeRisk": "high",
+        "preparedFoodRisk": "medium",
+        "recentTrend": "volatile"
+      },
+      "rank": 4,
+      "score": 4.5
+    },
+    {
+      "restaurant": {
+        "id": "R005",
+        "name": "老北京涮肉",
+        "cuisine": "火锅",
+        "area": "簋街",
+        "avgPrice": 95,
+        "distanceMinutes": 30,
+        "platformRating": 4.4,
+        "reviewCount": 4521,
+        "tags": ["老字号", "本地人常去"],
+        "tasteScore": 4.3,
+        "ingredientScore": 4.1,
+        "consistencyScore": 4.5,
+        "environmentScore": 3.5,
+        "serviceScore": 3.8,
+        "valueScore": 4.5,
+        "photoSocialScore": 2.8,
+        "waitingRisk": "medium",
+        "fakeReviewRisk": "none",
+        "influencerHypeRisk": "none",
+        "preparedFoodRisk": "none",
+        "recentTrend": "stable"
+      },
+      "rank": 5,
+      "score": 4.4
+    }
+  ],
+  "decisionRanking": [
+    {
+      "restaurant": {
+        "id": "R001",
+        "name": "翠园私房菜",
+        "cuisine": "中餐-粤菜",
+        "area": "望京SOHO",
+        "avgPrice": 128,
+        "distanceMinutes": 18,
+        "platformRating": 4.8,
+        "reviewCount": 3256,
+        "tags": ["老字号", "本地人常去", "安静氛围"],
+        "tasteScore": 4.6,
+        "ingredientScore": 4.5,
+        "consistencyScore": 4.4,
+        "environmentScore": 4.3,
+        "serviceScore": 4.0,
+        "valueScore": 3.8,
+        "photoSocialScore": 3.5,
+        "waitingRisk": "low",
+        "fakeReviewRisk": "none",
+        "influencerHypeRisk": "none",
+        "preparedFoodRisk": "none",
+        "recentTrend": "stable"
+      },
+      "rank": 1,
+      "score": 4.8,
+      "decisionScore": 4.52,
+      "scoreBreakdown": {
+        "base": 2.8,
+        "taste": 0.65,
+        "ingredient": 0.45,
+        "consistency": 0.32,
+        "environment": 0.38,
+        "service": 0.08,
+        "value": 0.15,
+        "photo_social": 0.05,
+        "budget_match": 0.25,
+        "waiting": 0.02,
+        "risk": -0.05,
+        "diet": 0.0
+      },
+      "boostReasons": [
+        {
+          "dimension": "taste",
+          "description": "口味评分 4.6，符合您「味道优先」的需求",
+          "category": "priority_boost",
+          "constraint_level": "soft"
+        },
+        {
+          "dimension": "environment",
+          "description": "环境评分 4.3，适合约会场景",
+          "category": "priority_boost",
+          "constraint_level": "soft"
+        }
+      ],
+      "penaltyReasons": []
+    },
+    {
+      "restaurant": {
+        "id": "R005",
+        "name": "老北京涮肉",
+        "cuisine": "火锅",
+        "area": "簋街",
+        "avgPrice": 95,
+        "distanceMinutes": 30,
+        "platformRating": 4.4,
+        "reviewCount": 4521,
+        "tags": ["老字号", "本地人常去"],
+        "tasteScore": 4.3,
+        "ingredientScore": 4.1,
+        "consistencyScore": 4.5,
+        "environmentScore": 3.5,
+        "serviceScore": 3.8,
+        "valueScore": 4.5,
+        "photoSocialScore": 2.8,
+        "waitingRisk": "medium",
+        "fakeReviewRisk": "none",
+        "influencerHypeRisk": "none",
+        "preparedFoodRisk": "none",
+        "recentTrend": "stable"
+      },
+      "rank": 2,
+      "score": 4.4,
+      "decisionScore": 4.15,
+      "scoreBreakdown": {
+        "base": 2.6,
+        "taste": 0.55,
+        "ingredient": 0.35,
+        "consistency": 0.40,
+        "environment": 0.12,
+        "service": 0.06,
+        "value": 0.30,
+        "budget_match": 0.20,
+        "waiting": -0.08,
+        "distance": -0.15
+      },
+      "boostReasons": [
+        {
+          "dimension": "taste",
+          "description": "口味评分 4.3，符合您「味道优先」的需求",
+          "category": "priority_boost",
+          "constraint_level": "soft"
+        }
+      ],
+      "penaltyReasons": [
+        {
+          "dimension": "environment",
+          "description": "环境评分 3.5，低于约会场景预期",
+          "category": "priority_penalty",
+          "constraint_level": "soft"
+        }
+      ]
+    },
+    {
+      "restaurant": {
+        "id": "R003",
+        "name": "巷子里火锅",
+        "cuisine": "火锅",
+        "area": "朝阳大悦城",
+        "avgPrice": 112,
+        "distanceMinutes": 12,
+        "platformRating": 4.6,
+        "reviewCount": 5420,
+        "tags": ["本地人常去", "性价比高"],
+        "tasteScore": 4.4,
+        "ingredientScore": 4.0,
+        "consistencyScore": 4.2,
+        "environmentScore": 3.8,
+        "serviceScore": 3.9,
+        "valueScore": 4.3,
+        "photoSocialScore": 3.0,
+        "waitingRisk": "high",
+        "fakeReviewRisk": "none",
+        "influencerHypeRisk": "none",
+        "preparedFoodRisk": "low",
+        "recentTrend": "stable"
+      },
+      "rank": 3,
+      "score": 4.6,
+      "decisionScore": 3.85,
+      "scoreBreakdown": {
+        "base": 2.5,
+        "taste": 0.50,
+        "ingredient": 0.30,
+        "consistency": 0.28,
+        "environment": 0.18,
+        "value": 0.25,
+        "budget_match": 0.18,
+        "waiting": -0.35
+      },
+      "boostReasons": [],
+      "penaltyReasons": [
+        {
+          "dimension": "waiting",
+          "description": "等位风险高，高峰等位可能超过 40 分钟",
+          "category": "risk_penalty",
+          "constraint_level": "hard"
+        }
+      ]
+    },
+    {
+      "restaurant": {
+        "id": "R002",
+        "name": "花见小路日料",
+        "cuisine": "日料",
+        "area": "三里屯",
+        "avgPrice": 198,
+        "distanceMinutes": 25,
+        "platformRating": 4.7,
+        "reviewCount": 2103,
+        "tags": ["适合拍照", "氛围感强"],
+        "tasteScore": 4.5,
+        "ingredientScore": 4.7,
+        "consistencyScore": 4.3,
+        "environmentScore": 4.6,
+        "serviceScore": 4.2,
+        "valueScore": 3.2,
+        "photoSocialScore": 4.5,
+        "waitingRisk": "medium",
+        "fakeReviewRisk": "low",
+        "influencerHypeRisk": "medium",
+        "preparedFoodRisk": "none",
+        "recentTrend": "rising"
+      },
+      "rank": 4,
+      "score": 4.7,
+      "decisionScore": 3.62,
+      "scoreBreakdown": {
+        "base": 2.4,
+        "taste": 0.45,
+        "ingredient": 0.48,
+        "environment": 0.42,
+        "photo_social": 0.15,
+        "budget_match": -0.25,
+        "waiting": -0.12,
+        "influencer_hype": -0.18
+      },
+      "boostReasons": [
+        {
+          "dimension": "environment",
+          "description": "环境评分 4.6，适合约会场景",
+          "category": "priority_boost",
+          "constraint_level": "soft"
+        }
+      ],
+      "penaltyReasons": [
+        {
+          "dimension": "budget_match",
+          "description": "人均 198 元超出您 150 元预算",
+          "category": "budget_penalty",
+          "constraint_level": "soft"
+        },
+        {
+          "dimension": "influencer_hype",
+          "description": "网红溢价风险中等",
+          "category": "risk_penalty",
+          "constraint_level": "soft"
+        }
+      ]
+    },
+    {
+      "restaurant": {
+        "id": "R006",
+        "name": "隐泉日式料理",
+        "cuisine": "日料",
+        "area": "望京",
+        "avgPrice": 135,
+        "distanceMinutes": 15,
+        "platformRating": 4.3,
+        "reviewCount": 1890,
+        "tags": ["安静氛围", "食材新鲜"],
+        "tasteScore": 4.2,
+        "ingredientScore": 4.4,
+        "consistencyScore": 4.1,
+        "environmentScore": 4.1,
+        "serviceScore": 4.0,
+        "valueScore": 3.6,
+        "photoSocialScore": 3.8,
+        "waitingRisk": "low",
+        "fakeReviewRisk": "none",
+        "influencerHypeRisk": "none",
+        "preparedFoodRisk": "none",
+        "recentTrend": "stable"
+      },
+      "rank": 5,
+      "score": 4.3,
+      "decisionScore": 3.58,
+      "scoreBreakdown": {
+        "base": 2.3,
+        "taste": 0.38,
+        "ingredient": 0.42,
+        "environment": 0.35,
+        "budget_match": 0.15,
+        "waiting": 0.02
+      },
+      "boostReasons": [],
+      "penaltyReasons": []
+    }
+  ],
+  "topRecommendation": {
+    "restaurantId": "R001",
+    "restaurantName": "翠园私房菜",
+    "recommendationReasons": [
+      "口味评分 4.6，符合您「味道优先」的需求",
+      "环境评分 4.3，适合约会场景",
+      "环境安静氛围好，适合约会聊天",
+      "人均 128 元在您预算 150 元内",
+      "等位约 5 分钟，在您 15 分钟容忍范围内",
+      "距离约 18 分钟，在您 25 分钟容忍范围内"
+    ],
+    "riskWarnings": [],
+    "recentTrendSummary": "近期口碑稳定",
+    "dishAdviceSummary": "推荐：白切鸡、清蒸鲈鱼、虾饺皇；慎点：煲仔饭（偏油）",
+    "intentMatchScore": 90,
+    "oneLiner": "口味评分 4.6，符合您「味道优先」的需求，推荐选择"
+  },
+  "downgradedHighScoreShops": [
+    {
+      "restaurant": {
+        "id": "R002",
+        "name": "花见小路日料",
+        "cuisine": "日料",
+        "area": "三里屯",
+        "avgPrice": 198,
+        "distanceMinutes": 25,
+        "platformRating": 4.7,
+        "reviewCount": 2103,
+        "tags": ["适合拍照", "氛围感强"],
+        "tasteScore": 4.5,
+        "ingredientScore": 4.7,
+        "consistencyScore": 4.3,
+        "environmentScore": 4.6,
+        "serviceScore": 4.2,
+        "valueScore": 3.2,
+        "photoSocialScore": 4.5,
+        "waitingRisk": "medium",
+        "fakeReviewRisk": "low",
+        "influencerHypeRisk": "medium",
+        "preparedFoodRisk": "none",
+        "recentTrend": "rising"
+      },
+      "platformRank": 2,
+      "decisionRank": 4,
+      "platformScore": 4.7,
+      "decisionScore": 3.62,
+      "downgradeReasons": [
+        {
+          "dimension": "budget_match",
+          "description": "人均 198 元超出您 150 元预算",
+          "category": "budget_penalty"
+        },
+        {
+          "dimension": "influencer_hype",
+          "description": "网红溢价风险中等，您规避此风险",
+          "category": "risk_penalty"
+        }
+      ]
+    },
+    {
+      "restaurant": {
+        "id": "R004",
+        "name": "网红打卡川菜馆",
+        "cuisine": "中餐-川菜",
+        "area": "国贸CBD",
+        "avgPrice": 142,
+        "distanceMinutes": 22,
+        "platformRating": 4.5,
+        "reviewCount": 8901,
+        "tags": ["适合拍照", "出片", "网红店"],
+        "tasteScore": 4.1,
+        "ingredientScore": 3.6,
+        "consistencyScore": 3.4,
+        "environmentScore": 4.2,
+        "serviceScore": 3.5,
+        "valueScore": 3.0,
+        "photoSocialScore": 4.8,
+        "waitingRisk": "extreme",
+        "fakeReviewRisk": "high",
+        "influencerHypeRisk": "high",
+        "preparedFoodRisk": "medium",
+        "recentTrend": "volatile"
+      },
+      "platformRank": 4,
+      "decisionRank": null,
+      "platformScore": 4.5,
+      "decisionScore": 2.35,
+      "downgradeReasons": [
+        {
+          "dimension": "waiting",
+          "description": "等位风险极高，高峰等位约 90 分钟",
+          "category": "risk_penalty"
+        },
+        {
+          "dimension": "influencer_hype",
+          "description": "网红溢价风险高，您规避此风险",
+          "category": "risk_penalty"
+        },
+        {
+          "dimension": "fake_reviews",
+          "description": "刷评风险高，平台评分可信度存疑",
+          "category": "risk_penalty"
+        },
+        {
+          "dimension": "consistency",
+          "description": "稳定性评分仅 3.4，体验可能翻车",
+          "category": "quality_penalty"
+        }
+      ]
+    }
+  ],
+  "whyRankingChanged": "【平台评分与饭局决策排序的差异】\n平台评分反映的是通用声誉，但您的饭局有特定需求（约会，预算 150 元/人，优先味道、环境，规避排队、网红溢价，容忍服务），决策排序综合考虑了多维度适配度、风险提示和等位/距离因素，回答的是\"这顿饭适不适合我\"。\n\n【平台高分店在决策排序中的差异原因】\n• 花见小路日料（平台 4.7 分，平台榜#2）在决策榜降至#4，原因：人均 198 元超出您 150 元预算;网红溢价风险中等，您规避此风险\n• 网红打卡川菜馆（平台 4.5 分，平台榜#4）在决策榜跌出Top5，原因：等位风险极高，高峰等位约 90 分钟;网红溢价风险高，您规避此风险;刷评风险高，平台评分可信度存疑;稳定性评分仅 3.4，体验可能翻车\n\n【翠园私房菜为什么在当前饭局需求下适配度更高？】\n• 口味评分 4.6，符合您「味道优先」的需求；环境评分 4.3，适合约会场景；环境安静氛围好，适合约会聊天；人均 128 元在您预算 150 元内；等位约 5 分钟，在您 15 分钟容忍范围内；距离约 18 分钟，在您 25 分钟容忍范围内",
+  "dishAdvice": {
+    "restaurantId": "R001",
+    "restaurantName": "翠园私房菜",
+    "recommendedDishes": [
+      {
+        "name": "白切鸡",
+        "reason": "招牌必点，回访率最高，食材新鲜",
+        "referencePrice": 58
+      },
+      {
+        "name": "清蒸鲈鱼",
+        "reason": "食材新鲜，口味清淡鲜美，经典招牌",
+        "referencePrice": 68
+      },
+      {
+        "name": "虾饺皇",
+        "reason": "招牌必点，精致出品适合约会分享",
+        "referencePrice": 38
+      }
+    ],
+    "riskyDishes": [
+      {
+        "name": "煲仔饭",
+        "reason": "偏油偏重，与约会场景精致风格不太搭配",
+        "referencePrice": 42
+      }
+    ],
+    "dietWarnings": [],
+    "budgetCombo": {
+      "totalPrice": 164,
+      "dishes": ["白切鸡", "清蒸鲈鱼", "虾饺皇"],
+      "suitPartySize": 2,
+      "comment": "精致双人组合：白切鸡 + 清蒸鲈鱼 + 虾饺皇，总价 164 元，适合两人分享"
+    },
+    "recommendedPackage": {
+      "name": "粤式双人套餐",
+      "price": 188,
+      "reason": "含招牌白切鸡+清蒸鱼+虾饺+甜品，性价比高，适合约会分享"
+    },
+    "orderingStrategy": "约会推荐少而精，注重颜值和口味平衡；两人用餐推荐2-3个菜加主食；优先点招牌菜，口味最有保障"
+  },
+  "planB": {
+    "restaurant": {
+      "id": "R005",
+      "name": "老北京涮肉",
+      "cuisine": "火锅",
+      "area": "簋街",
+      "avgPrice": 95,
+      "distanceMinutes": 30,
+      "platformRating": 4.4,
+      "reviewCount": 4521,
+      "tags": ["老字号", "本地人常去"],
+      "tasteScore": 4.3,
+      "ingredientScore": 4.1,
+      "consistencyScore": 4.5,
+      "environmentScore": 3.5,
+      "serviceScore": 3.8,
+      "valueScore": 4.5,
+      "photoSocialScore": 2.8,
+      "waitingRisk": "medium",
+      "fakeReviewRisk": "none",
+      "influencerHypeRisk": "none",
+      "preparedFoodRisk": "none",
+      "recentTrend": "stable"
+    },
+    "triggerConditions": [
+      "如果 翠园私房菜 现场等待超过您的 15 分钟容忍",
+      "如果到店发现氛围不适合约会",
+      "如果到店发现满座或环境不符合预期"
+    ],
+    "tradeOffSummary": "适配度略低（4.15 vs 4.52），但等位可能稍长（25 分钟 vs 5 分钟），距离稍远（30 分钟 vs 18 分钟），价格更低（人均 95 vs 128），菜系不同（火锅 vs 中餐-粤菜），但平台评分较低（4.4 vs 4.8）",
+    "constraintGuarantees": [
+      "人均 95 元在您预算 150 元内",
+      "等位约 25 分钟，超过您的 15 分钟容忍范围但可接受",
+      "距离约 30 分钟，稍远"
+    ]
+  },
+  "decisionReview": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "预算硬约束",
+        "passed": true,
+        "detail": "首选在预算范围内（人均 128 元 vs 预算 150 元）"
+      },
+      {
+        "name": "等位硬约束",
+        "passed": true,
+        "detail": "首选等位约 5 分钟，在您 15 分钟容忍内"
+      },
+      {
+        "name": "口味底线",
+        "passed": true,
+        "detail": "首选口味评分 4.6，高于 4.0 及格线"
+      },
+      {
+        "name": "风险规避约束",
+        "passed": true,
+        "detail": "首选无未规避的高风险"
+      },
+      {
+        "name": "降级可解释性",
+        "passed": true,
+        "detail": "所有被降级的店铺均有明确原因"
+      },
+      {
+        "name": "Plan B 差异化",
+        "passed": true,
+        "detail": "Plan B 与首选在菜系或等待时间上形成差异化"
+      },
+      {
+        "name": "距离硬约束",
+        "passed": true,
+        "detail": "首选距离约 18 分钟，在您容忍范围内"
+      },
+      {
+        "name": "网红溢价约束",
+        "passed": true,
+        "detail": "首选无网红溢价冲突"
+      }
+    ],
+    "suggestions": []
+  },
+  "explanation": {
+    "rankingLogicSummary": "基于您的饭局需求（约会，预算 150 元/人，优先味道、环境，规避排队、网红溢价，容忍服务），决策排序综合考虑了多维度匹配度、风险扣分和等位/距离因素。平台评分反映通用声誉，决策排序回答当前饭局适配度。",
+    "keyDifferencesFromPlatform": [
+      "花见小路日料：平台第2 → 决策第4，原因：人均 198 元超出您 150 元预算;网红溢价风险中等，您规避此风险",
+      "网红打卡川菜馆：平台第4 → 决策跌出Top5，原因：等位风险极高;网红溢价风险高;刷评风险高;稳定性评分仅 3.4"
+    ],
+    "overallAdvice": "口味评分 4.6，符合您「味道优先」的需求，推荐选择 备选：老北京涮肉（如果 翠园私房菜 现场等待超过您的 15 分钟容忍时切换）"
+  },
+  "llmExplanation": null,
+  "llmUsed": false,
+  "aiMode": "rule",
+  "llmUsedFor": [],
+  "llmWarnings": [],
+  "agentTrace": [
+    {
+      "step": "start",
+      "detail": "开始决策，用户输入: 今晚约会，预算150，不想排队，味道不能翻车",
+      "timestamp": 1746355200.0,
+      "inputSummary": "input='今晚约会，预算150，不想排队，味道不能翻车', tags=4"
+    },
+    {
+      "step": "parse_intent",
+      "detail": "规则解析完成",
+      "timestamp": 1746355200.1,
+      "usedTool": "IntentParsingTool",
+      "inputSummary": "input='今晚约会，预算150，不想排队'",
+      "outputSummary": "scene=date, priorities=['taste', 'environment']",
+      "durationMs": 5,
+      "source": "rule",
+      "scene": "date",
+      "has_tags": true
+    },
+    {
+      "step": "extract_signals",
+      "detail": "已为 107 家餐厅抽取基础信号（规则）",
+      "timestamp": 1746355200.3,
+      "usedTool": "SignalExtractionTool",
+      "inputSummary": "107 家餐厅",
+      "outputSummary": "107 组信号",
+      "durationMs": 12,
+      "total": 107,
+      "llm_enhanced": 0
+    },
+    {
+      "step": "build_weights",
+      "detail": "动态权重生成完成",
+      "timestamp": 1746355200.35,
+      "usedTool": "WeightProfileTool",
+      "inputSummary": "scene=date, priorities=['taste', 'environment']",
+      "outputSummary": "top_weights=['taste_score', 'environment_score', 'waiting_risk', 'influencer_hype_risk', 'ingredient_score']",
+      "durationMs": 2,
+      "top_weights": {
+        "taste_score": 2.0,
+        "environment_score": 1.858,
+        "waiting_risk": 1.9,
+        "influencer_hype_risk": 1.9,
+        "ingredient_score": 1.5
+      }
+    },
+    {
+      "step": "score_and_rank",
+      "detail": "评分排序完成",
+      "timestamp": 1746355200.5,
+      "usedTool": "ScoringTool+RankingTool",
+      "inputSummary": "107 家餐厅, scene=date",
+      "outputSummary": "top_decision=翠园私房菜, downgraded=2",
+      "durationMs": 45,
+      "top_decision": "翠园私房菜",
+      "downgraded_count": 2
+    },
+    {
+      "step": "review_decision",
+      "detail": "预审完成，通过: True",
+      "timestamp": 1746355200.55,
+      "usedTool": "ReviewTool",
+      "inputSummary": "top=翠园私房菜",
+      "outputSummary": "passed=True, failed=0",
+      "durationMs": 3,
+      "failed_checks": []
+    },
+    {
+      "step": "dish_advice",
+      "detail": "点菜建议生成完成（融合饭局画像）",
+      "timestamp": 1746355200.65,
+      "usedTool": "DishAdviceTool",
+      "inputSummary": "restaurant=翠园私房菜, diet=[]",
+      "outputSummary": "recommended=3, risky=1",
+      "durationMs": 8,
+      "recommendedCount": 3,
+      "riskyCount": 1,
+      "dietWarningsCount": 0,
+      "hasBudgetCombo": true,
+      "hasPackage": true
+    },
+    {
+      "step": "plan_b",
+      "detail": "Plan B 生成: True",
+      "timestamp": 1746355200.7,
+      "usedTool": "PlanBTool",
+      "inputSummary": "top=翠园私房菜, candidates=4",
+      "outputSummary": "plan_b=老北京涮肉",
+      "durationMs": 5
+    },
+    {
+      "step": "explanation",
+      "detail": "解释生成完成",
+      "timestamp": 1746355200.72,
+      "usedTool": "ExplanationTool",
+      "inputSummary": "top=翠园私房菜, downgraded=2",
+      "outputSummary": "whyChanged=350chars, llmExplanation=no",
+      "durationMs": 10
+    },
+    {
+      "step": "final_review",
+      "detail": "最终审查通过",
+      "timestamp": 1746355200.75,
+      "usedTool": "ReviewTool",
+      "inputSummary": "top=翠园私房菜, planB=老北京涮肉",
+      "outputSummary": "passed=true",
+      "durationMs": 2
+    }
+  ],
+  "downgradeSuggestions": [],
+  "timing": {
+    "totalMs": 750,
+    "intentParsingMs": 100,
+    "rankingMs": 650
+  },
+  "dataDisclaimer": "⚠️ 本 demo 使用合成餐饮数据，不使用真实美团/大众点评评论，不爬取平台数据，不代表真实消费建议，也不声称能判断真实商家好坏。真实落地需要接入平台授权评论、商家菜单、排队拿号、团购套餐、用户授权反馈和真实时间序列数据。"
+}
