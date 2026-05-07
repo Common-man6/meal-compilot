@@ -16,6 +16,7 @@ import json
 import os
 from typing import Any, Dict, List, Optional
 
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse
@@ -25,6 +26,8 @@ from pydantic import BaseModel, Field
 from services.agent import decide_meal
 from services.tag_registry import get_nocode_tag_config, normalize_selected_tags
 from services.diagnose import diagnose_restaurant
+
+load_dotenv()
 
 
 # ============================================================
@@ -137,12 +140,18 @@ def _slim_api_response(raw: dict) -> dict:
 
     # 14. LLM 状态字段
     result["llmUsed"] = raw.get("llmUsed", False)
+    result["llmParsed"] = raw.get("llmParsed", False)
     result["aiMode"] = raw.get("aiMode", "rule")
     result["llmUsedFor"] = raw.get("llmUsedFor", [])
     result["llmWarnings"] = raw.get("llmWarnings", [])
     result["llmExplanation"] = raw.get("llmExplanation")
 
+    # 14.5 LLM 调试字段 — 仅 LLM_DEBUG=true 时出现
+    if raw.get("llmRawPreview"):
+        result["llmRawPreview"] = raw["llmRawPreview"][:500]
+
     # 15. Timing
+    # (preserve existing)
     result["timing"] = raw.get("timing", {
         "totalMs": 0,
         "intentParsingMs": 0,
@@ -154,6 +163,48 @@ def _slim_api_response(raw: dict) -> dict:
 
     # 17. counterfactualExplanations — 反事实解释
     result["counterfactualExplanations"] = raw.get("counterfactualExplanations", [])
+
+    # 18. finalDecision — 纠结终结器（新增可选字段）
+    result["finalDecision"] = raw.get("finalDecision", {
+        "pick": {"restaurantId": "", "restaurantName": ""},
+        "decision": "",
+        "whyThisOne": [],
+        "tradeOffs": [],
+        "whenToSwitchToPlanB": [],
+    })
+
+    # 19. waitWorthAdvice — 值不值得等（新增可选字段）
+    result["waitWorthAdvice"] = raw.get("waitWorthAdvice", {
+        "worthWaiting": True,
+        "maxSuggestedWaitMinutes": 0,
+        "reason": "",
+        "switchToPlanBIf": "",
+    })
+
+    # 20. evidenceCards — 证据卡片（新增可选字段）
+    result["evidenceCards"] = raw.get("evidenceCards", {
+        "recommendationEvidence": [],
+        "riskEvidence": [],
+        "dishEvidence": [],
+        "waitingEvidence": [],
+        "budgetEvidence": [],
+    })
+
+    # 21. decisionStyleApplied — 决策风格应用说明（新增可选字段）
+    result["decisionStyleApplied"] = raw.get("decisionStyleApplied", {
+        "style": "balanced",
+        "label": "均衡",
+        "weightAdjustments": [],
+    })
+
+    # 22. groupCompromise — 多人折中推荐（新增可选字段）
+    result["groupCompromise"] = raw.get("groupCompromise", {
+        "enabled": False,
+        "commonConstraints": [],
+        "conflicts": [],
+        "strategy": "",
+        "whoMayCompromise": [],
+    })
 
     return result
 
@@ -216,9 +267,18 @@ app = FastAPI(
 # ============================================================
 # CORS 配置 — 允许 NoCode 前端跨域调用
 # ============================================================
+def _get_cors_origins() -> list[str]:
+    configured = os.environ.get("FRONTEND_ORIGINS", "").strip()
+    if configured:
+        return [origin.strip() for origin in configured.split(",") if origin.strip()]
+    hosts = ("localhost", "127.0.0.1")
+    ports = (os.environ.get("LOCAL_DEV_PORT", "8001"), "8000")
+    return [f"http://{host}:{port}" for port in ports for host in hosts]
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # 生产环境应替换为 NoCode 前端的实际域名
+    allow_origins=_get_cors_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -248,6 +308,21 @@ class DecideRequest(BaseModel):
             ["约会推荐", "不想排队", "不能难吃"],
             [{"group": "scene", "value": "date", "label": "约会"}, {"group": "taste", "value": "taste_first", "label": "味道优先"}],
         ],
+    )
+    decisionStyle: Optional[str] = Field(
+        default=None,
+        description=(
+            "决策风格，可选值：\n"
+            "- balanced（默认，均衡不调权）\n"
+            "- safe（稳妥少踩雷）\n"
+            "- taste_first（味道优先）\n"
+            "- photo_first（出片优先）\n"
+            "- budget_first（性价比优先）\n"
+            "- time_saving（省时间）\n"
+            "- group_compromise（多人折中）\n"
+            "不传时默认 balanced，也可从自然语言/标签自动推断"
+        ),
+        examples=["safe", "taste_first", "budget_first"],
     )
 
 
@@ -368,10 +443,14 @@ async def decide(request: DecideRequest):
     # 将 selectedTags 统一 normalize
     normalized_tags = normalize_selected_tags(request.selectedTags) if request.selectedTags else []
 
+    # 确定 decisionStyle：请求体显式值优先
+    decision_style = request.decisionStyle or "balanced"
+
     result = await decide_meal(
         user_input=request.userInput,
         selected_tags=normalized_tags if normalized_tags else request.selectedTags,
         restaurants=RESTAURANTS,
+        decision_style=decision_style,
     )
 
     return _slim_api_response(result)
@@ -448,20 +527,30 @@ async def diagnose(request: DiagnoseRequest):
 # ============================================================
 # 静态文件服务（本地调试页面，非正式前端）
 # ============================================================
-STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+STATIC_DIR = BASE_DIR / "static"
+
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
-@app.get("/", tags=["健康检查"])
+@app.get("/", tags=["页面"], include_in_schema=False)
 async def root():
-    """根路径健康检查"""
+    """返回本地调试首页（正式前端由 NoCode 实现）"""
+    index_file = STATIC_DIR / "index.html"
+    if index_file.exists():
+        return FileResponse(str(index_file))
     return {"message": "API is running"}
 
 
 @app.get("/debug", tags=["页面"], include_in_schema=False)
 async def debug_page():
     """返回本地调试首页（正式前端由 NoCode 实现）"""
-    return FileResponse(os.path.join(STATIC_DIR, "index.html"))
+    index_file = STATIC_DIR / "index.html"
+    if index_file.exists():
+        return FileResponse(str(index_file))
+    return {"message": "API is running"}
 
 
 # ============================================================
@@ -469,4 +558,9 @@ async def debug_page():
 # ============================================================
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("app:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run(
+        "app:app",
+        host="0.0.0.0",
+        port=int(os.environ.get("LOCAL_DEV_PORT", "8001")),
+        reload=True,
+    )

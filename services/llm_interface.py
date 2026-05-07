@@ -11,6 +11,8 @@ LLM 增强接口模块 —— llm_interface.py
 6. LLM 输出必须经过 JSON schema 校验和安全校验
 7. LLM 失败时自动 fallback 到规则解析，不导致 /api/decide 崩溃
 8. 严重异常的 LLM 输出应 fallback 到规则解析，并在 llmWarnings 中记录
+9. normalize 宽容补默认值，中文枚举自动映射，不因轻微问题直接 fallback
+10. LLM_DEBUG=true 时在 agentTrace 中记录调试信息（原始输出前 500 字、解析阶段、耗时）
 
 LLM_MODE 控制：
 - rule_only:      不调用 LLM，完全规则模式，aiMode="rule"
@@ -21,12 +23,13 @@ LLM_MODE 控制：
 from __future__ import annotations
 
 import os
+import re
 import json
 import hashlib
 import time
 import logging
 import asyncio
-from typing import Optional, Dict, Any, List
+from typing import Optional, Dict, Any, List, Tuple
 
 from dotenv import load_dotenv
 
@@ -52,6 +55,10 @@ VALID_LLM_MODES = {"rule_only", "intent_only", "full"}
 if _LLM_MODE not in VALID_LLM_MODES:
     logger.warning(f"LLM_MODE 值 '{_LLM_MODE}' 不合法，回退到 intent_only")
     _LLM_MODE = "intent_only"
+
+# LLM_DEBUG: true 时在 agentTrace / 日志中记录 LLM 调试信息
+_LLM_DEBUG_RAW: str = os.environ.get("LLM_DEBUG", "false").lower()
+LLM_DEBUG: bool = _LLM_DEBUG_RAW in ("true", "1", "yes")
 
 # LLM 可用条件：启用 + 有 API Key + 非 rule_only 模式
 LLM_AVAILABLE: bool = _LLM_ENABLE and bool(_LLM_API_KEY.strip()) and _LLM_MODE != "rule_only"
@@ -98,6 +105,238 @@ VALID_TOLERATED_WEAKNESSES = {
     "environment", "service", "distance", "wait",
     "price", "consistency",
 }
+
+
+# ============================================================
+# 中文枚举映射 — 允许 LLM 返回中文值，自动映射为内部英文枚举
+# ============================================================
+
+SCENE_CN_MAP: dict[str, str] = {
+    "约会": "date",
+    "朋友聚餐": "friends",
+    "家庭聚餐": "family",
+    "商务请客": "business",
+    "一个人吃": "solo",
+    "生日纪念": "celebration",
+    "快速解决一餐": "casual",
+    "随便": "casual",
+    "约会吃饭": "date",
+    "情侣": "date",
+    "聚餐": "friends",
+    "家庭": "family",
+    "商务": "business",
+    "一人食": "solo",
+    "庆祝": "celebration",
+}
+
+PRIORITY_ASPECTS_CN_MAP: dict[str, str] = {
+    "味道": "taste",
+    "口味": "taste",
+    "好吃": "taste",
+    "环境": "environment",
+    "安静": "environment",
+    "氛围": "environment",
+    "服务": "service",
+    "性价比": "value",
+    "便宜": "value",
+    "预算": "value",
+    "拍照": "photo",
+    "出片": "photo",
+    "打卡": "photo",
+    "食材": "ingredient",
+    "稳定": "consistency",
+    "不翻车": "consistency",
+}
+
+AVOID_RISKS_CN_MAP: dict[str, str] = {
+    "排队": "long_queue",
+    "等位久": "long_queue",
+    "网红溢价": "influencer_hype",
+    "刷评": "fake_reviews",
+    "预制菜": "prepared_food",
+    "不稳定": "inconsistent",
+    "翻车": "inconsistent",
+    "卫生": "hygiene",
+    "太贵": "price_trap",
+}
+
+PHOTO_NEED_CN_MAP: dict[str, str] = {
+    "无": "none",
+    "不需要": "none",
+    "可以有": "nice_to_have",
+    "重要": "important",
+    "想拍照": "important",
+    "必须": "must",
+    "就是为了拍照": "must",
+}
+
+RISK_TOLERANCE_CN_MAP: dict[str, str] = {
+    "低": "low",
+    "不想踩雷": "low",
+    "中": "medium",
+    "一般": "medium",
+    "高": "high",
+    "愿意尝试": "high",
+}
+
+
+def _map_cn_enum(value: str, cn_map: dict[str, str], valid_set: set[str]) -> str:
+    """
+    将中文枚举值映射为内部英文枚举。
+
+    如果值已在 valid_set 中，直接返回；
+    如果值在 cn_map 中，返回映射结果；
+    否则返回原值（后续由 normalize 校验处理）。
+    """
+    if value in valid_set:
+        return value
+    mapped = cn_map.get(value)
+    if mapped:
+        return mapped
+    # 尝试模糊匹配：值包含中文 key 或中文 key 包含值
+    for cn_key, en_val in cn_map.items():
+        if cn_key in value or value in cn_key:
+            return en_val
+    return value
+
+
+def _map_cn_enum_list(values: list, cn_map: dict[str, str], valid_set: set[str]) -> list[str]:
+    """对列表中的每个值应用中文枚举映射。"""
+    return [_map_cn_enum(str(v), cn_map, valid_set) for v in values]
+
+
+# ============================================================
+# 默认值定义
+# ============================================================
+
+INTENT_DEFAULTS: dict = {
+    "scene": "casual",
+    "budgetMax": None,
+    "partySize": 2,
+    "cuisinePreference": [],
+    "dietConstraints": [],
+    "priorityAspects": [],
+    "toleratedWeaknesses": [],
+    "avoidRisks": [],
+    "waitToleranceMinutes": None,
+    "distanceToleranceMinutes": None,
+    "photoNeed": "none",
+    "riskTolerance": "medium",
+    "needsDishAdvice": True,
+    "needsPlanB": True,
+    "needsPackageAdvice": False,
+    "wantsLocal": False,
+    "locationPreference": None,
+    "distanceConcerned": False,
+    "conflictPoints": [],
+}
+
+
+# ============================================================
+# extract_json_object — 增强的 JSON 提取函数
+# ============================================================
+
+def extract_json_object(text: str) -> Tuple[Optional[dict], Optional[str]]:
+    """
+    从 LLM 输出中鲁棒地提取第一个 JSON object。
+
+    支持以下情况：
+    1. 纯 JSON：{"scene":"date"}
+    2. Markdown 包裹：```json\n{"scene":"date"}\n```
+    3. 前后有解释文字：好的，以下是结果：\n{"scene":"date"}\n请参考。
+    4. 返回数组或多段文本时，只提取第一个 JSON object。
+    5. 包含行尾注释 (// ...)、尾部逗号等常见问题自动修复。
+
+    Args:
+        text: LLM 返回的原始文本
+
+    Returns:
+        (parsed_dict, error_message)
+        - 解析成功: (dict, None)
+        - 解析失败: (None, error_description)
+    """
+    if not text or not text.strip():
+        return None, "LLM 输出为空"
+
+    content = text.strip()
+
+    # 策略 1：直接解析
+    try:
+        result = json.loads(content)
+        if isinstance(result, dict):
+            return result, None
+        if isinstance(result, list) and len(result) > 0 and isinstance(result[0], dict):
+            return result[0], None
+        # 不是 dict 也不是 list[dict]，继续尝试
+    except (json.JSONDecodeError, ValueError):
+        pass
+
+    # 策略 2：从 ```json ... ``` 提取
+    json_block_match = re.search(r'```json\s*\n?(.*?)\n?\s*```', content, re.DOTALL)
+    if json_block_match:
+        try:
+            result = json.loads(json_block_match.group(1).strip())
+            if isinstance(result, dict):
+                return result, None
+            if isinstance(result, list) and len(result) > 0 and isinstance(result[0], dict):
+                return result[0], None
+        except (json.JSONDecodeError, ValueError):
+            pass
+
+    # 策略 3：从 ``` ... ``` 提取（无语言标记的代码块）
+    code_block_match = re.search(r'```\s*\n?(.*?)\n?\s*```', content, re.DOTALL)
+    if code_block_match:
+        try:
+            result = json.loads(code_block_match.group(1).strip())
+            if isinstance(result, dict):
+                return result, None
+            if isinstance(result, list) and len(result) > 0 and isinstance(result[0], dict):
+                return result[0], None
+        except (json.JSONDecodeError, ValueError):
+            pass
+
+    # 策略 4：找第一个 { 到最后一个 } 之间的内容
+    first_brace = content.find('{')
+    last_brace = content.rfind('}')
+    if first_brace >= 0 and last_brace > first_brace:
+        substring = content[first_brace:last_brace + 1]
+        try:
+            result = json.loads(substring)
+            if isinstance(result, dict):
+                return result, None
+        except (json.JSONDecodeError, ValueError):
+            pass
+
+        # 策略 5：修复常见问题
+        # 5a. 移除行尾注释 (// ...)
+        cleaned = re.sub(r'//[^\n]*', '', substring)
+        try:
+            result = json.loads(cleaned)
+            if isinstance(result, dict):
+                return result, None
+        except (json.JSONDecodeError, ValueError):
+            pass
+
+        # 5b. 移除尾部逗号（JSON 标准不允许）
+        cleaned = re.sub(r',\s*([}\]])', r'\1', cleaned)
+        try:
+            result = json.loads(cleaned)
+            if isinstance(result, dict):
+                return result, None
+        except (json.JSONDecodeError, ValueError):
+            pass
+
+        # 5c. 移除多行注释 /* ... */
+        cleaned = re.sub(r'/\*.*?\*/', '', substring, flags=re.DOTALL)
+        cleaned = re.sub(r',\s*([}\]])', r'\1', cleaned)
+        try:
+            result = json.loads(cleaned)
+            if isinstance(result, dict):
+                return result, None
+        except (json.JSONDecodeError, ValueError):
+            pass
+
+    return None, f"无法从 LLM 输出中提取 JSON object（前 100 字符: {content[:100]}）"
 
 
 # ============================================================
@@ -201,6 +440,14 @@ def set_cached_intent(cache_key: str, data: dict) -> None:
     _intent_cache[cache_key] = {"data": data, "timestamp": time.time()}
 
 
+def _intent_fallback_result(debug_info: dict) -> dict:
+    """Return a sentinel object so the agent can expose the real fallback reason."""
+    return {
+        "_llmParseFailed": True,
+        "_llmDebug": debug_info,
+    }
+
+
 def get_llm_client() -> Optional[Any]:
     """
     获取 LLM 客户端实例（懒初始化）。
@@ -241,6 +488,11 @@ async def call_llm_json(
     如果返回不是合法 JSON，抛出 ValueError。
     LLM 调用失败时抛出原始异常，由调用方捕获并 fallback。
 
+    改进：
+    - 首先尝试带 response_format={"type":"json_object"} 调用
+    - 如果接口报错，自动降级为不带 response_format
+    - 通过 prompt 强约束只输出 JSON
+
     Args:
         system_prompt: 系统提示
         user_prompt: 用户输入
@@ -260,38 +512,65 @@ async def call_llm_json(
     # 构建系统提示
     sys_content = system_prompt
     if schema_hint:
-        sys_content += f"\n\n输出格式（严格 JSON）：\n{json.dumps(schema_hint, ensure_ascii=False)}"
+        sys_content += f"\n\n输出格式（严格 JSON，不要用 markdown 代码块包裹）：\n{json.dumps(schema_hint, ensure_ascii=False)}"
 
-    sys_content += "\n\n重要：只输出 JSON，不要输出任何其他文字。不要用 markdown 代码块包裹。"
-
-    response = await client.chat.completions.create(
-        model=_LLM_MODEL,
-        messages=[
-            {"role": "system", "content": sys_content},
-            {"role": "user", "content": user_prompt},
-        ],
-        temperature=0.1,
-        max_tokens=800,
+    sys_content += (
+        "\n\n严格规则："
+        "\n1. 只输出合法 JSON 对象，不要输出任何其他文字。"
+        "\n2. 不要用 ```json 或 ``` 代码块包裹。"
+        "\n3. 不要输出解释、注释或额外文字。"
+        "\n4. 不要输出 Markdown 格式。"
+        "\n5. 所有字段必须使用上面 schema 中的键名。"
+        "\n6. 缺失信息用 null 或空数组 []。"
+        "\n7. 不要编造极端值。"
     )
 
-    content = response.choices[0].message.content.strip()
+    messages = [
+        {"role": "system", "content": sys_content},
+        {"role": "user", "content": user_prompt},
+    ]
 
-    # 尝试提取 JSON（兼容 markdown 代码块）
-    if "```json" in content:
-        content = content.split("```json")[1].split("```")[0].strip()
-    elif "```" in content:
-        content = content.split("```")[1].split("```")[0].strip()
-
-    # 解析 JSON
+    # 首先尝试带 response_format 调用；如果失败，降级为不带
+    content = None
     try:
-        parsed = json.loads(content)
-    except json.JSONDecodeError as e:
-        raise ValueError(f"LLM 返回内容不是合法 JSON: {e}, 原文: {content[:200]}")
+        response = await client.chat.completions.create(
+            model=_LLM_MODEL,
+            messages=messages,
+            temperature=0.1,
+            max_tokens=800,
+            response_format={"type": "json_object"},
+        )
+        content = response.choices[0].message.content
+    except (TypeError, Exception) as e:
+        # response_format 不兼容时降级
+        err_str = str(e).lower()
+        if "response_format" in err_str or "json_object" in err_str or "json_schema" in err_str or "unsupported" in err_str:
+            logger.info(f"response_format 不兼容，降级为普通调用: {e}")
+            response = await client.chat.completions.create(
+                model=_LLM_MODEL,
+                messages=messages,
+                temperature=0.1,
+                max_tokens=800,
+            )
+            content = response.choices[0].message.content
+        else:
+            raise
 
-    if not isinstance(parsed, dict):
-        raise ValueError(f"LLM 返回 JSON 不是对象: {type(parsed)}")
+    if content is None:
+        raise ValueError("LLM 返回内容为空")
 
-    return parsed
+    content = content.strip()
+
+    # 使用增强的 JSON 提取函数
+    extracted, parse_error = extract_json_object(content)
+
+    if extracted is None:
+        raise ValueError(f"LLM 返回内容无法解析为 JSON: {parse_error}，原文前 300 字: {content[:300]}")
+
+    if not isinstance(extracted, dict):
+        raise ValueError(f"LLM 返回 JSON 不是对象: {type(extracted)}, 原文前 200 字: {content[:200]}")
+
+    return extracted
 
 
 async def llm_parse_meal_intent(user_input: str, selected_tags: list = None) -> Optional[dict]:
@@ -303,12 +582,20 @@ async def llm_parse_meal_intent(user_input: str, selected_tags: list = None) -> 
     支持缓存：对相同 userInput + selectedTags 的结果做内存缓存。
     支持超时：超时后自动 fallback，在 llmWarnings 中记录。
 
+    返回结果中新增 _llmDebug 字段（仅在 LLM_DEBUG=true 时有值）：
+    - llmCalled: bool
+    - rawPreview: str（前 500 字）
+    - jsonExtracted: bool
+    - normalizeOk: bool
+    - fallbackReason: str or None
+    - durationMs: int
+
     Args:
         user_input: 用户自然语言输入
         selected_tags: 用户选择的标签
 
     Returns:
-        结构化饭局画像字典（含 llmFromCache 标记），或 None
+        结构化饭局画像字典（含 _llmFromCache / _llmDebug 标记），或 None
     """
     if not LLM_AVAILABLE:
         return None
@@ -324,23 +611,42 @@ async def llm_parse_meal_intent(user_input: str, selected_tags: list = None) -> 
         # 缓存命中，标记来源
         result = dict(cached)
         result["_llmFromCache"] = True
+        if LLM_DEBUG:
+            result["_llmDebug"] = {
+                "llmCalled": True,
+                "rawPreview": "(cache hit)",
+                "jsonExtracted": True,
+                "normalizeOk": True,
+                "fallbackReason": None,
+                "durationMs": 0,
+            }
         return result
+
+    t_start = time.time()
+    debug_info = {
+        "llmCalled": False,
+        "rawPreview": "",
+        "jsonExtracted": False,
+        "normalizeOk": False,
+        "fallbackReason": None,
+        "durationMs": 0,
+    }
 
     try:
         schema = {
-            "scene": f"string: one of {sorted(VALID_SCENES)}",
-            "budgetMax": "integer or null: 人均预算上限（元），null 表示未提及",
-            "partySize": "integer: 用餐人数，1-20",
-            "cuisinePreference": "array of strings: 菜系偏好",
-            "dietConstraints": f"array of strings: {sorted(VALID_DIET_CONSTRAINTS)}",
-            "priorityAspects": f"array of strings: {sorted(VALID_PRIORITY_ASPECTS)}",
-            "toleratedWeaknesses": f"array of strings: {sorted(VALID_TOLERATED_WEAKNESSES)}",
-            "avoidRisks": f"array of strings: {sorted(VALID_AVOID_RISKS)}",
-            "waitToleranceMinutes": "integer or null: 等位容忍时间（分钟），null 表示未提及",
-            "distanceToleranceMinutes": "integer or null: 距离容忍时间（分钟），null 表示未提及",
-            "photoNeed": f"string: one of {sorted(VALID_PHOTO_NEEDS)}",
-            "riskTolerance": f"string: one of {sorted(VALID_RISK_TOLERANCES)}",
-            "conflictPoints": "array of strings: 需求冲突点描述",
+            "scene": "string (required)",
+            "budgetMax": "integer or null",
+            "partySize": "integer",
+            "cuisinePreference": "array of strings",
+            "dietConstraints": "array of strings",
+            "priorityAspects": "array of strings",
+            "toleratedWeaknesses": "array of strings",
+            "avoidRisks": "array of strings",
+            "waitToleranceMinutes": "integer or null",
+            "distanceToleranceMinutes": "integer or null",
+            "photoNeed": "string: none / nice_to_have / important / must",
+            "riskTolerance": "string: low / medium / high",
+            "conflictPoints": "array of strings",
         }
 
         # 将标签信息加入 prompt
@@ -354,34 +660,119 @@ async def llm_parse_meal_intent(user_input: str, selected_tags: list = None) -> 
                     tag_descriptions.append(f"- {t}")
             tag_info = f"\n\n用户还选择了以下标签：\n" + "\n".join(tag_descriptions)
 
+        debug_info["llmCalled"] = True
+
         # 超时控制：使用 asyncio.wait_for
         parsed = await asyncio.wait_for(
             call_llm_json(
-                system_prompt="你是一个饭局需求解析助手。根据用户输入，输出结构化 JSON 画像。严格遵循 schema，不要添加 schema 外的字段。用户未提及的数值字段用 null。",
+                system_prompt=INTENT_SYSTEM_PROMPT,
                 user_prompt=user_input + tag_info,
                 schema_hint=schema,
             ),
             timeout=float(_LLM_TIMEOUT),
         )
 
-        # 基本校验
-        if "scene" in parsed or "priorityAspects" in parsed:
+        # 记录调试信息
+        duration_ms = int((time.time() - t_start) * 1000)
+        debug_info["durationMs"] = duration_ms
+        if LLM_DEBUG and parsed:
+            debug_info["rawPreview"] = json.dumps(parsed, ensure_ascii=False)[:500]
+        debug_info["jsonExtracted"] = True
+
+        # 宽松校验：只要提取到 dict，就交给 normalize 处理
+        if parsed and isinstance(parsed, dict):
             result = _normalize_llm_intent(parsed)
-            # 存入缓存
-            set_cached_intent(cache_key, result)
-            result["_llmFromCache"] = False
-            return result
-        return None
+            debug_info["normalizeOk"] = True
+
+            # 检查 normalize 后是否仍有有效内容
+            # 只要有 scene 或 priorityAspects 或 budgetMax 之一即可
+            has_content = (
+                result.get("scene") is not None
+                or result.get("priorityAspects")
+                or result.get("budgetMax") is not None
+            )
+
+            if has_content:
+                # 存入缓存
+                set_cached_intent(cache_key, result)
+                result["_llmFromCache"] = False
+                if LLM_DEBUG:
+                    result["_llmDebug"] = debug_info
+                return result
+            else:
+                debug_info["fallbackReason"] = "normalize 后无有效内容（scene/priorityAspects/budgetMax 均缺失）"
+                return _intent_fallback_result(debug_info)
+
+        debug_info["fallbackReason"] = "LLM 返回内容不是 dict 或为空"
+        return _intent_fallback_result(debug_info)
 
     except asyncio.TimeoutError:
+        duration_ms = int((time.time() - t_start) * 1000)
+        debug_info["durationMs"] = duration_ms
+        debug_info["fallbackReason"] = f"LLM 超时（{_LLM_TIMEOUT}s）"
         logger.warning(f"LLM intent 解析超时（{_LLM_TIMEOUT}s），fallback 到规则")
-        return None
+        return _intent_fallback_result(debug_info)
     except ValueError as e:
+        duration_ms = int((time.time() - t_start) * 1000)
+        debug_info["durationMs"] = duration_ms
+        debug_info["fallbackReason"] = f"JSON 解析失败: {str(e)[:200]}"
         logger.warning(f"LLM 返回非法 JSON，fallback 到规则: {e}")
-        return None
+        return _intent_fallback_result(debug_info)
     except Exception as e:
+        duration_ms = int((time.time() - t_start) * 1000)
+        debug_info["durationMs"] = duration_ms
+        debug_info["fallbackReason"] = f"LLM 调用异常: {str(e)[:200]}"
         logger.warning(f"LLM 解析失败，fallback 到规则: {e}")
-        return None
+        return _intent_fallback_result(debug_info)
+
+
+# ============================================================
+# Intent 系统 prompt — 强化版
+# ============================================================
+
+INTENT_SYSTEM_PROMPT = """你是饭局需求解析器。
+只输出 JSON object。
+不要输出 Markdown。
+不要输出代码块。
+不要输出解释文字。
+不要输出中文字段名。
+字段缺失时使用 null、false 或空数组。
+不要编造极端值。
+不要直接推荐餐厅。
+不要输出 ranking。
+
+必须返回以下 schema：
+{
+  "scene": "casual",
+  "budgetMax": null,
+  "partySize": 2,
+  "cuisinePreference": [],
+  "dietConstraints": [],
+  "priorityAspects": [],
+  "toleratedWeaknesses": [],
+  "avoidRisks": [],
+  "waitToleranceMinutes": null,
+  "distanceToleranceMinutes": null,
+  "photoNeed": "none",
+  "riskTolerance": "medium",
+  "needsDishAdvice": true,
+  "needsPlanB": true,
+  "needsPackageAdvice": false,
+  "wantsLocal": false,
+  "locationPreference": null,
+  "distanceConcerned": false,
+  "conflictPoints": []
+}
+
+scene 枚举：date / friends / family / business / solo / celebration / casual / late_night
+priorityAspects 枚举：taste / environment / service / value / photo / ingredient / consistency / novelty
+avoidRisks 枚举：long_queue / influencer_hype / prepared_food / fake_reviews / inconsistent / hygiene / price_trap
+photoNeed 枚举：none / nice_to_have / important / must
+riskTolerance 枚举：low / medium / high
+dietConstraints 枚举：no_spicy / light / halal / vegetarian / allergy_seafood / no_raw
+toleratedWeaknesses 枚举：environment / service / distance / wait / price / consistency
+
+根据用户自然语言输入，填充以上字段。未提及的字段保持默认值。"""
 
 
 async def llm_extract_review_signals(reviews: list) -> Optional[dict]:
@@ -531,24 +922,19 @@ async def llm_generate_explanation(result: dict) -> Optional[str]:
 
 
 # ============================================================
-# LLM 输出安全校验
+# LLM 输出安全校验 — 宽容版 normalize
 # ============================================================
 
 def _normalize_llm_intent(parsed: dict) -> dict:
     """
-    将 LLM 输出统一为内部格式，并进行严格安全校验。
+    将 LLM 输出统一为内部格式，进行宽容安全校验。
 
-    校验规则：
-    - budgetMax: 必须 20-2000，否则回退 200
-    - partySize: 必须 1-20，否则回退 2
-    - scene: 必须在合法枚举内，否则回退 casual
-    - priorityAspects: 过滤非法项
-    - avoidRisks: 过滤非法项
-    - riskTolerance: 必须在合法枚举内
-    - photoNeed: 必须在合法枚举内
-    - dietConstraints: 过滤非法项
-    - toleratedWeaknesses: 过滤非法项
-    - 严重异常时标记 llmWarnings
+    改进：
+    - 中文枚举值自动映射为英文内部枚举
+    - 字段缺失时补默认值（INTENT_DEFAULTS）
+    - budgetMax 为 null 时不强制设为 200，保留 None
+    - 只有真正严重的异常才生成 warning
+    - 不因轻微字段缺失或中文枚举就直接失败
 
     Returns:
         校验后的标准化饭局画像，含 llmWarnings 字段
@@ -569,6 +955,12 @@ def _normalize_llm_intent(parsed: dict) -> dict:
         "photo_need": "photoNeed",
         "risk_tolerance": "riskTolerance",
         "conflict_points": "conflictPoints",
+        "needs_dish_advice": "needsDishAdvice",
+        "needs_plan_b": "needsPlanB",
+        "needs_package_advice": "needsPackageAdvice",
+        "wants_local": "wantsLocal",
+        "location_preference": "locationPreference",
+        "distance_concerned": "distanceConcerned",
     }
 
     result = {}
@@ -579,23 +971,125 @@ def _normalize_llm_intent(parsed: dict) -> dict:
             result[camel_key] = parsed[camel_key]
 
     # 确保 scene 字段
-    result["scene"] = parsed.get("scene", "casual")
+    result["scene"] = parsed.get("scene", INTENT_DEFAULTS["scene"])
+
+    # ---- 中文枚举映射 ----
+    # scene：None 时用默认值，不调用 str() 避免 "None" 误判
+    scene_val = result["scene"]
+    if scene_val is None or (isinstance(scene_val, str) and scene_val.strip() == ""):
+        scene_val = INTENT_DEFAULTS["scene"]
+    result["scene"] = _map_cn_enum(str(scene_val), SCENE_CN_MAP, VALID_SCENES)
+
+    # priorityAspects — None 时用默认值；先映射中文，再过滤
+    raw_priorities = result.get("priorityAspects")
+    if raw_priorities is None:
+        raw_priorities = []
+    if not isinstance(raw_priorities, list):
+        raw_priorities = []
+    raw_priorities = _map_cn_enum_list(raw_priorities, PRIORITY_ASPECTS_CN_MAP, VALID_PRIORITY_ASPECTS)
+    filtered_priorities = [p for p in raw_priorities if p in VALID_PRIORITY_ASPECTS]
+    removed = set(str(x) for x in raw_priorities) - set(filtered_priorities)
+    if removed:
+        warnings.append(f"priorityAspects 过滤非法项: {removed}")
+    result["priorityAspects"] = filtered_priorities if filtered_priorities else ["taste"]
+
+    # avoidRisks — None 时用默认值；先映射中文，再过滤
+    raw_avoid = result.get("avoidRisks")
+    if raw_avoid is None:
+        raw_avoid = []
+    if not isinstance(raw_avoid, list):
+        raw_avoid = []
+    raw_avoid = _map_cn_enum_list(raw_avoid, AVOID_RISKS_CN_MAP, VALID_AVOID_RISKS)
+    filtered_avoid = [r for r in raw_avoid if r in VALID_AVOID_RISKS]
+    removed_avoid = set(str(x) for x in raw_avoid) - set(filtered_avoid)
+    if removed_avoid:
+        warnings.append(f"avoidRisks 过滤非法项: {removed_avoid}")
+    result["avoidRisks"] = filtered_avoid
+
+    # riskTolerance — 先映射中文；None 时用默认值
+    risk_tolerance = result.get("riskTolerance")
+    if risk_tolerance is None or (isinstance(risk_tolerance, str) and risk_tolerance.strip() == ""):
+        risk_tolerance = INTENT_DEFAULTS["riskTolerance"]
+    else:
+        risk_tolerance = _map_cn_enum(str(risk_tolerance), RISK_TOLERANCE_CN_MAP, VALID_RISK_TOLERANCES)
+    if risk_tolerance not in VALID_RISK_TOLERANCES:
+        warnings.append(f"riskTolerance 值不在合法范围，已按默认处理")
+        risk_tolerance = "medium"
+    result["riskTolerance"] = risk_tolerance
+
+    # photoNeed — 先映射中文；None 时用默认值
+    photo_need = result.get("photoNeed")
+    if photo_need is None or (isinstance(photo_need, str) and photo_need.strip() == ""):
+        photo_need = INTENT_DEFAULTS["photoNeed"]
+    else:
+        photo_need = _map_cn_enum(str(photo_need), PHOTO_NEED_CN_MAP, VALID_PHOTO_NEEDS)
+    if photo_need not in VALID_PHOTO_NEEDS:
+        warnings.append(f"photoNeed 值不在合法范围，已按默认处理")
+        photo_need = "none"
+    result["photoNeed"] = photo_need
+
+    # dietConstraints — None 时用默认值；先映射中文，再过滤
+    raw_diet = result.get("dietConstraints")
+    if raw_diet is None:
+        raw_diet = []
+    if not isinstance(raw_diet, list):
+        raw_diet = []
+    filtered_diet = [d for d in raw_diet if d in VALID_DIET_CONSTRAINTS]
+    removed_diet = set(str(x) for x in raw_diet) - set(filtered_diet)
+    if removed_diet:
+        warnings.append(f"dietConstraints 过滤非法项: {removed_diet}")
+    result["dietConstraints"] = filtered_diet
+
+    # toleratedWeaknesses — None 时用默认值；先映射中文，再过滤
+    raw_tolerated = result.get("toleratedWeaknesses")
+    if raw_tolerated is None:
+        raw_tolerated = []
+    if not isinstance(raw_tolerated, list):
+        raw_tolerated = []
+    filtered_tolerated = [t for t in raw_tolerated if t in VALID_TOLERATED_WEAKNESSES]
+    removed_tolerated = set(str(x) for x in raw_tolerated) - set(filtered_tolerated)
+    if removed_tolerated:
+        warnings.append(f"toleratedWeaknesses 过滤非法项: {removed_tolerated}")
+    result["toleratedWeaknesses"] = filtered_tolerated
 
     # ---- budgetMax 校验 ----
-    budget_max = result.get("budgetMax", 200)
-    if not isinstance(budget_max, (int, float)):
-        warnings.append(f"budgetMax 非数字: {budget_max}，回退 200")
-        budget_max = 200
-    elif budget_max < 20:
-        warnings.append(f"budgetMax 过低: {budget_max}，截断到 20")
-        budget_max = 20
-    elif budget_max > 2000:
-        warnings.append(f"budgetMax 过高: {budget_max}，截断到 2000")
-        budget_max = 2000
-    result["budgetMax"] = int(budget_max)
+    # None 表示用户未提预算，保持 None，不产生 warning，不回退 200
+    # 数字字符串尝试转换
+    # 极端值设为 None（而非截断），表示信息不可靠
+    budget_max = result.get("budgetMax")
+    if budget_max is None:
+        pass  # 未提及，保持 None，无 warning
+    elif isinstance(budget_max, bool):
+        # bool 是 int 子类，需要单独排除
+        warnings.append(f"budgetMax 类型异常，已按未提预算处理")
+        budget_max = None
+    elif isinstance(budget_max, (int, float)):
+        if budget_max < 20 or budget_max > 2000:
+            warnings.append(f"budgetMax 超出合理范围，已按未提预算处理")
+            budget_max = None
+    elif isinstance(budget_max, str):
+        # 尝试从字符串中提取数字
+        num_match = re.search(r'(\d+(?:\.\d+)?)', budget_max)
+        if num_match:
+            try:
+                budget_max = int(float(num_match.group(1)))
+                if budget_max < 20 or budget_max > 2000:
+                    warnings.append(f"budgetMax 超出合理范围，已按未提预算处理")
+                    budget_max = None
+            except (ValueError, OverflowError):
+                warnings.append(f"budgetMax 非法，已按未提预算处理")
+                budget_max = None
+        else:
+            # 字符串无法提取数字，如 "随便"
+            warnings.append(f"budgetMax 非法，已按未提预算处理")
+            budget_max = None
+    else:
+        warnings.append(f"budgetMax 类型异常，已按未提预算处理")
+        budget_max = None
+    result["budgetMax"] = budget_max
 
     # ---- partySize 校验 ----
-    party_size = result.get("partySize", 2)
+    party_size = result.get("partySize", INTENT_DEFAULTS["partySize"])
     if not isinstance(party_size, (int, float)):
         warnings.append(f"partySize 非数字: {party_size}，回退 2")
         party_size = 2
@@ -607,107 +1101,70 @@ def _normalize_llm_intent(parsed: dict) -> dict:
         party_size = 20
     result["partySize"] = int(party_size)
 
-    # ---- scene 枚举校验 ----
+    # ---- scene 枚举校验（映射后再次校验） ----
     if result["scene"] not in VALID_SCENES:
-        warnings.append(f"scene 非法: {result['scene']}，回退 casual")
+        warnings.append(f"scene 值不在合法范围，已按默认处理")
         result["scene"] = "casual"
 
-    # ---- priorityAspects 枚举校验 ----
-    raw_priorities = result.get("priorityAspects", ["taste"])
-    if not isinstance(raw_priorities, list):
-        warnings.append(f"priorityAspects 非列表: {raw_priorities}，回退 ['taste']")
-        raw_priorities = ["taste"]
-    filtered_priorities = [p for p in raw_priorities if p in VALID_PRIORITY_ASPECTS]
-    removed = set(raw_priorities) - set(filtered_priorities)
-    if removed:
-        warnings.append(f"priorityAspects 过滤非法项: {removed}")
-    result["priorityAspects"] = filtered_priorities if filtered_priorities else ["taste"]
-
-    # ---- avoidRisks 枚举校验 ----
-    raw_avoid = result.get("avoidRisks", [])
-    if not isinstance(raw_avoid, list):
-        warnings.append(f"avoidRisks 非列表: {raw_avoid}，回退 []")
-        raw_avoid = []
-    filtered_avoid = [r for r in raw_avoid if r in VALID_AVOID_RISKS]
-    removed_avoid = set(raw_avoid) - set(filtered_avoid)
-    if removed_avoid:
-        warnings.append(f"avoidRisks 过滤非法项: {removed_avoid}")
-    result["avoidRisks"] = filtered_avoid
-
-    # ---- riskTolerance 枚举校验 ----
-    risk_tolerance = result.get("riskTolerance", "medium")
-    if risk_tolerance not in VALID_RISK_TOLERANCES:
-        warnings.append(f"riskTolerance 非法: {risk_tolerance}，回退 medium")
-        risk_tolerance = "medium"
-    result["riskTolerance"] = risk_tolerance
-
-    # ---- photoNeed 枚举校验 ----
-    photo_need = result.get("photoNeed", "none")
-    if photo_need not in VALID_PHOTO_NEEDS:
-        warnings.append(f"photoNeed 非法: {photo_need}，回退 none")
-        photo_need = "none"
-    result["photoNeed"] = photo_need
-
-    # ---- dietConstraints 枚举校验 ----
-    raw_diet = result.get("dietConstraints", [])
-    if not isinstance(raw_diet, list):
-        warnings.append(f"dietConstraints 非列表: {raw_diet}，回退 []")
-        raw_diet = []
-    filtered_diet = [d for d in raw_diet if d in VALID_DIET_CONSTRAINTS]
-    removed_diet = set(raw_diet) - set(filtered_diet)
-    if removed_diet:
-        warnings.append(f"dietConstraints 过滤非法项: {removed_diet}")
-    result["dietConstraints"] = filtered_diet
-
-    # ---- toleratedWeaknesses 枚举校验 ----
-    raw_tolerated = result.get("toleratedWeaknesses", [])
-    if not isinstance(raw_tolerated, list):
-        warnings.append(f"toleratedWeaknesses 非列表: {raw_tolerated}，回退 []")
-        raw_tolerated = []
-    filtered_tolerated = [t for t in raw_tolerated if t in VALID_TOLERATED_WEAKNESSES]
-    removed_tolerated = set(raw_tolerated) - set(filtered_tolerated)
-    if removed_tolerated:
-        warnings.append(f"toleratedWeaknesses 过滤非法项: {removed_tolerated}")
-    result["toleratedWeaknesses"] = filtered_tolerated
-
     # ---- waitToleranceMinutes 安全范围 ----
-    # 核心变更：未提及时为 None（而非默认30），LLM 返回 0 等无意义值也视为 None
+    # None 表示用户未提等位，保持 None，不产生 warning
     wait_min = result.get("waitToleranceMinutes")
     if wait_min is None:
         pass  # 未提及，保持 None
-    elif not isinstance(wait_min, (int, float)) or wait_min < 0 or wait_min > 300:
-        warnings.append(f"waitToleranceMinutes 非法: {wait_min}，视为未提及")
+    elif isinstance(wait_min, bool):
         wait_min = None
-    elif wait_min == 0:
-        # 0 分钟容忍无实际意义，视为未提及
+    elif isinstance(wait_min, (int, float)):
+        if wait_min < 0 or wait_min > 300 or wait_min == 0:
+            wait_min = None
+    elif isinstance(wait_min, str):
+        num_match = re.search(r'(\d+)', wait_min)
+        if num_match:
+            try:
+                wait_min = int(num_match.group(1))
+                if wait_min < 0 or wait_min > 300 or wait_min == 0:
+                    wait_min = None
+            except (ValueError, OverflowError):
+                wait_min = None
+        else:
+            wait_min = None
+    else:
         wait_min = None
     result["waitToleranceMinutes"] = int(wait_min) if wait_min is not None else None
 
     # ---- distanceToleranceMinutes 安全范围 ----
-    # 核心变更：未提及时为 None（而非默认25），LLM 返回 0 等无意义值也视为 None
+    # None 表示用户未提距离，保持 None，不产生 warning
     dist_min = result.get("distanceToleranceMinutes")
     if dist_min is None:
         pass  # 未提及，保持 None
-    elif not isinstance(dist_min, (int, float)) or dist_min < 0 or dist_min > 300:
-        warnings.append(f"distanceToleranceMinutes 非法: {dist_min}，视为未提及")
+    elif isinstance(dist_min, bool):
         dist_min = None
-    elif dist_min == 0:
-        # 0 分钟容忍无实际意义，视为未提及
+    elif isinstance(dist_min, (int, float)):
+        if dist_min < 0 or dist_min > 300 or dist_min == 0:
+            dist_min = None
+    elif isinstance(dist_min, str):
+        num_match = re.search(r'(\d+)', dist_min)
+        if num_match:
+            try:
+                dist_min = int(num_match.group(1))
+                if dist_min < 0 or dist_min > 300 or dist_min == 0:
+                    dist_min = None
+            except (ValueError, OverflowError):
+                dist_min = None
+        else:
+            dist_min = None
+    else:
         dist_min = None
     result["distanceToleranceMinutes"] = int(dist_min) if dist_min is not None else None
 
-    # ---- 默认值 ----
-    result.setdefault("cuisinePreference", [])
-    result.setdefault("conflictPoints", [])
-    result.setdefault("needsDishAdvice", True)
-    result.setdefault("needsPlanB", True)
-    result.setdefault("wantsLocal", False)
-    result.setdefault("needsPackageAdvice", False)
-    result.setdefault("locationPreference", None)
-    result.setdefault("distanceConcerned", False)
-    # budgetMax 未提及时应为 None
-    if "budgetMax" not in result or result["budgetMax"] is None:
-        result["budgetMax"] = None
+    # ---- 补默认值 ----
+    for key, default_val in INTENT_DEFAULTS.items():
+        if key not in result:
+            result[key] = default_val
+        # 布尔字段：确保类型正确
+        if key in ("needsDishAdvice", "needsPlanB", "needsPackageAdvice", "wantsLocal", "distanceConcerned"):
+            val = result.get(key)
+            if not isinstance(val, bool):
+                result[key] = default_val
 
     # ---- llmWarnings ----
     result["llmWarnings"] = warnings
@@ -760,11 +1217,17 @@ def should_fallback_to_rule(llm_intent: dict) -> bool:
     """
     判断 LLM 输出是否严重异常，应该 fallback 到规则解析。
 
-    严重异常定义：
-    - llmWarnings 超过 5 条
-    - scene 回退到 casual（说明 LLM 没理解场景）
-    - priorityAspects 为空或全部被过滤
-    - budgetMax 被截断
+    只有真正严重异常才 fallback：
+    - 完全无法提取 JSON（在 llm_parse_meal_intent 中已处理，返回 None）
+    - 提取结果不是 dict/object（同上）
+    - 大部分字段类型严重错误且无法修复
+
+    以下情况不构成严重异常：
+    - budgetMax = None（用户未提预算）
+    - waitToleranceMinutes = None（用户未提等位）
+    - distanceToleranceMinutes = None（用户未提距离）
+    - 单个字段非法（已按默认处理）
+    - 中文枚举映射（已自动转换）
 
     Args:
         llm_intent: 经过 _normalize_llm_intent 校验后的输出
@@ -774,20 +1237,8 @@ def should_fallback_to_rule(llm_intent: dict) -> bool:
     """
     warnings = llm_intent.get("llmWarnings", [])
 
-    # 警告超过 5 条 → 严重异常
-    if len(warnings) > 5:
-        return True
-
-    # scene 被回退到 casual → LLM 没理解场景
-    if any("scene" in w and "回退 casual" in w for w in warnings):
-        return True
-
-    # priorityAspects 全部被过滤
-    if not llm_intent.get("priorityAspects"):
-        return True
-
-    # budgetMax 被截断
-    if any("budgetMax" in w and ("截断" in w or "回退" in w) for w in warnings):
+    # 警告超过 15 条 → 整体不可靠（阈值很高，因为大部分 warning 是轻微的）
+    if len(warnings) > 15:
         return True
 
     return False

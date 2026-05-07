@@ -16,7 +16,23 @@
 | 饭局决策 | POST | `/api/decide` | 主接口，提交用户输入和标签，返回完整决策结果 |
 | 体检单店 | POST | `/api/diagnose` | 分析指定餐厅与当前饭局的适配度 |
 
-**Base URL**: 默认 `http://localhost:8000`，部署时由运维提供。
+**本地调试 Base URL**: `http://localhost:8001`
+
+**正式对接 Base URL**:
+
+```text
+API_BASE_URL=https://your-api-domain.com
+```
+
+NoCode 在线页面不能直接访问 `localhost`，必须使用公网可访问的 HTTPS 后端地址。部署后请将 `API_BASE_URL` 替换为实际域名，并确保后端 CORS 允许 NoCode 页面所在域名。
+
+接口地址统一写法：
+
+```text
+GET {API_BASE_URL}/api/health
+GET {API_BASE_URL}/api/tags
+POST {API_BASE_URL}/api/decide
+```
 
 ---
 
@@ -101,7 +117,8 @@
     { "group": "price", "value": "budget_150", "label": "人均150以内" },
     { "group": "convenience", "value": "no_queue", "label": "不想排队" },
     { "group": "taste", "value": "taste_first", "label": "味道优先" }
-  ]
+  ],
+  "decisionStyle": "safe"
 }
 ```
 
@@ -111,6 +128,7 @@
 |------|------|------|--------|------|
 | userInput | string | 否 | "" | 用户自然语言输入，如："今晚约会，预算150" |
 | selectedTags | array | 否 | [] | 用户选择的标签列表，支持两种格式（见下文） |
+| decisionStyle | string \| null | 否 | null | 决策风格，可选值：balanced / safe / taste_first / photo_first / budget_first / time_saving / group_compromise。不传时默认 balanced，也可从自然语言/标签自动推断 |
 
 ### selectedTags 支持的格式
 
@@ -171,6 +189,11 @@
 | timing | object | 耗时统计 |
 | dataDisclaimer | string | 数据合规声明 |
 | counterfactualExplanations | array | 反事实解释列表，展示"如果偏好变化，推荐是否变化" |
+| finalDecision | object | 纠结终结器：帮你拍板，含取舍分析和切换条件 |
+| waitWorthAdvice | object | 等位建议：值不值得等，含建议等待上限 |
+| evidenceCards | object | 证据卡片：结构化证据，提升推荐可信度 |
+| decisionStyleApplied | object | 决策风格应用说明：当前风格调整了哪些权重 |
+| groupCompromise | object | 多人折中推荐：多人饭局的共同约束、冲突点和折中策略 |
 
 ### mealIntent 饭局画像
 
@@ -591,6 +614,182 @@
 
 > ⚠️ 本 demo 使用合成餐饮数据，不使用真实美团/大众点评评论，不爬取平台数据，不代表真实消费建议，也不声称能判断真实商家好坏。真实落地需要接入平台授权评论、商家菜单、排队拿号、团购套餐、用户授权反馈和真实时间序列数据。
 
+### 16. 纠结终结器（新增）
+
+| 页面元素 | 绑定字段 | 说明 |
+|---------|---------|------|
+| 首选餐厅 | `finalDecision.pick` | 含 restaurantId 和 restaurantName，与 topRecommendation 一致 |
+| 拍板一句话 | `finalDecision.decision` | 如"如果你不想继续纠结，直接选「XX」就行" |
+| 为什么选它 | `finalDecision.whyThisOne` | 推荐理由列表，来自 boostReasons / recommendationReasons / decisionReview / dishAdvice |
+| 牺牲了什么 | `finalDecision.tradeOffs` | 取舍说明，如"不是最便宜的"、"服务方面可能不是最好的" |
+| 什么时候换 | `finalDecision.whenToSwitchToPlanB` | 复用 planB.triggerConditions |
+
+> **NoCode 说明**：`finalDecision` 为新增可选字段，**不影响已有字段绑定**。建议放在推荐结果最顶部，作为"帮你拍板"模块展示。
+
+#### finalDecision 子结构
+
+```json
+{
+  "finalDecision": {
+    "pick": {
+      "restaurantId": "r03",
+      "restaurantName": "老院子私房菜"
+    },
+    "decision": "如果你不想继续纠结，这顿约会直接选「老院子私房菜」就行。",
+    "whyThisOne": [
+      "环境评分突出",
+      "口味在您优先维度表现好"
+    ],
+    "tradeOffs": [
+      "不在意性价比，所以性价比方面可能不是最好的"
+    ],
+    "whenToSwitchToPlanB": [
+      "如果 老院子私房菜 现场等待超过 15 分钟"
+    ]
+  }
+}
+```
+
+### 17. 值不值得等（新增）
+
+| 页面元素 | 绑定字段 | 说明 |
+|---------|---------|------|
+| 是否值得等 | `waitWorthAdvice.worthWaiting` | 布尔值，true 表示值得等 |
+| 建议最多等 | `waitWorthAdvice.maxSuggestedWaitMinutes` | 建议等待上限（分钟） |
+| 原因 | `waitWorthAdvice.reason` | 等位建议原因文本 |
+| 换 Plan B 条件 | `waitWorthAdvice.switchToPlanBIf` | 如"如果等位超过 15 分钟，建议直接去「XX」" |
+
+> **NoCode 说明**：`waitWorthAdvice` 为新增可选字段，**不影响已有字段绑定**。建议放在推荐结果下方，作为"值不值得等"模块展示。用户未提等待时，reason 中不会出现"超出容忍"措辞。
+
+#### waitWorthAdvice 子结构
+
+```json
+{
+  "waitWorthAdvice": {
+    "worthWaiting": true,
+    "maxSuggestedWaitMinutes": 15,
+    "reason": "这家在你最在意的环境方面表现突出，值得等",
+    "switchToPlanBIf": "如果等位超过 15 分钟，建议直接去「川味观」"
+  }
+}
+```
+
+### 18. 证据卡片（新增）
+
+| 页面元素 | 绑定字段 | 说明 |
+|---------|---------|------|
+| 推荐证据 | `evidenceCards.recommendationEvidence` | 来自 recommendationReasons / boostReasons，说明"为什么选它" |
+| 风险证据 | `evidenceCards.riskEvidence` | 来自 riskWarnings / penaltyReasons / decisionReview，说明"要注意什么" |
+| 点菜证据 | `evidenceCards.dishEvidence` | 来自 dishAdvice，说明"点什么不踩雷" |
+| 等位证据 | `evidenceCards.waitingEvidence` | 来自 waitWorthAdvice / planB，说明"值不值得等" |
+| 预算证据 | `evidenceCards.budgetEvidence` | 来自 budgetMax / avgPrice / budgetCombo，说明"花了多少钱" |
+
+> **NoCode 说明**：`evidenceCards` 为新增可选字段，**不影响已有字段绑定**。每个列表均为字符串数组，每条证据为短句（≤ 60 字）。没有数据时返回空数组。建议按类别展示，推荐证据用绿色，风险证据用红色/橙色。
+
+#### evidenceCards 子结构
+
+```json
+{
+  "evidenceCards": {
+    "recommendationEvidence": [
+      "环境评分突出，适合约会场景",
+      "人均在您预算范围内"
+    ],
+    "riskEvidence": [
+      "等位风险较高"
+    ],
+    "dishEvidence": [
+      "推荐「老院子招牌鸡」",
+      "慎点「酸辣土豆丝」"
+    ],
+    "waitingEvidence": [
+      "建议最多等 15 分钟",
+      "如果现场等待超过 15 分钟"
+    ],
+    "budgetEvidence": [
+      "人均 128 元，在你的 150 元预算内"
+    ]
+  }
+}
+```
+
+### 19. 决策风格应用说明（新增）
+
+|| 页面元素 | 绑定字段 | 说明 |
+|---------|---------|------|
+| 当前风格 | `decisionStyleApplied.label` | 风格中文标签，如"稳妥少踩雷" |
+| 调权说明 | `decisionStyleApplied.weightAdjustments` | 列表展示当前风格调整了哪些权重 |
+
+> **NoCode 说明**：`decisionStyleApplied` 为新增可选字段，**不影响已有字段绑定**。建议在权重解释区域或饭局画像卡旁边展示当前决策风格。balanced 风格的 weightAdjustments 为空数组，可不展示。
+
+#### decisionStyleApplied 子结构
+
+```json
+{
+  "decisionStyleApplied": {
+    "style": "safe",
+    "label": "稳妥少踩雷",
+    "weightAdjustments": [
+      "提高菜品稳定性",
+      "提高低等待权重",
+      "降低网红溢价风险"
+    ]
+  }
+}
+```
+
+#### decisionStyle 请求字段说明
+
+| 值 | 标签 | 说明 |
+|------|------|------|
+| balanced | 均衡 | 默认，不调权 |
+| safe | 稳妥少踩雷 | 提高稳定性/低等待，降低网红溢价风险 |
+| taste_first | 味道优先 | 提高口味/食材，降低环境/拍照 |
+| photo_first | 出片优先 | 提高拍照/环境，降低性价比 |
+| budget_first | 性价比优先 | 提高性价比/预算匹配，降低环境/拍照 |
+| time_saving | 省时间 | 提高低等待/近距离，降低环境/拍照 |
+| group_compromise | 多人折中 | 提高预算匹配/饮食约束/稳定性 |
+
+> **优先级说明**：请求体中显式传入的 `decisionStyle` 优先级最高；如果未传，系统会从自然语言和 selectedTags 中的 style 组标签自动推断；如果都无明确风格表达，默认 balanced。
+
+### 20. 多人折中推荐（新增）
+
+||| 页面元素 | 绑定字段 | 说明 |
+|---------|---------|------|
+|| 是否启用 | `groupCompromise.enabled` | 布尔值，true 表示多人场景 |
+|| 共同约束 | `groupCompromise.commonConstraints` | 所有人都必须满足的硬约束和强偏好 |
+|| 冲突点 | `groupCompromise.conflicts` | 不同人可能存在的分歧 |
+|| 折中策略 | `groupCompromise.strategy` | 在冲突存在时的“最大公约数”策略 |
+|| 谁可能需要妥协 | `groupCompromise.whoMayCompromise` | 可能需要让步的需求方 |
+
+> **NoCode 说明**：`groupCompromise` 为新增可选字段，**不影响已有字段绑定**。当 `enabled` 为 false 时，其他字段为空数组或简短说明，前端可不展示此模块。建议在多人场景下高亮展示冲突点和折中策略。
+
+#### groupCompromise 子结构
+
+```json
+{
+  "groupCompromise": {
+    "enabled": true,
+    "commonConstraints": [
+      "全员不吃辣",
+      "人均不超过100元",
+      "避免排队"
+    ],
+    "conflicts": [
+      "有人不吃辣但选了辣味菜系，需要兼顾",
+      "拍照出片需求和较低预算可能难以同时满足"
+    ],
+    "strategy": "先确保不吃辣的硬约束满足；预算较紧，优先选性价比高的；点菜时分开点辣和不辣的菜，照顾不同口味",
+    "whoMayCompromise": [
+      "不吃辣的人：需要在辣味菜系中选不辣的菜品",
+      "想拍照的人：在低预算下可能需要降低对出片效果的期待"
+    ]
+  }
+}
+```
+
+> **触发条件**：当 `mealIntent.partySize > 2`，或场景为 `family`/`friends`，或 `conflictPoints` 中包含多人相关关键词时，`enabled` 自动设为 true。非多人场景下 `enabled` 为 false。
+
 ---
 
 ## 七、Loading 状态展示
@@ -725,6 +924,12 @@
 | downgradeSuggestions | 降级建议 |
 | dataDisclaimer | 合规声明 |
 | timing | 耗时统计 |
+| counterfactualExplanations | 反事实解释 |
+| finalDecision | 纠结终结器 |
+| waitWorthAdvice | 等位建议 |
+| evidenceCards | 证据卡片 |
+| decisionStyleApplied | 决策风格应用说明 |
+| groupCompromise | 多人折中推荐 |
 
 ---
 

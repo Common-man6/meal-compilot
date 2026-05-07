@@ -157,6 +157,18 @@ TAG_GROUPS: list[dict] = [
             {"value": "see_package_value",     "label": "想看套餐是否划算"},
         ],
     },
+    {
+        "group": "style",
+        "title": "决策风格",
+        "tags": [
+            {"value": "style_safe",             "label": "稳妥少踩雷"},
+            {"value": "style_taste_first",      "label": "味道优先"},
+            {"value": "style_photo_first",      "label": "出片优先"},
+            {"value": "style_budget_first",     "label": "性价比优先"},
+            {"value": "style_time_saving",      "label": "省时间"},
+            {"value": "style_group_compromise", "label": "多人折中"},
+        ],
+    },
 ]
 
 
@@ -328,6 +340,15 @@ TAG_MAPPING: dict[str, list[dict]] = {
         {"type": "flag", "field": "needsDishAdvice", "value": True},
         {"type": "flag", "field": "needsPackageAdvice", "value": True},
     ],
+
+    # ---- style 组 ----
+    # 风格标签不直接修改 mealIntent，由 decision_style.py 的推断逻辑处理
+    "style_safe":             [],
+    "style_taste_first":      [],
+    "style_photo_first":      [],
+    "style_budget_first":     [],
+    "style_time_saving":      [],
+    "style_group_compromise": [],
 }
 
 

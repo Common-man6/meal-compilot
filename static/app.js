@@ -1,49 +1,52 @@
 /**
- * 饭局决策 Copilot — 前端交互 v3.0
+ * 饭局决策 Copilot — v5.0 行动决策版
  *
- * 核心改造：
- * - 标签组从后端 /api/tags 动态加载
- * - 使用新格式 {group, value, label} 发送标签
- * - 移除故事按钮为主入口，改为自然语言 + 标准标签组
- * - 测试样例保留在底部，标注为测试用例
- *
- * 所有数据均为合成数据，不使用真实美团/大众点评评论，不爬取平台数据。
+ * 核心理念：少讲分数，多讲取舍；少讲推荐，多讲拍板。
+ * 所有数据均为合成数据，不代表真实消费建议。
  */
 
-// ============================================================
-// 标签选择逻辑（从后端动态加载）
-// ============================================================
-const selectedTags = [];  // 存储 {group, value, label} 对象
+const API_BASE_URL = window.API_BASE_URL || "";
 
-// 加载标签配置
-async function loadTagGroups() {
+// ============================================================
+// 安全 DOM 工具
+// ============================================================
+function $(id) { return document.getElementById(id); }
+function safeStyle(id, prop, val) { const el = $(id); if (el) el.style[prop] = val; }
+function safeHTML(id, html) { const el = $(id); if (el) el.innerHTML = html; }
+function safeText(id, text) { const el = $(id); if (el) el.textContent = text; }
+function safeDisabled(id, val) { const el = $(id); if (el) el.disabled = val; }
+
+// ============================================================
+// 标签选择
+// ============================================================
+const selectedTags = [];
+
+async function checkHealth() {
     try {
-        const resp = await fetch('/api/tags');
-        const data = await resp.json();
-        renderTagGroups(data.tagGroups || []);
+        await fetch(`${API_BASE_URL}/api/health`);
     } catch (e) {
-        console.warn('标签配置加载失败，使用空标签:', e);
+        console.warn('健康检查失败:', e);
     }
 }
 
-function renderTagGroups(tagGroups) {
-    const container = document.getElementById('tagGroupsContainer');
-    if (!container) return;
+async function loadTagGroups() {
+    try {
+        const resp = await fetch(`${API_BASE_URL}/api/tags`);
+        const data = await resp.json();
+        renderTagGroups(data.tagGroups || []);
+    } catch (e) { console.warn('标签加载失败:', e); }
+}
 
-    container.innerHTML = tagGroups.map(group => `
-        <div class="tag-group-collapsible">
+function renderTagGroups(tagGroups) {
+    const container = $('tagGroupsContainer');
+    if (!container) return;
+    container.innerHTML = tagGroups.map(g => `
+        <div class="tag-group">
             <div class="tag-group-header" onclick="toggleTagGroup(this)">
-                <span class="tag-group-title">${group.title}</span>
-                <span class="tag-group-toggle">▼</span>
+                <span class="arrow">▶</span> ${g.title}
             </div>
-            <div class="tag-group-body" style="display:none;">
-                <div class="tag-group-tags">
-                    ${group.tags.map(tag => `
-                        <button class="tag-btn" data-group="${group.group}" data-value="${tag.value}" data-label="${tag.label}" onclick="toggleTag(this)">
-                            ${tag.label}
-                        </button>
-                    `).join('')}
-                </div>
+            <div class="tag-group-body collapsed">
+                ${g.tags.map(t => `<button class="pill pill-tag" data-group="${g.group}" data-value="${t.value}" data-label="${t.label}" onclick="toggleTag(this)">${t.label}</button>`).join('')}
             </div>
         </div>
     `).join('');
@@ -51,519 +54,576 @@ function renderTagGroups(tagGroups) {
 
 function toggleTagGroup(header) {
     const body = header.nextElementSibling;
-    const toggle = header.querySelector('.tag-group-toggle');
-    if (body.style.display === 'none') {
-        body.style.display = 'block';
-        toggle.textContent = '▲';
-    } else {
-        body.style.display = 'none';
-        toggle.textContent = '▼';
-    }
+    if (!body) return;
+    body.classList.toggle('collapsed', !body.classList.contains('collapsed'));
+    header.classList.toggle('open', body.classList.contains('collapsed') === false);
 }
 
 function toggleTag(btn) {
-    const group = btn.dataset.group;
-    const value = btn.dataset.value;
-    const label = btn.dataset.label;
-
+    const { group, value, label } = btn.dataset;
     const idx = selectedTags.findIndex(t => t.value === value && t.group === group);
-    if (idx >= 0) {
-        selectedTags.splice(idx, 1);
-        btn.classList.remove('active');
-    } else {
-        selectedTags.push({ group, value, label });
-        btn.classList.add('active');
-    }
+    if (idx >= 0) { selectedTags.splice(idx, 1); btn.classList.remove('active'); }
+    else { selectedTags.push({ group, value, label }); btn.classList.add('active'); }
 }
 
-// ============================================================
-// 测试样例按钮
-// ============================================================
-document.querySelectorAll('.example-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        const input = btn.dataset.input;
-        document.getElementById('userInput').value = input;
-        // 清除已有标签
-        selectedTags.length = 0;
-        document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
-    });
+// 示例按钮
+document.querySelectorAll('.pill-ghost[data-input]').forEach(btn => {
+    btn.addEventListener('click', () => { const el = $('userInput'); if (el) el.value = btn.dataset.input; });
 });
 
 // ============================================================
-// 场景标签映射
+// 映射表
 // ============================================================
-const SCENE_LABELS = {
-    date: '约会', family: '家庭聚餐', friends: '朋友聚会',
-    business: '商务宴请', solo: '一人食', celebration: '庆祝',
-    casual: '随便吃吃', late_night: '深夜'
-};
-
-const ASPECT_LABELS = {
-    taste: '口味', environment: '环境', service: '服务',
-    value: '性价比', photo: '拍照出片', ingredient: '食材',
-    consistency: '稳定性', novelty: '新奇度'
-};
-
-const PHOTO_LABELS = {
-    none: '不需要', nice_to_have: '有则更好', important: '重要', must: '必须'
-};
-
-const RISK_TOLERANCE_LABELS = {
-    very_low: '极低', low: '低', medium: '中等', high: '高'
-};
-
-const WEIGHT_LABELS = {
-    platform_rating: '平台评分', taste_score: '口味', ingredient_score: '食材',
-    consistency_score: '稳定性', environment_score: '环境', service_score: '服务',
-    value_score: '性价比', photo_social_score: '拍照社交', waiting_risk: '等位风险',
-    distance_minutes: '距离', influencer_hype_risk: '网红溢价风险',
-    prepared_food_risk: '预制菜风险', recent_trend: '近期趋势',
-    budget_match: '预算匹配', diet_constraint_match: '饮食约束',
-};
-
-const BREAKDOWN_LABELS = {
-    taste: '口味', ingredient: '食材', consistency: '稳定性',
-    environment: '环境', service: '服务', value: '性价比',
-    photo_social: '拍照社交', budget_match: '预算匹配', waiting: '等位',
-    distance: '距离', review_reliability: '评论可靠性', influencer_risk: '网红风险',
-    prepared_food_risk: '预制菜风险', recent_trend: '近期趋势',
-    negative_signals: '负面信号', diet_constraint: '饮食约束',
-};
+const SCENE_LABELS = { date:'约会', family:'家庭聚餐', friends:'朋友聚会', business:'商务宴请', solo:'一人食', celebration:'庆祝', casual:'随便吃吃', late_night:'深夜' };
+const ASPECT_LABELS = { taste:'口味', environment:'环境', service:'服务', value:'性价比', photo:'拍照出片', ingredient:'食材', consistency:'稳定性', novelty:'新奇度' };
+const PHOTO_LABELS = { none:'不需要', nice_to_have:'有则更好', important:'重要', must:'必须' };
+const RISK_LABELS = { very_low:'极低', low:'低', medium:'中等', high:'高' };
 
 // ============================================================
-// 主决策函数
+// 主决策
 // ============================================================
 async function handleDecide() {
-    const userInput = document.getElementById('userInput').value.trim();
-    const tags = [...selectedTags];  // 新格式标签对象数组
+    const inputEl = $('userInput');
+    const userInput = inputEl ? inputEl.value.trim() : '';
+    if (!userInput && selectedTags.length === 0) { alert('请输入饭局需求或选择标签'); return; }
 
-    if (!userInput && tags.length === 0) {
-        alert('请输入饭局需求或选择至少一个标签');
-        return;
-    }
+    safeStyle('loading', 'display', 'block');
+    safeStyle('results', 'display', 'none');
+    safeDisabled('decideBtn', true);
 
-    // 显示加载
-    document.getElementById('loading').style.display = 'block';
-    document.getElementById('results').style.display = 'none';
-    document.getElementById('decideBtn').disabled = true;
-
+    let data = null, errorType = null, errorMsg = '';
     try {
-        const response = await fetch('/api/decide', {
+        const resp = await fetch(`${API_BASE_URL}/api/decide`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                userInput: userInput,
-                selectedTags: tags
-            })
+            body: JSON.stringify({ userInput, selectedTags: [...selectedTags] })
         });
-
-        if (!response.ok) {
-            throw new Error(`请求失败: ${response.status}`);
-        }
-
-        const data = await response.json();
-        renderResults(data);
+        if (!resp.ok) { errorType = 'api'; errorMsg = `接口返回错误 ${resp.status}`; throw new Error(errorMsg); }
+        data = await resp.json();
     } catch (err) {
-        alert('请求失败，请确认服务已启动：' + err.message);
+        if (!errorType) { errorType = 'network'; errorMsg = '无法连接后端服务，请确认 uvicorn 已启动'; }
+        alert(errorMsg + '（' + err.message + '）');
     } finally {
-        document.getElementById('loading').style.display = 'none';
-        document.getElementById('decideBtn').disabled = false;
+        safeStyle('loading', 'display', 'none');
+        safeDisabled('decideBtn', false);
+    }
+    if (!data) return;
+    try { renderResults(data); }
+    catch (err) {
+        console.error('渲染失败:', err);
+        alert('接口已返回，但页面渲染失败，请查看控制台（F12）');
+        safeText('rawJson', JSON.stringify(data, null, 2));
+        safeStyle('results', 'display', 'block');
     }
 }
 
+function clearAll() {
+    const el = $('userInput'); if (el) el.value = '';
+    selectedTags.length = 0;
+    document.querySelectorAll('.pill-tag').forEach(b => b.classList.remove('active'));
+    safeStyle('results', 'display', 'none');
+}
+
 // ============================================================
-// 渲染结果
+// 渲染结果 — 行动决策版
 // ============================================================
 function renderResults(data) {
-    document.getElementById('results').style.display = 'block';
+    safeStyle('results', 'display', 'block');
 
+    // 核心行动模块
+    renderFinalDecision(data);
     renderMealIntent(data.mealIntent);
-    renderWeightProfile(data.weightProfile);
-    renderRankings(data.platformRanking, data.decisionRanking);
-    renderDowngraded(data.downgradedHighScoreShops);
-    renderWhyChanged(data.whyRankingChanged);
-    renderTopRecommendation(data.topRecommendation);
-    renderScoreBreakdown(data.decisionRanking);
+    renderEvidenceCards(data);
+    renderWaitWorthAdvice(data);
     renderDishAdvice(data.dishAdvice);
     renderPlanB(data.planB);
-    renderReview(data.decisionReview);
-    document.getElementById('dataDisclaimer').textContent = data.dataDisclaimer;
+    renderCounterfactual(data.counterfactualExplanations);
+    renderGroupCompromise(data);
+    renderDowngraded(data.downgradedHighScoreShops);
+    renderWhyChanged(data.whyRankingChanged);
 
-    // 滚动到结果区
-    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+    // 双榜
+    renderRankings(data.platformRanking, data.decisionRanking);
+
+    // 系统
+    renderReview(data.decisionReview);
+    renderAgentTrace(data.agentTrace);
+    renderLLMStatus(data);
+    safeText('dataDisclaimer', data.dataDisclaimer || '本 demo 使用合成数据，仅用于产品逻辑验证，不代表真实消费建议。');
+    safeText('rawJson', JSON.stringify(data, null, 2));
+
+    const el = $('results');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
 }
 
-// ---- 饭局画像 ----
+// ---- 帮你拍板 ----
+function renderFinalDecision(data) {
+    const el = $('finalDecision');
+    if (!el) return;
+
+    const rec = data.topRecommendation;
+    if (!rec) { el.innerHTML = '<p class="cf-empty">暂无推荐</p>'; return; }
+
+    const name = rec.restaurantName || '—';
+    const oneLiner = rec.oneLiner || '';
+
+    // 从 whyRankingChanged 或 explanation 提取核心取舍
+    const whyChanged = data.whyRankingChanged || '';
+    const explanation = data.explanation || data.llmExplanation || '';
+
+    // 从推荐理由中提炼"你换来了什么"
+    const gains = (rec.recommendationReasons || []).slice(0, 3);
+    // 从风险提示中提炼"你牺牲了什么"
+    const costs = (rec.riskWarnings || []).slice(0, 2);
+
+    el.innerHTML = `
+        <div class="decision-name">${name}</div>
+        ${oneLiner ? `<div class="decision-one-liner">${oneLiner}</div>` : ''}
+        <div class="decision-action">如果你不想继续纠结，现在就选这家。</div>
+        ${gains.length > 0 ? `
+            <div class="decision-tradeoff">
+                <div class="tradeoff-gains">
+                    <h4>✅ 你换来了</h4>
+                    <ul>${gains.map(g => `<li>${g}</li>`).join('')}</ul>
+                </div>
+                ${costs.length > 0 ? `
+                    <div class="tradeoff-costs">
+                        <h4>⚠️ 但要接受</h4>
+                        <ul>${costs.map(c => `<li>${c}</li>`).join('')}</ul>
+                    </div>
+                ` : ''}
+            </div>
+        ` : ''}
+        ${rec.dishAdviceSummary ? `<div class="decision-dish-hint">🍽️ 先点这些不踩雷：${rec.dishAdviceSummary}</div>` : ''}
+    `;
+}
+
+// ---- 这顿饭什么情况 ----
 function renderMealIntent(intent) {
-    const el = document.getElementById('mealIntent');
+    const el = $('mealIntent');
+    if (!el) return;
+    if (!intent) { el.innerHTML = '<p class="cf-empty">暂无画像数据</p>'; return; }
+
     const items = [
-        { label: '场景', value: SCENE_LABELS[intent.scene] || intent.scene },
-        { label: '预算上限', value: `${intent.budgetMax} 元/人` },
-        { label: '人数', value: `${intent.partySize} 人` },
-        { label: '优先维度', value: intent.priorityAspects.map(a => ASPECT_LABELS[a] || a).join('、') },
-        { label: '规避风险', value: intent.avoidRisks.length > 0 ? intent.avoidRisks.join('、') : '无' },
-        { label: '等位容忍', value: `${intent.waitToleranceMinutes} 分钟` },
-        { label: '距离容忍', value: `${intent.distanceToleranceMinutes} 分钟` },
-        { label: '拍照需求', value: PHOTO_LABELS[intent.photoNeed] || intent.photoNeed },
-        { label: '风险容忍', value: RISK_TOLERANCE_LABELS[intent.riskTolerance] || intent.riskTolerance },
+        { label: '场景', value: SCENE_LABELS[intent.scene] || intent.scene || '—' },
+        { label: '预算', value: intent.budgetMax != null ? `${intent.budgetMax} 元/人` : '没提' },
+        { label: '人数', value: intent.partySize ? `${intent.partySize} 人` : '—' },
+        { label: '菜系', value: (intent.cuisinePreference || []).join('、') || '不限' },
+        { label: '最在意', value: (intent.priorityAspects || []).map(a => ASPECT_LABELS[a] || a).join('、') || '—' },
+        { label: '不想遇到', value: (intent.avoidRisks || []).join('、') || '无' },
+        { label: '饮食限制', value: (intent.dietConstraints || []).join('、') || '无' },
+        { label: '拍照', value: PHOTO_LABELS[intent.photoNeed] || intent.photoNeed || '—' },
+        { label: '最多等', value: intent.waitToleranceMinutes != null ? `${intent.waitToleranceMinutes} 分钟` : '没提' },
+        { label: '距离', value: intent.distanceToleranceMinutes != null ? `${intent.distanceToleranceMinutes} 分钟内` : '没提' },
     ];
-
-    // 饮食约束
-    if (intent.dietConstraints && intent.dietConstraints.length > 0) {
-        items.push({ label: '饮食约束', value: intent.dietConstraints.join('、') });
-    }
-
-    // 菜系偏好
-    if (intent.cuisinePreference && intent.cuisinePreference.length > 0) {
-        items.push({ label: '菜系偏好', value: intent.cuisinePreference.join('、') });
-    }
-
-    // 容忍短板
-    if (intent.toleratedWeaknesses && intent.toleratedWeaknesses.length > 0) {
-        items.push({ label: '容忍短板', value: intent.toleratedWeaknesses.join('、') });
-    }
-
-    // 冲突点
-    if (intent.conflictPoints && intent.conflictPoints.length > 0) {
-        items.push({ label: '冲突点', value: intent.conflictPoints.join('；') });
-    }
-
-    // 本地偏好
-    if (intent.wantsLocal) {
-        items.push({ label: '偏好', value: '本地人常去的小馆' });
-    }
+    if (intent.toleratedWeaknesses && intent.toleratedWeaknesses.length > 0)
+        items.push({ label: '能将就', value: intent.toleratedWeaknesses.join('、') });
+    if (intent.conflictPoints && intent.conflictPoints.length > 0)
+        items.push({ label: '矛盾点', value: intent.conflictPoints.join('；') });
+    if (intent.wantsLocal)
+        items.push({ label: '偏好', value: '本地人常去' });
 
     el.innerHTML = items.map(it => `
-        <div class="intent-item">
-            <div class="label">${it.label}</div>
-            <div class="value">${it.value}</div>
-        </div>
+        <div class="intent-item"><div class="label">${it.label}</div><div class="value">${it.value}</div></div>
     `).join('');
 }
 
-// ---- 动态权重 ----
-function renderWeightProfile(weightProfile) {
-    const el = document.getElementById('weightProfile');
-    if (!weightProfile) {
-        el.innerHTML = '<p style="color:#888;">暂无权重数据</p>';
-        return;
+// ---- 为什么选它 ----
+function renderEvidenceCards(data) {
+    const el = $('evidenceCards');
+    if (!el) return;
+
+    const rec = data.topRecommendation;
+    if (!rec) { el.innerHTML = '<p class="cf-empty">暂无证据</p>'; return; }
+
+    const reasons = rec.recommendationReasons || [];
+    const warnings = rec.riskWarnings || [];
+    const trend = rec.recentTrendSummary || '';
+
+    // 权重解释（简短版）
+    const wp = data.weightProfile || {};
+    const explanations = (wp.explanations || []).slice(0, 3).map(e => {
+        const icon = e.direction === 'boost' ? '⬆️' : '⬇️';
+        return `${icon} ${e.reason || ''}`;
+    });
+
+    let html = '';
+
+    // 推荐证据卡片
+    if (reasons.length > 0) {
+        html += `<div class="evidence-card evidence-pro">
+            <h4>选它的理由</h4>
+            <ul>${reasons.map(r => `<li>${r}</li>`).join('')}</ul>
+        </div>`;
     }
 
-    const weights = weightProfile.weights || {};
-    const explanations = weightProfile.explanations || [];
-
-    const maxWeight = Math.max(...Object.values(weights), 0.1);
-    const weightBars = Object.entries(weights)
-        .sort((a, b) => b[1] - a[1])
-        .map(([key, val]) => {
-            const label = WEIGHT_LABELS[key] || key;
-            const pct = Math.round((val / maxWeight) * 100);
-            const color = val > 1.5 ? '#f5a623' : val > 0.8 ? '#667eea' : '#bbb';
-            return `
-                <div class="weight-bar-row">
-                    <div class="weight-label">${label}</div>
-                    <div class="weight-bar-bg">
-                        <div class="weight-bar-fill" style="width:${pct}%;background:${color}"></div>
-                    </div>
-                    <div class="weight-value">${val.toFixed(2)}</div>
-                </div>
-            `;
-        }).join('');
-
-    const explHtml = explanations.map(e => {
-        const icon = e.direction === 'boost' ? '⬆️' : e.direction === 'reduce' ? '⬇️' : '↕️';
-        return `<div class="weight-expl-item">${icon} ${e.reason} → 影响：${e.affected_weights.join('、')}</div>`;
-    }).join('');
-
-    el.innerHTML = `
-        <div class="weight-bars">${weightBars}</div>
-        ${explHtml ? `<div class="weight-explanations"><h4>权重调整说明</h4>${explHtml}</div>` : ''}
-    `;
-}
-
-// ---- 双榜对比 ----
-function renderRankings(platformRanking, decisionRanking) {
-    renderRankingList('platformRanking', platformRanking, 'platformRating');
-    renderRankingList('decisionRanking', decisionRanking, 'decisionScore');
-}
-
-function renderRankingList(elementId, ranking, scoreType) {
-    const el = document.getElementById(elementId);
-    el.innerHTML = ranking.map(r => {
-        const restaurant = r.restaurant;
-        const isTop1 = r.rank === 1;
-        const scoreDisplay = scoreType === 'platformRating'
-            ? restaurant.platformRating.toFixed(1)
-            : (r.score !== undefined ? r.score.toFixed(2) : Math.round(restaurant[scoreType] || 0));
-        return `
-            <div class="ranking-item">
-                <div class="rank ${isTop1 ? 'top1' : ''}">#${r.rank}</div>
-                <div class="info">
-                    <div class="name">${restaurant.name}</div>
-                    <div class="meta">${restaurant.cuisine} · 人均${restaurant.avgPrice}元 · ${restaurant.area}</div>
-                    ${r.boostReasons && r.boostReasons.length > 0 ? `<div class="ranking-boost">✅ ${r.boostReasons.slice(0,2).map(b => b.description).join('；')}</div>` : ''}
-                    ${r.penaltyReasons && r.penaltyReasons.length > 0 ? `<div class="ranking-penalty">⚠️ ${r.penaltyReasons.slice(0,2).map(p => p.description).join('；')}</div>` : ''}
-                </div>
-                <div class="score">${scoreDisplay}</div>
-            </div>
-        `;
-    }).join('');
-}
-
-// ---- 降级说明 ----
-function renderDowngraded(shops) {
-    const section = document.getElementById('downgradedSection');
-    const el = document.getElementById('downgradedShops');
-
-    if (!shops || shops.length === 0) {
-        section.style.display = 'none';
-        return;
+    // 风险证据卡片
+    if (warnings.length > 0) {
+        html += `<div class="evidence-card evidence-con">
+            <h4>要注意的</h4>
+            <ul>${warnings.map(w => `<li>${w}</li>`).join('')}</ul>
+        </div>`;
     }
 
-    section.style.display = 'block';
-    el.innerHTML = shops.map(d => {
-        const r = d.restaurant;
-        const rankStr = d.decisionRank ? `决策榜#${d.decisionRank}` : '未进入决策Top5';
-        const reasons = d.downgradeReasons.map(re => `
-            <div class="downgrade-reason">[${re.severity === 'critical' ? '严重' : re.severity === 'warning' ? '警告' : '提示'}] ${re.description}</div>
-        `).join('');
-        return `
-            <div class="downgrade-item">
-                <div class="shop-name">📉 ${r.name}（平台 ${r.platformRating} 分）</div>
-                <div class="rank-change">平台榜#${d.platformRank} → ${rankStr}（适配度差异）</div>
-                ${reasons}
-            </div>
-        `;
-    }).join('');
+    // 权重调整说明（短句版）
+    if (explanations.length > 0) {
+        html += `<div class="evidence-card evidence-logic">
+            <h4>为什么这么排</h4>
+            <ul>${explanations.map(e => `<li>${e}</li>`).join('')}</ul>
+        </div>`;
+    }
+
+    // 近期趋势
+    if (trend) {
+        html += `<div class="evidence-card evidence-trend">
+            <h4>最近怎么样</h4>
+            <p>${trend}</p>
+        </div>`;
+    }
+
+    el.innerHTML = html || '<p class="cf-empty">暂无证据</p>';
 }
 
-// ---- 排序变化解释 ----
-function renderWhyChanged(text) {
-    document.getElementById('whyRankingChanged').textContent = text;
-}
+// ---- 值不值得等 ----
+function renderWaitWorthAdvice(data) {
+    const section = $('waitWorthSection');
+    const el = $('waitWorthAdvice');
+    if (!section || !el) return;
 
-// ---- 首选推荐 ----
-function renderTopRecommendation(rec) {
-    const el = document.getElementById('topRecommendation');
-    const reasonsHtml = rec.recommendationReasons.map(r => `<li>${r}</li>`).join('');
-    const warningsHtml = rec.riskWarnings.map(w => `<li>${w}</li>`).join('');
+    const intent = data.mealIntent || {};
+    const rec = data.topRecommendation || {};
+    const waitTol = intent.waitToleranceMinutes;
+    const rest = rec.restaurant || {};
 
-    el.innerHTML = `
-        <div class="rec-header">
-            <div class="rec-name">${rec.restaurantName}</div>
-            <div class="rec-score">匹配度 ${rec.intentMatchScore}</div>
-        </div>
-        <div class="one-liner">${rec.oneLiner}</div>
-        ${reasonsHtml ? `
-            <div class="rec-section">
-                <h4>✅ 推荐理由</h4>
-                <ul class="rec-list pros">${reasonsHtml}</ul>
-            </div>
-        ` : ''}
-        ${warningsHtml ? `
-            <div class="rec-section">
-                <h4>⚠️ 风险提示</h4>
-                <ul class="rec-list cons">${warningsHtml}</ul>
-            </div>
-        ` : ''}
-        <div class="rec-section">
-            <h4>📈 近期趋势</h4>
-            <p style="font-size:0.9em;">${rec.recentTrendSummary}</p>
-        </div>
-        <div class="rec-section">
-            <h4>🍽️ 点菜摘要</h4>
-            <p style="font-size:0.9em;">${rec.dishAdviceSummary}</p>
-        </div>
-    `;
-}
-
-// ---- Score Breakdown ----
-function renderScoreBreakdown(decisionRanking) {
-    const section = document.getElementById('scoreBreakdownSection');
-    const el = document.getElementById('scoreBreakdown');
-
-    if (!decisionRanking || decisionRanking.length === 0) {
+    // 如果没有等位相关信息，隐藏
+    if (waitTol == null && !rest.estimatedWaitMinutes) {
         section.style.display = 'none';
         return;
     }
 
     section.style.display = 'block';
 
-    const topItems = decisionRanking.slice(0, 3).map(r => {
-        const restaurant = r.restaurant;
-        const breakdown = r.scoreBreakdown || {};
-        const boostReasons = r.boostReasons || [];
-        const penaltyReasons = r.penaltyReasons || [];
+    const waitEst = rest.estimatedWaitMinutes || rest.waitTimeMinutes;
+    let advice = '';
 
-        const breakdownBars = Object.entries(breakdown)
-            .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
-            .map(([key, val]) => {
-                const label = BREAKDOWN_LABELS[key] || key;
-                const isPositive = val >= 0;
-                const color = isPositive ? '#52c41a' : '#ff4d4f';
-                const width = Math.min(Math.abs(val) * 200, 100);
-                return `
-                    <div class="breakdown-row">
-                        <div class="breakdown-label">${label}</div>
-                        <div class="breakdown-bar-bg">
-                            <div class="breakdown-bar-fill" style="width:${width}%;background:${color}"></div>
-                        </div>
-                        <div class="breakdown-value" style="color:${color}">${val > 0 ? '+' : ''}${val.toFixed(4)}</div>
-                    </div>
-                `;
-            }).join('');
+    if (waitTol != null && waitTol <= 15) {
+        advice = `你说了最多等 ${waitTol} 分钟。`;
+        if (waitEst && waitEst > waitTol) {
+            advice += `这家估计要等 ${waitEst} 分钟，可能超了。`;
+        } else {
+            advice += `这家等位时间应该在你的范围内。`;
+        }
+    } else if (waitTol != null) {
+        advice = `你能等 ${waitTol} 分钟。`;
+        if (waitEst && waitEst > waitTol) {
+            advice += `这家估计要等 ${waitEst} 分钟，可能有点久。`;
+        } else {
+            advice += `这家等位时间可以接受。`;
+        }
+    } else {
+        advice = `你没提等位要求。`;
+        if (waitEst) {
+            advice += `这家估计要等 ${waitEst} 分钟。`;
+        } else {
+            advice += `这家通常不用等太久。`;
+        }
+    }
 
-        const boostHtml = boostReasons.slice(0, 2).map(b =>
-            `<div class="breakdown-reason boost">⬆️ ${b.description}</div>`
-        ).join('');
-        const penaltyHtml = penaltyReasons.slice(0, 3).map(p =>
-            `<div class="breakdown-reason penalty">⬇️ ${p.description}</div>`
-        ).join('');
+    // 从降级信息中提取等位风险
+    const downgraded = data.downgradedHighScoreShops || [];
+    const waitRisks = downgraded
+        .filter(d => (d.downgradeReasons || []).some(r => (r.description || '').includes('等位') || (r.description || '').includes('排队')))
+        .map(d => `${d.restaurant?.name || '?'}：等位风险较高`)
+        .slice(0, 2);
 
-        return `
-            <div class="breakdown-card">
-                <h4>#${r.rank} ${restaurant.name} <span class="breakdown-total">总分: ${r.score.toFixed(2)}</span></h4>
-                <div class="breakdown-bars">${breakdownBars}</div>
-                ${boostHtml ? `<div class="breakdown-reasons">${boostHtml}</div>` : ''}
-                ${penaltyHtml ? `<div class="breakdown-reasons">${penaltyHtml}</div>` : ''}
-            </div>
-        `;
-    }).join('');
-
-    el.innerHTML = topItems;
+    el.innerHTML = `
+        <div class="wait-advice">${advice}</div>
+        ${waitRisks.length > 0 ? `<div class="wait-warnings"><h4>等位风险提醒</h4><ul>${waitRisks.map(w => `<li>⚠️ ${w}</li>`).join('')}</ul></div>` : ''}
+    `;
 }
 
-// ---- 点菜建议 ----
+// ---- 点什么不踩雷 ----
 function renderDishAdvice(advice) {
-    const el = document.getElementById('dishAdvice');
-    const recDishes = (advice.recommendedDishes || []).map(d => `
-        <div class="dish-item rec-dish">
-            <span class="dish-name">${d.name}</span>
-            <span class="dish-price"> ${d.referencePrice}元</span>
-            <div class="dish-reason">${d.reason}</div>
-        </div>
-    `).join('');
+    const el = $('dishAdvice');
+    if (!el) return;
+    if (!advice) { el.innerHTML = '<p class="cf-empty">暂无建议</p>'; return; }
 
-    const riskyDishes = (advice.riskyDishes || []).map(d => `
-        <div class="dish-item risk-dish">
-            <span class="dish-name">${d.name}</span>
-            <span class="dish-price"> ${d.referencePrice}元</span>
-            <div class="dish-reason">${d.reason}</div>
-        </div>
-    `).join('');
+    const recDishes = (advice.recommendedDishes || []).map(d =>
+        `<div class="dish-item rec-dish"><span class="dish-name">${d.name || '?'}</span> <span class="dish-price">${d.referencePrice || '?'}元</span>${d.reason ? `<div class="dish-reason">${d.reason}</div>` : ''}</div>`
+    ).join('');
+    const riskyDishes = (advice.riskyDishes || []).map(d =>
+        `<div class="dish-item risk-dish"><span class="dish-name">${d.name || '?'}</span> <span class="dish-price">${d.referencePrice || '?'}元</span>${d.reason ? `<div class="dish-reason">${d.reason}</div>` : ''}</div>`
+    ).join('');
 
-    // 饮食约束提醒
-    let dietWarningsHtml = '';
+    let dietHtml = '';
     if (advice.dietWarnings && advice.dietWarnings.length > 0) {
-        dietWarningsHtml = `
-            <div class="diet-warnings">
-                <h4>⚠️ 饮食约束提醒</h4>
-                ${advice.dietWarnings.map(w => `<div class="diet-warning-item">${w}</div>`).join('')}
-            </div>
-        `;
+        dietHtml = `<div class="diet-warnings"><h4>⚠️ 饮食提醒</h4>${advice.dietWarnings.map(w => `<div class="diet-warning-item">${w}</div>`).join('')}</div>`;
     }
-
-    // 点菜策略
-    let strategyHtml = '';
+    let stratHtml = '';
     if (advice.orderingStrategy) {
-        strategyHtml = `
-            <div class="ordering-strategy">
-                <h4>📋 点菜策略</h4>
-                <p>${advice.orderingStrategy}</p>
-            </div>
-        `;
+        stratHtml = `<div class="ordering-strategy"><h4>📋 点菜策略</h4><p>${advice.orderingStrategy}</p></div>`;
     }
-
-    let packageHtml = '';
+    let pkgHtml = '';
     if (advice.recommendedPackage) {
         const pkg = advice.recommendedPackage;
-        packageHtml = `
-            <div class="package-box">
-                <h4>📦 推荐套餐：${pkg.name}（${pkg.price}元）</h4>
-                <p>${pkg.reason}</p>
-            </div>
-        `;
+        pkgHtml = `<div class="package-box"><h4>📦 套餐：${pkg.name || '?'}（${pkg.price || '?'}元）</h4><p>${pkg.reason || ''}</p></div>`;
     }
-
     let comboHtml = '';
     if (advice.budgetCombo) {
         const combo = advice.budgetCombo;
-        comboHtml = `
-            <div class="combo-box">
-                <h4>💰 预算组合：${combo.dishes.join(' + ')} = ${combo.totalPrice}元</h4>
-                <p>${combo.comment}</p>
-            </div>
-        `;
+        comboHtml = `<div class="combo-box"><h4>💰 预算组合：${(combo.dishes || []).join(' + ')} = ${combo.totalPrice || '?'}元</h4><p>${combo.comment || ''}</p></div>`;
     }
 
     el.innerHTML = `
         <div class="dish-grid">
-            <div class="dish-col recommend">
-                <h4>✅ 推荐点</h4>
-                ${recDishes || '<p style="color:#888;font-size:0.9em;">暂无</p>'}
-            </div>
-            <div class="dish-col risky">
-                <h4>❌ 慎点</h4>
-                ${riskyDishes || '<p style="color:#888;font-size:0.9em;">暂无</p>'}
-            </div>
+            <div class="dish-col recommend"><h4>✅ 放心点</h4>${recDishes || '<p class="cf-empty">暂无</p>'}</div>
+            <div class="dish-col risky"><h4>❌ 慎重点</h4>${riskyDishes || '<p class="cf-empty">暂无</p>'}</div>
         </div>
-        ${dietWarningsHtml}
-        ${strategyHtml}
-        ${packageHtml}
-        ${comboHtml}
+        ${dietHtml}${stratHtml}${pkgHtml}${comboHtml}
     `;
 }
 
-// ---- Plan B ----
+// ---- 不行就换这家 ----
 function renderPlanB(planB) {
-    const section = document.getElementById('planBSection');
-    const el = document.getElementById('planB');
+    const section = $('planBSection');
+    const el = $('planB');
+    if (!section) return;
+    if (!planB || !planB.restaurant) { section.style.display = 'none'; return; }
+    section.style.display = 'block';
+    if (!el) return;
+    const r = planB.restaurant;
+    const triggers = (planB.triggerConditions || []).map(t => `<li>${t}</li>`).join('');
+    const guarantees = (planB.constraintGuarantees || []).map(g => `<li>✅ ${g}</li>`).join('');
+    el.innerHTML = `
+        <div class="planb-card">
+            <div class="planb-name">🏠 ${r.name || '?'}（${r.cuisine || ''}，人均${r.avgPrice || '?'}元）</div>
+            <div class="planb-triggers"><h4>什么情况下换这家</h4><ul>${triggers || '<li>首选店等位超时</li>'}</ul></div>
+            ${guarantees ? `<div class="planb-guarantees"><h4>换这家至少保底</h4><ul>${guarantees}</ul></div>` : ''}
+            ${planB.tradeOffSummary ? `<div class="planb-tradeoff">⚖️ ${planB.tradeOffSummary}</div>` : ''}
+        </div>
+    `;
+}
 
-    if (!planB || !planB.restaurant) {
+// ---- 如果偏好变了 ----
+function renderCounterfactual(cfs) {
+    const el = $('counterfactualExplanations');
+    if (!el) return;
+    if (!cfs || cfs.length === 0) {
+        el.innerHTML = '<p class="cf-empty">当前接口暂未返回反事实解释。</p>';
+        return;
+    }
+
+    el.innerHTML = cfs.map(cf => {
+        const before = cf.topRestaurantBefore || {};
+        const after = cf.topRestaurantAfter || {};
+        const changed = cf.rankingChanged;
+        const top3 = (cf.top3After || []).map((t, i) => `${i + 1}. ${t.name || t.id || '—'}`).join('、');
+
+        return `<div class="cf-card">
+            <div class="cf-scenario">${cf.scenario || '—'}</div>
+            <div class="cf-row">
+                <div class="cf-before">之前选：${before.name || '—'}</div>
+                <div class="cf-after">之后选：${after.name || '—'}</div>
+            </div>
+            <span class="cf-changed ${changed ? 'yes' : 'no'}">${changed ? '会换店' : '不用换'}</span>
+            ${cf.summary ? `<div class="cf-summary">${cf.summary}</div>` : ''}
+            ${cf.keyReason ? `<div class="cf-key-reason">${cf.keyReason}</div>` : ''}
+            ${top3 ? `<div class="cf-top3">变化后前 3：${top3}</div>` : ''}
+        </div>`;
+    }).join('');
+}
+
+// ---- 多人怎么折中 ----
+function renderGroupCompromise(data) {
+    const section = $('groupCompromiseSection');
+    const el = $('groupCompromise');
+    if (!section || !el) return;
+
+    const intent = data.mealIntent || {};
+    const conflicts = intent.conflictPoints || [];
+    const partySize = intent.partySize || 2;
+
+    // 只有多人（3+）或存在冲突时才显示
+    if (partySize < 3 && conflicts.length === 0) {
         section.style.display = 'none';
         return;
     }
 
     section.style.display = 'block';
-    const r = planB.restaurant;
-    const triggers = (planB.triggerConditions || []).map(t => `<li>${t}</li>`).join('');
-    const guarantees = (planB.constraintGuarantees || []).map(g => `<li>✅ ${g}</li>`).join('');
 
-    el.innerHTML = `
-        <div class="planb-card">
-            <div class="planb-name">🏠 ${r.name}（${r.cuisine}，人均${r.avgPrice}元）</div>
-            <div class="planb-triggers">
-                <h4>🔔 触发条件</h4>
-                <ul>${triggers}</ul>
-            </div>
-            ${guarantees ? `<div class="planb-guarantees"><h4>🛡️ 约束保障</h4><ul>${guarantees}</ul></div>` : ''}
-            <div class="planb-tradeoff">⚖️ ${planB.tradeOffSummary}</div>
-        </div>
-    `;
+    let html = '';
+
+    if (conflicts.length > 0) {
+        html += `<div class="compromise-conflicts">
+            <h4>需求冲突</h4>
+            <ul>${conflicts.map(c => `<li>⚡ ${c}</li>`).join('')}</ul>
+        </div>`;
+    }
+
+    // 从 topRecommendation 的推荐理由和风险中推断折中方案
+    const rec = data.topRecommendation || {};
+    const reasons = rec.recommendationReasons || [];
+    const warnings = rec.riskWarnings || [];
+
+    if (partySize >= 3) {
+        html += `<div class="compromise-explain">
+            <p>${partySize} 个人吃饭，很难面面俱到。当前推荐是在各种需求之间取了折中：</p>
+            <ul>
+                ${reasons.slice(0, 2).map(r => `<li>✅ 满足了：${r}</li>`).join('')}
+                ${warnings.slice(0, 2).map(w => `<li>⚠️ 妥协了：${w}</li>`).join('')}
+            </ul>
+        </div>`;
+    }
+
+    // Plan B 作为替代
+    const planB = data.planB;
+    if (planB && planB.restaurant) {
+        html += `<div class="compromise-alt">
+            <p>如果有人实在不满意，备选是 <strong>${planB.restaurant.name || '?'}</strong>。</p>
+        </div>`;
+    }
+
+    el.innerHTML = html || '<p class="cf-empty">暂无折中建议</p>';
 }
 
-// ---- 决策审查 ----
-function renderReview(review) {
-    const el = document.getElementById('decisionReview');
-    const checksHtml = (review.checks || []).map(c => `
-        <div class="review-item ${c.passed ? 'passed' : 'failed'}">
-            <span class="review-icon">${c.passed ? '✅' : '❌'}</span>
-            <div class="review-detail">
-                <span class="check-name">${c.name}</span>：${c.detail}
+// ---- 平台高分 ≠ 适合你 ----
+function renderDowngraded(shops) {
+    const section = $('downgradedSection');
+    const el = $('downgradedShops');
+    if (!section) return;
+    if (!shops || shops.length === 0) { section.style.display = 'none'; return; }
+    section.style.display = 'block';
+    if (!el) return;
+    el.innerHTML = shops.map(d => {
+        const r = d.restaurant || {};
+        const reasons = (d.downgradeReasons || []).map(re =>
+            `<div class="downgrade-reason">${re.description || ''}</div>`
+        ).join('');
+        return `<div class="downgrade-item">
+            <div class="shop-name">📉 ${r.name || '?'}（平台 ${r.platformRating || '?'} 分，但不太适合这顿饭）</div>
+            ${reasons}
+        </div>`;
+    }).join('');
+}
+
+// ---- 排序为什么不一样 ----
+function renderWhyChanged(text) {
+    const el = $('whyRankingChanged');
+    if (!el) return;
+    if (!text) { el.textContent = '暂无说明'; return; }
+    el.textContent = text;
+    if (text.length > 200) {
+        el.classList.remove('expanded');
+        const next = el.nextElementSibling;
+        if (!next || !next.classList.contains('collapse-toggle')) {
+            const btn = document.createElement('span');
+            btn.className = 'collapse-toggle';
+            btn.textContent = '展开详情';
+            btn.onclick = () => { el.classList.toggle('expanded'); btn.textContent = el.classList.contains('expanded') ? '收起' : '展开详情'; };
+            if (el.parentNode) el.parentNode.insertBefore(btn, el.nextSibling);
+        }
+    }
+}
+
+// ---- 双榜对比 ----
+function renderRankings(platformRanking, decisionRanking) {
+    renderRankList('platformRanking', platformRanking || [], 'platform');
+    renderRankList('decisionRanking', decisionRanking || [], 'decision');
+}
+
+function renderRankList(elId, ranking, type) {
+    const el = $(elId);
+    if (!el) return;
+    if (!ranking || ranking.length === 0) { el.innerHTML = '<p class="cf-empty">暂无排名数据</p>'; return; }
+
+    el.innerHTML = ranking.map(r => {
+        const rest = r.restaurant || {};
+        const isTop = r.rank === 1;
+        const score = type === 'platform'
+            ? (rest.platformRating || 0).toFixed(1)
+            : (r.score != null ? (typeof r.score === 'number' ? r.score.toFixed(1) : r.score) : '—');
+        const boosts = (r.boostReasons || []).slice(0, 2).map(b => `<span class="rank-tag boost">${b.description || b}</span>`).join('');
+        const penalties = (r.penaltyReasons || []).slice(0, 2).map(p => `<span class="rank-tag penalty">${p.description || p}</span>`).join('');
+        const dist = rest.distanceMinutes != null ? `${rest.distanceMinutes}分钟` : (rest.area || '');
+        return `<div class="rank-card">
+            <div class="rank-num ${isTop ? 'gold' : ''}">#${r.rank || '?'}</div>
+            <div class="rank-info">
+                <div class="rank-name">${rest.name || '—'}</div>
+                <div class="rank-meta">${rest.cuisine || ''} · 人均${rest.avgPrice || '?'}元 · ${dist}</div>
+                ${boosts}${penalties}
             </div>
-        </div>
-    `).join('');
+            <div class="rank-score">${score}</div>
+        </div>`;
+    }).join('');
+}
 
-    const suggestionsHtml = (review.suggestions || []).map(s => `
-        <p style="font-size:0.85em;color:#d48806;margin-top:8px;">💡 ${s}</p>
-    `).join('');
+// ---- 决策复核 ----
+function renderReview(review) {
+    const el = $('decisionReview');
+    if (!el) return;
+    if (!review) { el.innerHTML = '<p class="cf-empty">暂无复核数据</p>'; return; }
+    const checks = (review.checks || []).map(c =>
+        `<div class="review-item ${c.passed ? 'passed' : 'failed'}">
+            <span class="review-icon">${c.passed ? '✅' : '❌'}</span>
+            <div class="review-detail"><span class="check-name">${c.name || ''}</span>：${c.detail || ''}</div>
+        </div>`
+    ).join('');
+    const suggestions = (review.suggestions || []).map(s => `<div class="review-suggestion">💡 ${s}</div>`).join('');
+    el.innerHTML = checks + suggestions;
+}
 
-    el.innerHTML = checksHtml + suggestionsHtml;
+// ---- Agent Trace ----
+function renderAgentTrace(trace) {
+    const el = $('agentTrace');
+    if (!el) return;
+    if (!trace || !trace.length) { el.innerHTML = '<p class="cf-empty">暂无执行记录</p>'; return; }
+    el.innerHTML = trace.map((step, i) => {
+        const tool = step.usedTool ? `<span class="trace-tool">[${step.usedTool}]</span> ` : '';
+        const detail = step.detail || step.outputSummary || step.inputSummary || '';
+        const duration = step.durationMs != null ? `${step.durationMs}ms` : '';
+        const fallback = step.fallback ? `<span class="trace-fallback">fallback</span>` : '';
+        return `<div class="trace-step">
+            <div class="trace-idx">${i + 1}</div>
+            <div class="trace-info">${tool}${step.step || ''}${detail ? `<div class="trace-detail">${detail}</div>` : ''}</div>
+            <div class="trace-meta">${duration} ${fallback}</div>
+        </div>`;
+    }).join('');
+}
+
+// ---- AI 模式 ----
+function renderLLMStatus(data) {
+    const el = $('llmStatus');
+    if (!el) return;
+    if (!data.llmUsed) {
+        el.innerHTML = '<p class="llm-off">当前为规则模式，排序由可解释算法完成，不依赖 AI 黑盒。</p>';
+        return;
+    }
+    const items = [
+        { label: '模式', value: data.aiMode || '—' },
+        { label: 'AI 参与了', value: (data.llmUsedFor || []).join('、') || '—' },
+    ];
+    if (data.timing) items.push({ label: '耗时', value: typeof data.timing === 'object' ? JSON.stringify(data.timing) : String(data.timing) });
+    if (data.llmWarnings && data.llmWarnings.length > 0) items.push({ label: '注意', value: data.llmWarnings.join('；') });
+    el.innerHTML = `<div class="llm-grid">${items.map(it => `<div class="llm-item"><div class="llm-label">${it.label}</div><div class="llm-value">${it.value}</div></div>`).join('')}</div>`;
 }
 
 // ============================================================
-// 页面加载时初始化
+// 折叠切换
+// ============================================================
+function toggleSection(bodyId) {
+    const body = $(bodyId);
+    if (!body) return;
+    const title = body.previousElementSibling;
+    const icon = title ? title.querySelector('.toggle-icon') : null;
+    const isOpen = body.style.display !== 'none';
+    body.style.display = isOpen ? 'none' : 'block';
+    if (icon) icon.textContent = isOpen ? '▶' : '▼';
+}
+
+// ============================================================
+// 初始化
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
+    checkHealth();
     loadTagGroups();
 });

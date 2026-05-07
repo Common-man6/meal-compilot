@@ -46,6 +46,16 @@ from .dish_advisor import generate_dish_advice
 from .plan_b import generate_plan_b
 from .reviewer import review_decision
 from .counterfactual import generate_counterfactuals
+from .decision_maker import generate_final_decision
+from .wait_advisor import generate_wait_worth_advice
+from .evidence_cards import generate_evidence_cards
+from .group_compromise import generate_group_compromise
+from .decision_style import (
+    validate_decision_style,
+    build_decision_style_applied,
+    infer_decision_style_from_input,
+    infer_decision_style_from_tags,
+)
 from .llm_interface import (
     is_llm_enabled,
     get_llm_mode,
@@ -54,6 +64,7 @@ from .llm_interface import (
     llm_extract_review_signals,
     llm_generate_explanation,
     should_fallback_to_rule,
+    LLM_DEBUG,
 )
 
 
@@ -128,6 +139,36 @@ AGENT_TOOLS: dict[str, dict[str, str]] = {
         "description": "解释生成：首选推荐理由 + 排序变化解释 + 全局建议",
         "llm_enhanced": "是（full 模式下 LLM 增强解释）",
     },
+    "DecisionMakerTool": {
+        "module": "services.decision_maker",
+        "function": "generate_final_decision",
+        "description": "纠结终结器：从已有结果推导最终决策建议（取舍 + 拍板）",
+        "llm_enhanced": "否",
+    },
+    "WaitAdvisorTool": {
+        "module": "services.wait_advisor",
+        "function": "generate_wait_worth_advice",
+        "description": "等位建议：基于用户画像和餐厅等位风险推导值不值得等",
+        "llm_enhanced": "否",
+    },
+    "EvidenceCardsTool": {
+        "module": "services.evidence_cards",
+        "function": "generate_evidence_cards",
+        "description": "证据卡片：从已有数据提炼结构化证据，提升推荐可信度",
+        "llm_enhanced": "否",
+    },
+    "DecisionStyleTool": {
+        "module": "services.decision_style",
+        "function": "apply_decision_style_to_weights",
+        "description": "决策风格辅助调权：根据用户风格偏好微调 weightProfile",
+        "llm_enhanced": "否",
+    },
+    "GroupCompromiseTool": {
+        "module": "services.group_compromise",
+        "function": "generate_group_compromise",
+        "description": "多人折中推荐：推导多人饭局的共同约束、冲突点和折中策略",
+        "llm_enhanced": "否",
+    },
 }
 
 
@@ -147,6 +188,7 @@ class AgentContext:
     # ---- 输入 ----
     user_input: str = ""
     selected_tags: list[Any] = field(default_factory=list)
+    decision_style: str = "balanced"
 
     # ---- 中间结果 ----
     meal_intent: Optional[dict] = None
@@ -256,6 +298,7 @@ class MealDecisionAgent:
         user_input: str,
         selected_tags: list[Any],
         restaurants: list[dict],
+        decision_style: str = "balanced",
     ) -> dict:
         """
         饭局决策主流程（Agent decide）。
@@ -264,11 +307,14 @@ class MealDecisionAgent:
             user_input: 用户自然语言输入
             selected_tags: 用户选择的标签列表
             restaurants: 餐厅数据列表
+            decision_style: 决策风格，默认 "balanced"
 
         Returns:
             完整决策结果字典
         """
-        ctx = AgentContext(user_input=user_input, selected_tags=selected_tags)
+        # 校验并规范化 decisionStyle
+        validated_style = validate_decision_style(decision_style)
+        ctx = AgentContext(user_input=user_input, selected_tags=selected_tags, decision_style=validated_style)
         ctx.add_trace("start", f"开始决策，用户输入: {user_input[:50]}",
                       input_summary=f"input='{user_input[:30]}', tags={len(selected_tags)}")
 
@@ -297,6 +343,12 @@ class MealDecisionAgent:
         ctx.meal_intent = meal_intent
         intent_parsing_ms = int((time.time() - t_intent_start) * 1000)
 
+        # ---- 决策风格合并逻辑 ----
+        # 优先级：请求体显式 decisionStyle > 标签/自然语言推断 > balanced
+        if validated_style == "balanced" and meal_intent.get("inferredDecisionStyle"):
+            validated_style = meal_intent["inferredDecisionStyle"]
+        ctx.decision_style = validated_style
+
         # ============================================================
         # Step 2: extract_signals (SignalExtractionTool)
         # ============================================================
@@ -315,7 +367,7 @@ class MealDecisionAgent:
         # Step 3: build_weights (WeightProfileTool)
         # ============================================================
         t0 = time.time()
-        weight_profile = build_weight_profile(meal_intent)
+        weight_profile = build_weight_profile(meal_intent, decision_style=validated_style)
         ctx.weight_profile = weight_profile
         dur_weights = int((time.time() - t0) * 1000)
         top_weights = dict(sorted(weight_profile["weights"].items(), key=lambda x: x[1], reverse=True)[:5])
@@ -558,6 +610,70 @@ class MealDecisionAgent:
                           duration_ms=dur_final)
 
         # ============================================================
+        # Step 10.5: finalDecision + waitWorthAdvice (DecisionMakerTool + WaitAdvisorTool)
+        # 必须在 decision_review 生成之后调用
+        # ============================================================
+        t0 = time.time()
+        final_decision = generate_final_decision(
+            top_recommendation=top_recommendation,
+            meal_intent=meal_intent,
+            weight_profile=weight_profile,
+            decision_ranking=rank_result["decisionRanking"],
+            dish_advice=dish_advice,
+            plan_b=plan_b,
+            decision_review=decision_review,
+        )
+        wait_worth_advice = generate_wait_worth_advice(
+            top_recommendation=top_recommendation,
+            meal_intent=meal_intent,
+            plan_b=plan_b,
+            decision_ranking=rank_result["decisionRanking"],
+        )
+        dur_decision = int((time.time() - t0) * 1000)
+        ctx.add_trace("final_decision", "纠结终结器 + 等位建议生成完成",
+                      used_tool="DecisionMakerTool+WaitAdvisorTool",
+                      input_summary=f"top={top_recommendation.get('restaurantName', '')}",
+                      output_summary=f"decision={final_decision.get('decision', '')[:30]}, worthWaiting={wait_worth_advice.get('worthWaiting')}",
+                      duration_ms=dur_decision)
+
+        # ============================================================
+        # Step 10.6: evidenceCards (EvidenceCardsTool)
+        # ============================================================
+        t0 = time.time()
+        evidence_cards = generate_evidence_cards(
+            top_recommendation=top_recommendation,
+            meal_intent=meal_intent,
+            decision_ranking=rank_result["decisionRanking"],
+            dish_advice=dish_advice,
+            plan_b=plan_b,
+            decision_review=decision_review,
+            wait_worth_advice=wait_worth_advice,
+        )
+        dur_ec = int((time.time() - t0) * 1000)
+        ctx.add_trace("evidence_cards", "证据卡片生成完成",
+                      used_tool="EvidenceCardsTool",
+                      input_summary=f"top={top_recommendation.get('restaurantName', '')}",
+                      output_summary=f"rec={len(evidence_cards.get('recommendationEvidence', []))}, risk={len(evidence_cards.get('riskEvidence', []))}",
+                      duration_ms=dur_ec)
+
+        # ============================================================
+        # Step 10.7: groupCompromise (GroupCompromiseTool)
+        # ============================================================
+        t0 = time.time()
+        group_compromise = generate_group_compromise(
+            meal_intent=meal_intent,
+            top_recommendation=top_recommendation,
+            decision_ranking=rank_result["decisionRanking"],
+            dish_advice=dish_advice,
+        )
+        dur_gc = int((time.time() - t0) * 1000)
+        ctx.add_trace("group_compromise", "多人折中推荐生成完成",
+                      used_tool="GroupCompromiseTool",
+                      input_summary=f"partySize={meal_intent.get('partySize', 2)}, conflicts={len(meal_intent.get('conflictPoints', []))}",
+                      output_summary=f"enabled={group_compromise.get('enabled')}, conflicts={len(group_compromise.get('conflicts', []))}",
+                      duration_ms=dur_gc)
+
+        # ============================================================
         # Step 11: build_response — 组装结果
         # ============================================================
         t_end = time.time()
@@ -574,6 +690,9 @@ class MealDecisionAgent:
         llm_warnings = ctx.llm_status["llmWarnings"]
         llm_actually_used = ctx.llm_status["llmActuallyUsed"]
 
+        # llmParsed: LLM 调用过且 intent_parsing 成功
+        llm_parsed = llm_actually_used and "intent_parsing" in llm_used_for
+
         result = {
             "mealIntent": meal_intent,
             "weightProfile": weight_profile,
@@ -588,6 +707,7 @@ class MealDecisionAgent:
             "explanation": explanation,
             "llmExplanation": llm_explanation,
             "llmUsed": llm_actually_used,
+            "llmParsed": llm_parsed,
             "aiMode": get_ai_mode_label(llm_actually_used, llm_used_for),
             "llmUsedFor": llm_used_for,
             "llmWarnings": llm_warnings,
@@ -596,7 +716,21 @@ class MealDecisionAgent:
             "downgradeSuggestions": downgrade_suggestions,
             "dataDisclaimer": DATA_DISCLAIMER,
             "counterfactualExplanations": counterfactual_explanations,
+            "finalDecision": final_decision,
+            "waitWorthAdvice": wait_worth_advice,
+            "evidenceCards": evidence_cards,
+            "decisionStyleApplied": build_decision_style_applied(validated_style),
+            "groupCompromise": group_compromise,
         }
+
+        # LLM_DEBUG=true 时附加 llmRawPreview（从 agentTrace 中提取）
+        if LLM_DEBUG:
+            for trace_entry in ctx.trace:
+                if trace_entry.get("step") == "parse_intent" and trace_entry.get("usedTool") == "IntentParsingTool":
+                    debug_data = trace_entry.get("debug", {})
+                    if debug_data.get("rawPreview"):
+                        result["llmRawPreview"] = debug_data["rawPreview"][:500]
+                        break
 
         return result
 
@@ -609,11 +743,12 @@ class MealDecisionAgent:
         user_input: str,
         selected_tags: list[Any],
         restaurants: list[dict],
+        decision_style: str = "balanced",
     ) -> dict:
         """
         饭局决策主流程（兼容入口，委托给 decide）。
         """
-        return await self.decide(user_input, selected_tags, restaurants)
+        return await self.decide(user_input, selected_tags, restaurants, decision_style=decision_style)
 
     # ============================================================
     # LLM 增强私有方法
@@ -627,9 +762,42 @@ class MealDecisionAgent:
     ) -> Optional[dict]:
         """尝试 LLM 增强解析意图，失败则返回 None（fallback 到规则）。"""
         t0 = time.time()
+        llm_debug_info = None  # 从 llm_parse_meal_intent 返回的调试信息
+
         try:
             llm_intent = await llm_parse_meal_intent(user_input, selected_tags)
+
+            # 提取调试信息（如果存在）
+            if llm_intent:
+                llm_debug_info = llm_intent.pop("_llmDebug", None)
+                if llm_intent.pop("_llmParseFailed", False):
+                    llm_intent = None
+
             if not llm_intent:
+                # LLM 返回 None — 记录 fallback 原因
+                dur = int((time.time() - t0) * 1000)
+                fallback_reason = "LLM 返回为空"
+                if llm_debug_info and llm_debug_info.get("fallbackReason"):
+                    fallback_reason = llm_debug_info["fallbackReason"]
+                ctx.llm_status["llmWarnings"].append(f"LLM intent parsing fallback: {fallback_reason}")
+                trace_data: dict = {
+                    "source": "rule_fallback",
+                    "fallback": True,
+                    "fallbackReason": fallback_reason,
+                }
+                if LLM_DEBUG and llm_debug_info:
+                    trace_data["debug"] = {
+                        "rawPreview": llm_debug_info.get("rawPreview", "")[:500],
+                        "parseError": fallback_reason,
+                        "stage": "llm_call_or_parse",
+                    }
+                ctx.add_trace("parse_intent", f"LLM 返回可解析失败，已回退规则解析",
+                              used_tool="IntentParsingTool",
+                              input_summary=f"input='{user_input[:30]}'",
+                              output_summary=f"fallback to rule: {fallback_reason[:80]}",
+                              fallback="rule",
+                              duration_ms=dur,
+                              data=trace_data)
                 return None
 
             # 检查是否来自缓存
@@ -641,15 +809,28 @@ class MealDecisionAgent:
 
             # 检查是否需要 fallback 到规则解析
             if should_fallback_to_rule(llm_intent):
-                ctx.llm_status["llmWarnings"].append("LLM 画像解析输出严重异常，已回退到规则模式")
+                fallback_reason = "LLM intent 解析结果不可可靠修复（warnings 数量过多）"
+                ctx.llm_status["llmWarnings"].append(f"{fallback_reason}，已回退到规则模式")
                 dur = int((time.time() - t0) * 1000)
-                ctx.add_trace("parse_intent", "LLM 输出严重异常，fallback 到规则",
+                trace_data = {
+                    "source": "rule_fallback",
+                    "fallback": True,
+                    "fallbackReason": fallback_reason,
+                    "llmWarnings": llm_intent.get("llmWarnings", []),
+                }
+                if LLM_DEBUG and llm_debug_info:
+                    trace_data["debug"] = {
+                        "rawPreview": llm_debug_info.get("rawPreview", "")[:500],
+                        "parseError": fallback_reason,
+                        "stage": "normalize",
+                    }
+                ctx.add_trace("parse_intent", "LLM intent 解析结果不可可靠修复，fallback 到规则",
                               used_tool="IntentParsingTool",
                               input_summary=f"input='{user_input[:30]}'",
                               output_summary="fallback to rule",
                               fallback="rule",
                               duration_ms=dur,
-                              data={"source": "rule_fallback", "llmWarnings": llm_intent.get("llmWarnings", [])})
+                              data=trace_data)
                 return None
 
             # LLM + 规则合并
@@ -661,25 +842,49 @@ class MealDecisionAgent:
                 ctx.llm_status["llmUsedFor"].append("intent_cache_hit")
 
             dur = int((time.time() - t0) * 1000)
+            trace_data = {
+                "source": "llm_merged",
+                "fallback": False,
+                "from_cache": intent_from_cache,
+                "scene": meal_intent.get("scene"),
+                "llmWarnings": llm_intent.get("llmWarnings", []),
+            }
+            if LLM_DEBUG and llm_debug_info:
+                trace_data["debug"] = {
+                    "rawPreview": llm_debug_info.get("rawPreview", "")[:500],
+                    "durationMs": llm_debug_info.get("durationMs", dur),
+                    "jsonExtracted": llm_debug_info.get("jsonExtracted", True),
+                    "normalizeOk": llm_debug_info.get("normalizeOk", True),
+                }
             ctx.add_trace("parse_intent", "LLM + 规则合并解析成功" + ("（缓存命中）" if intent_from_cache else ""),
                           used_tool="IntentParsingTool",
                           input_summary=f"input='{user_input[:30]}'",
                           output_summary=f"scene={meal_intent.get('scene')}, priorities={meal_intent.get('priorityAspects', [])}",
                           duration_ms=dur,
-                          data={"source": "llm_merged", "from_cache": intent_from_cache,
-                                "scene": meal_intent.get("scene"), "llmWarnings": llm_intent.get("llmWarnings", [])})
+                          data=trace_data)
             return meal_intent
 
         except Exception as e:
-            ctx.llm_status["llmWarnings"].append("LLM 画像解析调用失败，已回退到规则模式")
+            fallback_reason = f"LLM 画像解析调用异常: {str(e)[:100]}"
+            ctx.llm_status["llmWarnings"].append(f"{fallback_reason}，已回退到规则模式")
             dur = int((time.time() - t0) * 1000)
+            trace_data = {
+                "source": "rule_fallback",
+                "fallback": True,
+                "fallbackReason": fallback_reason,
+            }
+            if LLM_DEBUG:
+                trace_data["debug"] = {
+                    "parseError": str(e)[:200],
+                    "stage": "exception",
+                }
             ctx.add_trace("parse_intent", f"LLM 解析失败，fallback 到规则: {e}",
                           used_tool="IntentParsingTool",
                           input_summary=f"input='{user_input[:30]}'",
                           output_summary="fallback to rule",
                           fallback="rule",
                           duration_ms=dur,
-                          data={"source": "rule_fallback"})
+                          data=trace_data)
             return None
 
     async def _enhance_signals_with_llm(
@@ -750,13 +955,14 @@ async def decide_meal(
     user_input: str,
     selected_tags: list[Any],
     restaurants: list[dict],
+    decision_style: str = "balanced",
 ) -> dict:
     """
     饭局决策主流程（兼容入口）。
 
     内部委托给 MealDecisionAgent 实例。
     """
-    return await _agent.decide_meal(user_input, selected_tags, restaurants)
+    return await _agent.decide_meal(user_input, selected_tags, restaurants, decision_style=decision_style)
 
 
 # ============================================================

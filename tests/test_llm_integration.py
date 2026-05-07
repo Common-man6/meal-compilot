@@ -555,32 +555,59 @@ def test_should_fallback_to_rule():
     }
     assert should_fallback_to_rule(good_intent) is False
 
-    # 警告超过 5 条
+    # 警告超过 15 条 → 严重异常
     bad_intent = {
         "scene": "date",
         "priorityAspects": ["taste"],
         "budgetMax": 150,
-        "llmWarnings": ["w1", "w2", "w3", "w4", "w5", "w6"],
+        "llmWarnings": [f"w{i}" for i in range(16)],
     }
     assert should_fallback_to_rule(bad_intent) is True
 
-    # scene 被回退
-    scene_fallback = {
+    # 警告 11 条但 scene/priority 正常 → 不应 fallback（阈值 15）
+    mild_intent = {
+        "scene": "date",
+        "priorityAspects": ["taste"],
+        "budgetMax": 150,
+        "llmWarnings": ["w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11"],
+    }
+    assert should_fallback_to_rule(mild_intent) is False
+
+    # scene + priorityAspects 异常但 warning 少 → 不 fallback（只有 >15 条 warning 才 fallback）
+    scene_and_priorities_bad = {
+        "scene": "casual",
+        "priorityAspects": [],
+        "budgetMax": 150,
+        "llmWarnings": ["scene 值不在合法范围，已按默认处理", "priorityAspects 过滤非法项: {'abc'}"],
+    }
+    assert should_fallback_to_rule(scene_and_priorities_bad) is False
+
+    # scene 被回退但 priorityAspects 正常 → 不应 fallback
+    scene_fallback_only = {
         "scene": "casual",
         "priorityAspects": ["taste"],
         "budgetMax": 150,
-        "llmWarnings": ["scene 非法: xyz，回退 casual"],
+        "llmWarnings": ["scene 值不在合法范围，已按默认处理"],
     }
-    assert should_fallback_to_rule(scene_fallback) is True
+    assert should_fallback_to_rule(scene_fallback_only) is False
 
-    # priorityAspects 为空
-    empty_priorities = {
+    # priorityAspects 为空但 scene 正常 → 不应 fallback（可能有其他有效字段）
+    empty_priorities_scene_ok = {
         "scene": "date",
         "priorityAspects": [],
         "budgetMax": 150,
         "llmWarnings": [],
     }
-    assert should_fallback_to_rule(empty_priorities) is True
+    assert should_fallback_to_rule(empty_priorities_scene_ok) is False
+
+    # budgetMax 超出范围 → 不视为严重异常（已按未提预算处理）
+    budget_out_of_range = {
+        "scene": "date",
+        "priorityAspects": ["taste"],
+        "budgetMax": None,
+        "llmWarnings": ["budgetMax 超出合理范围，已按未提预算处理"],
+    }
+    assert should_fallback_to_rule(budget_out_of_range) is False
 
     print("✅ should_fallback_to_rule 判断逻辑测试通过")
 

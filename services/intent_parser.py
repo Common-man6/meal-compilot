@@ -545,13 +545,14 @@ def parse_meal_intent(
     3. 将标签结果覆盖/补充到自然语言解析结果
     4. 标签中的明确约束优先级高于规则猜测
     5. 最终校验
+    6. 推断 decisionStyle（辅助信息，可被请求体显式值覆盖）
 
     Args:
         user_input: 用户自然语言输入（可以为空）
         selected_tags: 用户选择的标签列表（旧格式纯字符串 或 新格式对象）
 
     Returns:
-        饭局画像字典
+        饭局画像字典（含 inferredDecisionStyle 字段）
     """
     if selected_tags is None:
         selected_tags = []
@@ -575,7 +576,14 @@ def parse_meal_intent(
     if not intent.get("priorityAspects"):
         intent["priorityAspects"] = SCENE_DEFAULTS.get(intent.get("scene", "casual"), ["taste"])
 
-    # ---- Step 6: 最终校验 ----
+    # ---- Step 6: 推断 decisionStyle ----
+    from .decision_style import infer_decision_style_from_input, infer_decision_style_from_tags
+    inferred_style = infer_decision_style_from_tags(normalized_tags)
+    if inferred_style is None:
+        inferred_style = infer_decision_style_from_input(user_input)
+    intent["inferredDecisionStyle"] = inferred_style  # None 表示无明确风格表达
+
+    # ---- Step 7: 最终校验 ----
     return validate_meal_intent(intent)
 
 

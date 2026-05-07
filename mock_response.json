@@ -952,5 +952,60 @@
         {"id": "rest_019", "name": "澜庭叙", "score": 81.9}
       ]
     }
-  ]
+  ],
+  "finalDecision": {
+    "pick": {
+      "restaurantId": "rest_001",
+      "restaurantName": "云栖花舍"
+    },
+    "decision": "如果你不想继续纠结，这顿约会直接选「云栖花舍」就行。",
+    "whyThisOne": [
+      "环境评分突出，适合约会场景",
+      "人均在您预算范围内"
+    ],
+    "tradeOffs": [
+      "不是最便宜的，性价比方面可能不是最好的"
+    ],
+    "whenToSwitchToPlanB": [
+      "如果 云栖花舍 现场等待超过 15 分钟"
+    ]
+  },
+  "waitWorthAdvice": {
+    "worthWaiting": true,
+    "maxSuggestedWaitMinutes": 15,
+    "reason": "这家在你最在意的环境方面表现突出，值得等",
+    "switchToPlanBIf": "如果等位超过 15 分钟，建议直接去备选"
+  },
+  "evidenceCards": {
+    "recommendationEvidence": [
+      "环境评分突出，适合约会场景",
+      "人均在您预算范围内"
+    ],
+    "riskEvidence": [
+      "等位风险较高"
+    ],
+    "dishEvidence": [
+      "推荐「老院子招牌鸡」",
+      "慎点「酸辣土豆丝」"
+    ],
+    "waitingEvidence": [
+      "建议最多等 15 分钟",
+      "如果现场等待超过 15 分钟"
+    ],
+    "budgetEvidence": [
+      "人均 128 元，在你的 150 元预算内"
+    ]
+  },
+  "decisionStyleApplied": {
+    "style": "balanced",
+    "label": "均衡",
+    "weightAdjustments": []
+  },
+  "groupCompromise": {
+    "enabled": false,
+    "commonConstraints": [],
+    "conflicts": [],
+    "strategy": "当前为非多人场景，无需多人折中",
+    "whoMayCompromise": []
+  }
 }

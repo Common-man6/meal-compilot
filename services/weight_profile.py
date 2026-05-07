@@ -17,6 +17,7 @@ from __future__ import annotations
 from typing import Dict, Any
 
 from .intent_parser import ASPECT_LABELS
+from .decision_style import apply_decision_style_to_weights, validate_decision_style
 
 
 # ============================================================
@@ -161,7 +162,7 @@ AVOID_RISK_WEIGHT_BOOST: dict[str, dict[str, float]] = {
 }
 
 
-def build_weight_profile(meal_intent: dict) -> dict:
+def build_weight_profile(meal_intent: dict, decision_style: str = "balanced") -> dict:
     """
     根据饭局画像动态生成权重。
 
@@ -174,9 +175,11 @@ def build_weight_profile(meal_intent: dict) -> dict:
     6. toleratedWeaknesses — 容忍短板
     7. riskTolerance — 风险容忍度
     8. scene — 场景辅助（仅微调）
+    9. decisionStyle — 决策风格辅助调权（最末，仅微调）
 
     Args:
         meal_intent: 饭局画像
+        decision_style: 决策风格，默认 "balanced"（不调权）
 
     Returns:
         权重字典 + 权重解释
@@ -399,6 +402,23 @@ def build_weight_profile(meal_intent: dict) -> dict:
     # 确保所有权重 >= 0
     for k in weights:
         weights[k] = max(0.0, weights[k])
+
+    # ---- 14. 决策风格辅助调权（最末，仅微调） ----
+    # decisionStyle 仅辅助调权，用户明确表达的硬约束优先级更高
+    validated_style = validate_decision_style(decision_style)
+    if validated_style != "balanced":
+        from .decision_style import STYLE_LABELS as _STYLE_LABELS
+        from .decision_style import STYLE_WEIGHT_ADJUSTMENTS as _STYLE_WA
+
+        weights = apply_decision_style_to_weights(weights, validated_style)
+        style_label = _STYLE_LABELS.get(validated_style, validated_style)
+        affected_keys = list(_STYLE_WA.get(validated_style, {}).keys())
+        affected = [WEIGHT_LABELS.get(k, k) for k in affected_keys]
+        explanations.append({
+            "reason": f"决策风格「{style_label}」",
+            "affected_weights": affected,
+            "direction": "adjust",
+        })
 
     return {
         "weights": weights,
