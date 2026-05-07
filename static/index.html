@@ -53,22 +53,23 @@
         <div id="finalDecision"></div>
     </section>
 
-    <!-- 这顿饭什么情况 -->
+    <!-- AI 理解了什么 -->
     <section class="card">
-        <h2 class="card-title">📋 这顿饭什么情况</h2>
+        <h2 class="card-title">🧠 AI 理解了什么</h2>
         <div id="mealIntent" class="intent-grid"></div>
-    </section>
-
-    <!-- 为什么选它 -->
-    <section class="card">
-        <h2 class="card-title">🔍 为什么选它</h2>
-        <div id="evidenceCards"></div>
+        <div id="aiUnderstandingBadge" class="ai-badge" style="display:none"></div>
     </section>
 
     <!-- 值不值得等 -->
     <section class="card" id="waitWorthSection" style="display:none">
         <h2 class="card-title">⏳ 值不值得等</h2>
         <div id="waitWorthAdvice"></div>
+    </section>
+
+    <!-- 为什么选它 -->
+    <section class="card">
+        <h2 class="card-title">🔍 为什么选它</h2>
+        <div id="evidenceCards"></div>
     </section>
 
     <!-- 点什么不踩雷 -->
@@ -83,10 +84,27 @@
         <div id="planB"></div>
     </section>
 
-    <!-- 如果偏好变了 -->
+    <!-- 平台榜 vs 饭局榜 -->
+    <section class="card">
+        <h2 class="card-title">📊 平台榜 vs 饭局榜</h2>
+        <div class="dual-ranking">
+            <div class="ranking-col">
+                <h3>平台评分榜</h3>
+                <div id="platformRanking"></div>
+            </div>
+            <div class="ranking-col">
+                <h3>饭局决策榜</h3>
+                <div id="decisionRanking"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 如果偏好变了（默认折叠） -->
     <section class="card card-accent">
-        <h2 class="card-title">🔀 如果偏好变了</h2>
-        <div id="counterfactualExplanations"></div>
+        <h2 class="card-title collapsible" onclick="toggleSection('counterfactualBody')">🔀 如果偏好变了 <span class="toggle-icon">▶</span></h2>
+        <div id="counterfactualBody" class="collapsible-body" style="display:none">
+            <div id="counterfactualExplanations"></div>
+        </div>
     </section>
 
     <!-- 多人怎么折中 -->
@@ -95,67 +113,28 @@
         <div id="groupCompromise"></div>
     </section>
 
-    <!-- 平台高分 ≠ 适合你 -->
-    <section class="card" id="downgradedSection" style="display:none">
-        <h2 class="card-title">📉 平台高分 ≠ 适合你</h2>
-        <div id="downgradedShops"></div>
-    </section>
-
-    <!-- 排序为什么不一样 -->
+    <!-- 高级解释（默认折叠） -->
     <section class="card">
-        <h2 class="card-title">💡 排序为什么不一样</h2>
-        <div id="whyRankingChanged" class="collapse-text"></div>
-    </section>
-
-    <!-- 双榜对比（折叠） -->
-    <section class="card">
-        <h2 class="card-title collapsible" onclick="toggleSection('rankingBody')">📊 平台榜 vs 决策榜 <span class="toggle-icon">▶</span></h2>
-        <div id="rankingBody" class="collapsible-body" style="display:none">
-            <div class="dual-ranking">
-                <div class="ranking-col">
-                    <h3>平台评分榜</h3>
-                    <div id="platformRanking"></div>
-                </div>
-                <div class="ranking-col">
-                    <h3>饭局决策榜</h3>
-                    <div id="decisionRanking"></div>
-                </div>
+        <h2 class="card-title collapsible" onclick="toggleSection('advancedBody')">⚙️ 高级解释 <span class="toggle-icon">▶</span></h2>
+        <div id="advancedBody" class="collapsible-body" style="display:none">
+            <div id="weightProfile" class="sub-section"></div>
+            <div id="decisionReview" class="sub-section"></div>
+            <div id="agentTraceSection" class="sub-section">
+                <h4>Agent 执行过程</h4>
+                <div id="agentTrace"></div>
+            </div>
+            <div id="llmStatus" class="sub-section"></div>
+            <div class="sub-section">
+                <h4>原始 JSON</h4>
+                <pre id="rawJson" class="raw-json"></pre>
             </div>
         </div>
-    </section>
-
-    <!-- 决策复核 -->
-    <section class="card">
-        <h2 class="card-title">✅ 决策复核</h2>
-        <div id="decisionReview"></div>
-    </section>
-
-    <!-- Agent 执行过程 -->
-    <section class="card">
-        <h2 class="card-title collapsible" onclick="toggleSection('agentTraceBody')">🤖 Agent 执行过程 <span class="toggle-icon">▶</span></h2>
-        <div id="agentTraceBody" class="collapsible-body" style="display:none">
-            <div id="agentTrace"></div>
-        </div>
-    </section>
-
-    <!-- AI 模式 -->
-    <section class="card">
-        <h2 class="card-title">🧠 AI 模式</h2>
-        <div id="llmStatus"></div>
     </section>
 
     <!-- 数据合规 -->
     <footer class="disclaimer-footer">
         <p id="dataDisclaimer"></p>
     </footer>
-
-    <!-- 原始 JSON -->
-    <section class="card">
-        <h2 class="card-title collapsible" onclick="toggleSection('rawJsonBody')">🔍 查看原始 JSON <span class="toggle-icon">▶</span></h2>
-        <div id="rawJsonBody" class="collapsible-body" style="display:none">
-            <pre id="rawJson" class="raw-json"></pre>
-        </div>
-    </section>
 
 </div>
 </main>

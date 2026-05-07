@@ -235,6 +235,10 @@ body {
     border-left: 3px solid var(--accent);
     margin-bottom: 10px;
 }
+.wait-verdict { font-weight: 700; }
+.wait-max { margin-left: 12px; color: var(--text-2); }
+.wait-reason { font-size: .9em; color: var(--text-2); margin-bottom: 8px; }
+.wait-switch { font-size: .88em; color: var(--blue); padding: 8px 12px; background: #eff6ff; border-radius: 8px; }
 .wait-warnings h4 { font-size: .88em; color: #b45309; margin-bottom: 4px; }
 .wait-warnings ul { list-style: none; padding: 0; }
 .wait-warnings li { font-size: .84em; color: #92400e; padding: 2px 0; }
@@ -295,6 +299,17 @@ body {
 .compromise-explain ul { list-style: none; padding: 0; }
 .compromise-explain li { font-size: .84em; padding: 2px 0; }
 .compromise-alt { font-size: .88em; color: var(--text-2); }
+.compromise-common { margin-bottom: 12px; }
+.compromise-common h4 { font-size: .9em; color: #16a34a; margin-bottom: 6px; }
+.compromise-common ul { list-style: none; padding: 0; }
+.compromise-common li { font-size: .86em; padding: 3px 0; color: #15803d; }
+.compromise-strategy { background: #f0f9ff; padding: 12px 16px; border-radius: 8px; margin-bottom: 10px; }
+.compromise-strategy h4 { font-size: .9em; color: var(--primary); margin-bottom: 4px; }
+.compromise-strategy p { font-size: .86em; color: var(--text-2); }
+.compromise-who { margin-bottom: 12px; }
+.compromise-who h4 { font-size: .9em; color: #b45309; margin-bottom: 6px; }
+.compromise-who ul { list-style: none; padding: 0; }
+.compromise-who li { font-size: .86em; padding: 3px 0; color: var(--text-2); }
 
 .downgrade-item {
     background: #fffbeb; border-left: 3px solid var(--accent);
@@ -355,6 +370,21 @@ body {
 .llm-item .llm-label { font-size: .78em; color: var(--text-3); }
 .llm-item .llm-value { font-weight: 600; font-size: .9em; }
 .llm-off { font-size: .9em; color: var(--text-3); }
+
+.ai-badge { margin-top: 10px; }
+.ai-participated {
+    display: inline-block; padding: 4px 14px;
+    background: linear-gradient(135deg, #ede9fe, #f5f3ff);
+    border: 1px solid #c4b5fd; border-radius: 20px;
+    font-size: .86em; color: #7c3aed; font-weight: 600;
+}
+
+.sub-section { margin-bottom: 16px; }
+.sub-section h4 {
+    font-size: .92em; font-weight: 600; color: var(--text-2);
+    margin-bottom: 8px; padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+}
 
 .disclaimer-footer {
     background: #fffbeb; border: 1px solid #fde68a;

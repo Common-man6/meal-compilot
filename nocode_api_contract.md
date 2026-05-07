@@ -451,86 +451,93 @@ POST {API_BASE_URL}/api/decide
 
 ---
 
-## 六、NoCode 页面模块绑定建议
+## 六、NoCode 页面展示顺序
 
-### 1. 顶部输入区
+> **核心原则**：页面不是字段展示面板，而是用户决策流程。标题用用户语言，不用字段名。核心决策放第一屏，技术细节默认折叠。
+
+### 展示顺序总览
+
+| 序号 | 模块标题 | 绑定字段 | 默认状态 | 显示条件 |
+|------|---------|---------|---------|---------|
+| 1 | 输入需求 | `userInput` / `selectedTags` / `decisionStyle` | 展开 | 始终显示 |
+| 2 | AI 理解了什么 | `mealIntent` / `llmUsedFor` | 展开 | 始终显示 |
+| 3 | 帮你拍板 | `finalDecision` | 展开 | 始终显示 |
+| 4 | 值不值得等 | `waitWorthAdvice` | 展开 | 有等位相关数据时 |
+| 5 | 为什么选它 | `evidenceCards` | 展开 | 始终显示 |
+| 6 | 点什么不踩雷 | `dishAdvice` | 展开 | 始终显示 |
+| 7 | 不行就换这家 | `planB` | 展开 | `planB` 非 null 时 |
+| 8 | 平台榜 vs 饭局榜 | `platformRanking` / `decisionRanking` | 展开 | 核心决策之后，不抢第一屏 |
+| 9 | 如果偏好变了 | `counterfactualExplanations` | **默认折叠** | 有数据时 |
+| 10 | 多人怎么折中 | `groupCompromise` | 展开 | `groupCompromise.enabled = true` 时，否则隐藏 |
+| 11 | 高级解释 | `weightProfile` / `decisionReview` / `agentTrace` / raw JSON | **默认折叠** | 始终显示（折叠态） |
+
+---
+
+### 1. 输入需求
 
 | 页面元素 | 绑定字段 | 说明 |
 |---------|---------|------|
 | 文本输入框 | `userInput` | 用户自然语言输入 |
-| 标签选择区 | `selectedTags` | 用户选择的标签列表 |
+| 标签选择区 | `selectedTags` | 用户选择的标签列表，数据来源 `GET /api/tags` 的 `tagGroups` |
+| 决策风格 | `decisionStyle` | 可选，下拉选择或标签切换 |
 
-### 2. 标签区
+### 2. AI 理解了什么
 
-| 页面元素 | 数据来源 | 说明 |
-|---------|---------|------|
-| 标签分组多选 | `GET /api/tags` 的 `tagGroups` 或 `tag_config.json` | 按 group 分组渲染，每个 tag 显示 label，选中后以 `{group, value, label}` 传给 selectedTags |
-
-### 3. 饭局画像卡
+> 展示系统对用户需求的理解结果，让用户确认"AI 听懂了"。
 
 | 页面元素 | 绑定字段 | 说明 |
 |---------|---------|------|
-| 场景标签 | `mealIntent.scene` | 显示场景中文标签 |
-| 预算范围 | `mealIntent.budgetMax` | 为 null 时不显示 |
-| 优先维度 | `mealIntent.priorityAspects` | 列表展示 |
-| 规避风险 | `mealIntent.avoidRisks` | 列表展示 |
-| 饮食约束 | `mealIntent.dietConstraints` | 列表展示 |
-| 冲突点 | `mealIntent.conflictPoints` | 高亮展示 |
+| 场景 | `mealIntent.scene` | 显示场景中文标签 |
+| 最在意 | `mealIntent.priorityAspects` | 列表展示，如"口味、环境" |
+| 不想遇到 | `mealIntent.avoidRisks` | 列表展示，如"排队、网红溢价" |
+| 预算 | `mealIntent.budgetMax` | 为 null 时不显示或显示"未提" |
+| 最多等 | `mealIntent.waitToleranceMinutes` | 为 null 时不显示或显示"未提" |
+| 饮食限制 | `mealIntent.dietConstraints` | 列表展示，无则不显示 |
+| AI 参与标识 | `llmUsedFor` | 包含 `intent_parsing` 时显示"✨ AI 已参与需求理解" |
 
-### 4. 权重解释
+### 3. 帮你拍板
 
-| 页面元素 | 绑定字段 | 说明 |
-|---------|---------|------|
-| 权重条形图 | `weightProfile.weights` | 可视化各维度权重 |
-| 调权说明 | `weightProfile.explanations` | 列表展示每条调权原因和方向 |
-
-### 5. 双榜对比
+> 这是整个页面最核心的模块，放在结果区第一屏最显眼位置。
 
 | 页面元素 | 绑定字段 | 说明 |
 |---------|---------|------|
-| 平台评分榜 | `platformRanking` | 展示 Top 5 餐厅的平台排名 |
-| 饭局决策榜 | `decisionRanking` | 展示 Top 5 餐厅的决策排名 |
-| 排名变化标识 | 对比两榜中同一餐厅的 rank | 上升/下降/新上榜标识 |
+| 首选餐厅 | `finalDecision.pick` | 含 restaurantId 和 restaurantName |
+| 拍板一句话 | `finalDecision.decision` | 如"如果你不想继续纠结，直接选「XX」就行" |
+| 为什么选它 | `finalDecision.whyThisOne` | 推荐理由列表 |
+| 牺牲了什么 | `finalDecision.tradeOffs` | 取舍说明 |
 
-### 6. 当前最推荐
-
-| 页面元素 | 绑定字段 | 说明 |
-|---------|---------|------|
-| 餐厅名称 | `topRecommendation.restaurantName` | 首选推荐餐厅 |
-| 一句话总结 | `topRecommendation.oneLiner` | 核心推荐语 |
-| 匹配度 | `topRecommendation.intentMatchScore` | 百分制匹配度，可用进度条展示 |
-| 推荐理由 | `topRecommendation.recommendationReasons` | 列表展示 |
-| 风险警告 | `topRecommendation.riskWarnings` | 高亮/警告色展示 |
-| 近期趋势 | `topRecommendation.recentTrendSummary` | 文本展示 |
-
-### 7. 高分但被降权
+### 4. 值不值得等
 
 | 页面元素 | 绑定字段 | 说明 |
 |---------|---------|------|
-| 降权店铺列表 | `downgradedHighScoreShops` | 每项展示餐厅名、平台排名 vs 决策排名 |
-| 降权原因 | `downgradedHighScoreShops[].downgradeReasons` | 每项展开显示原因列表 |
+| 是否值得等 | `waitWorthAdvice.worthWaiting` | 布尔值，true 表示值得等 |
+| 建议最多等 | `waitWorthAdvice.maxSuggestedWaitMinutes` | 建议等待上限（分钟） |
+| 原因 | `waitWorthAdvice.reason` | 等位建议原因文本 |
+| 换 Plan B 条件 | `waitWorthAdvice.switchToPlanBIf` | 如"如果等位超过 15 分钟，建议直接去「XX」" |
 
-### 8. 排序解释
+> 无等位相关数据时隐藏此模块。用户未提等待时，reason 中不会出现"超出容忍"措辞。
+
+### 5. 为什么选它
 
 | 页面元素 | 绑定字段 | 说明 |
 |---------|---------|------|
-| 排序变化解释 | `whyRankingChanged` | 完整文本展示，支持换行 |
-| 排序逻辑摘要 | `explanation.rankingLogicSummary` | 文本展示 |
-| 关键差异 | `explanation.keyDifferencesFromPlatform` | 列表展示 |
-| 总体建议 | `explanation.overallAdvice` | 文本展示 |
+| 推荐证据 | `evidenceCards.recommendationEvidence` | 绿色，说明"选它的理由" |
+| 风险证据 | `evidenceCards.riskEvidence` | 红色/橙色，说明"要注意什么" |
+| 等位证据 | `evidenceCards.waitingEvidence` | 说明"等位情况" |
+| 预算证据 | `evidenceCards.budgetEvidence` | 说明"花了多少钱" |
 
-### 9. 点菜建议
+> 每条证据为短句（≤ 60 字），空数组时不显示该类证据。推荐证据用绿色，风险证据用红色/橙色。
+
+### 6. 点什么不踩雷
 
 | 页面元素 | 绑定字段 | 说明 |
 |---------|---------|------|
 | 推荐菜品 | `dishAdvice.recommendedDishes` | 列表展示菜品名+理由+价格 |
 | 慎点菜品 | `dishAdvice.riskyDishes` | 列表展示，警告色标识 |
-| 饮食约束提醒 | `dishAdvice.dietWarnings` | 列表展示，提醒色标识 |
-| 预算组合 | `dishAdvice.budgetCombo` | 卡片展示组合内容和总价 |
-| 推荐套餐 | `dishAdvice.recommendedPackage` | 卡片展示套餐名+价格+理由 |
 | 点菜策略 | `dishAdvice.orderingStrategy` | 文本展示 |
+| 推荐套餐 | `dishAdvice.recommendedPackage` | 卡片展示套餐名+价格+理由 |
 
-### 10. Plan B
+### 7. 不行就换这家
 
 | 页面元素 | 绑定字段 | 说明 |
 |---------|---------|------|
@@ -539,53 +546,77 @@ POST {API_BASE_URL}/api/decide
 | 权衡说明 | `planB.tradeOffSummary` | 文本展示 |
 | 硬约束保障 | `planB.constraintGuarantees` | 列表展示 |
 
-> 当 `planB` 为 `null` 时，显示"无合适备选"或隐藏该模块。
+> 当 `planB` 为 `null` 时，隐藏该模块。
 
-### 11. 决策复核
+### 8. 平台榜 vs 饭局榜
 
 | 页面元素 | 绑定字段 | 说明 |
 |---------|---------|------|
+| 平台评分榜 | `platformRanking` | 展示 Top 5 餐厅的平台排名 |
+| 饭局决策榜 | `decisionRanking` | 展示 Top 5 餐厅的决策排名 |
+| 排名变化标识 | 对比两榜中同一餐厅的 rank | 上升/下降/新上榜标识 |
+
+> **位置**：放在核心决策模块之后，不抢第一屏。让用户先看"帮你拍板"，再看"为什么排名不一样"。
+
+### 9. 如果偏好变了（默认折叠 🔽）
+
+| 页面元素 | 绑定字段 | 说明 |
+|---------|---------|------|
+| 反事实场景列表 | `counterfactualExplanations` | 数组，每项代表一个"如果偏好变化"的场景 |
+| 场景标题 | `counterfactualExplanations[].scenario` | 场景名称，如"如果你更重视味道" |
+| 排名是否变化 | `counterfactualExplanations[].rankingChanged` | 布尔值 |
+| 摘要 | `counterfactualExplanations[].summary` | 自然语言摘要 |
+
+> **默认折叠**，点击展开。非核心决策模块，供感兴趣的用户探索。
+
+### 10. 多人怎么折中
+
+| 页面元素 | 绑定字段 | 说明 |
+|---------|---------|------|
+| 共同约束 | `groupCompromise.commonConstraints` | 所有人都必须满足的硬约束和强偏好 |
+| 冲突点 | `groupCompromise.conflicts` | 不同人可能存在的分歧 |
+| 折中策略 | `groupCompromise.strategy` | 在冲突存在时的"最大公约数"策略 |
+| 谁可能需要妥协 | `groupCompromise.whoMayCompromise` | 可能需要让步的需求方 |
+
+> **显示条件**：仅当 `groupCompromise.enabled = true` 时展示，否则完全隐藏。
+
+### 11. 高级解释（默认折叠 🔽）
+
+| 页面元素 | 绑定字段 | 说明 |
+|---------|---------|------|
+| 权重条形图 | `weightProfile.weights` | 可视化各维度权重 |
+| 调权说明 | `weightProfile.explanations` | 列表展示每条调权原因和方向 |
+| 决策风格 | `decisionStyleApplied.label` | 风格中文标签 |
+| 风格调权 | `decisionStyleApplied.weightAdjustments` | 当前风格调整了哪些权重 |
 | 审查结果 | `decisionReview.passed` | 全部通过显示绿色✓，否则显示警告 |
 | 检查项列表 | `decisionReview.checks` | 逐项展示名称、是否通过、详情 |
-| 降级建议 | `downgradeSuggestions` | 列表展示，复核不通过时的建议 |
-
-### 12. Agent 执行过程
-
-| 页面元素 | 绑定字段 | 说明 |
-|---------|---------|------|
-| 执行步骤列表 | `agentTrace` | **默认折叠**，点击展开显示每步的 step、detail、timestamp、usedTool、inputSummary、outputSummary、durationMs |
-
-### 13. LLM 状态
-
-| 页面元素 | 绑定字段 | 说明 |
-|---------|---------|------|
-| AI 模式标签 | `aiMode` | 显示"规则模式"/"LLM 意图增强"/"LLM 全面增强" |
-| LLM 是否使用 | `llmUsed` | 布尔值，可显示图标标识 |
+| 降级建议 | `downgradeSuggestions` | 复核不通过时的建议 |
+| 高分被降权 | `downgradedHighScoreShops` | 每项展示餐厅名、平台排名 vs 决策排名 |
+| 排序变化解释 | `whyRankingChanged` | 完整文本展示 |
+| AI 模式标签 | `aiMode` | "规则模式"/"LLM 意图增强"/"LLM 全面增强" |
 | LLM 参与步骤 | `llmUsedFor` | 列表展示 LLM 参与了哪些步骤 |
 | LLM 增强解释 | `llmExplanation` | 如有值，显示 LLM 生成的解释文本 |
 | LLM 警告 | `llmWarnings` | 如有值，显示警告信息 |
+| Agent 执行过程 | `agentTrace` | 步骤列表，含 usedTool / durationMs / fallback |
+| 原始 JSON | — | 完整响应体 JSON |
 
-### 14. 数据合规声明
+> **全部默认折叠**，点击展开。避免第一屏出现大段 JSON 或技术细节。
+
+---
+
+### 数据合规声明
 
 | 页面元素 | 绑定字段 | 说明 |
 |---------|---------|------|
 | 合规声明 | `dataDisclaimer` | 页面底部固定展示，不可省略 |
 
-### 15. 反事实解释（新增）
+完整文案：
 
-|| 页面元素 | 绑定字段 | 说明 |
-||---------|---------|------|
-|| 反事实场景列表 | `counterfactualExplanations` | 可选展示，数组，每项代表一个"如果偏好变化"的场景 |
-|| 场景标题 | `counterfactualExplanations[].scenario` | 场景名称，如"如果你更重视味道" |
-|| 意图变化 | `counterfactualExplanations[].changedIntent` | 显示与原始意图的差异（新增的 priorityAspects、avoidRisks 等） |
-|| 变化前首选 | `counterfactualExplanations[].topRestaurantBefore` | 原始排名第一的餐厅（id/name/score） |
-|| 变化后首选 | `counterfactualExplanations[].topRestaurantAfter` | 反事实场景下排名第一的餐厅（id/name/score） |
-|| 排名是否变化 | `counterfactualExplanations[].rankingChanged` | 布尔值，Top 3 是否变化 |
-|| 摘要 | `counterfactualExplanations[].summary` | 基于权重/分数变化的自然语言摘要 |
-|| 关键原因 | `counterfactualExplanations[].keyReason` | 排名变化的关键原因 |
-|| 变化后 Top 3 | `counterfactualExplanations[].top3After` | 反事实场景下的前三名列表 |
+> ⚠️ 本 demo 使用合成餐饮数据，不使用真实美团/大众点评评论，不爬取平台数据，不代表真实消费建议，也不声称能判断真实商家好坏。真实落地需要接入平台授权评论、商家菜单、排队拿号、团购套餐、用户授权反馈和真实时间序列数据。
 
-> **NoCode 说明**：`counterfactualExplanations` 为新增字段，**不影响已有字段绑定**。前端可选择性展示此模块，建议放在推荐结果下方作为"推荐稳定性说明"。
+### 子结构参考（供前端开发查阅）
+
+> 以下为各模块的 JSON 子结构定义，与第五节字段说明一致，仅供前端开发参考。
 
 #### counterfactualExplanations 子结构
 
@@ -609,22 +640,6 @@ POST {API_BASE_URL}/api/decide
   ]
 }
 ```
-
-完整文案：
-
-> ⚠️ 本 demo 使用合成餐饮数据，不使用真实美团/大众点评评论，不爬取平台数据，不代表真实消费建议，也不声称能判断真实商家好坏。真实落地需要接入平台授权评论、商家菜单、排队拿号、团购套餐、用户授权反馈和真实时间序列数据。
-
-### 16. 纠结终结器（新增）
-
-| 页面元素 | 绑定字段 | 说明 |
-|---------|---------|------|
-| 首选餐厅 | `finalDecision.pick` | 含 restaurantId 和 restaurantName，与 topRecommendation 一致 |
-| 拍板一句话 | `finalDecision.decision` | 如"如果你不想继续纠结，直接选「XX」就行" |
-| 为什么选它 | `finalDecision.whyThisOne` | 推荐理由列表，来自 boostReasons / recommendationReasons / decisionReview / dishAdvice |
-| 牺牲了什么 | `finalDecision.tradeOffs` | 取舍说明，如"不是最便宜的"、"服务方面可能不是最好的" |
-| 什么时候换 | `finalDecision.whenToSwitchToPlanB` | 复用 planB.triggerConditions |
-
-> **NoCode 说明**：`finalDecision` 为新增可选字段，**不影响已有字段绑定**。建议放在推荐结果最顶部，作为"帮你拍板"模块展示。
 
 #### finalDecision 子结构
 
@@ -650,17 +665,6 @@ POST {API_BASE_URL}/api/decide
 }
 ```
 
-### 17. 值不值得等（新增）
-
-| 页面元素 | 绑定字段 | 说明 |
-|---------|---------|------|
-| 是否值得等 | `waitWorthAdvice.worthWaiting` | 布尔值，true 表示值得等 |
-| 建议最多等 | `waitWorthAdvice.maxSuggestedWaitMinutes` | 建议等待上限（分钟） |
-| 原因 | `waitWorthAdvice.reason` | 等位建议原因文本 |
-| 换 Plan B 条件 | `waitWorthAdvice.switchToPlanBIf` | 如"如果等位超过 15 分钟，建议直接去「XX」" |
-
-> **NoCode 说明**：`waitWorthAdvice` 为新增可选字段，**不影响已有字段绑定**。建议放在推荐结果下方，作为"值不值得等"模块展示。用户未提等待时，reason 中不会出现"超出容忍"措辞。
-
 #### waitWorthAdvice 子结构
 
 ```json
@@ -673,18 +677,6 @@ POST {API_BASE_URL}/api/decide
   }
 }
 ```
-
-### 18. 证据卡片（新增）
-
-| 页面元素 | 绑定字段 | 说明 |
-|---------|---------|------|
-| 推荐证据 | `evidenceCards.recommendationEvidence` | 来自 recommendationReasons / boostReasons，说明"为什么选它" |
-| 风险证据 | `evidenceCards.riskEvidence` | 来自 riskWarnings / penaltyReasons / decisionReview，说明"要注意什么" |
-| 点菜证据 | `evidenceCards.dishEvidence` | 来自 dishAdvice，说明"点什么不踩雷" |
-| 等位证据 | `evidenceCards.waitingEvidence` | 来自 waitWorthAdvice / planB，说明"值不值得等" |
-| 预算证据 | `evidenceCards.budgetEvidence` | 来自 budgetMax / avgPrice / budgetCombo，说明"花了多少钱" |
-
-> **NoCode 说明**：`evidenceCards` 为新增可选字段，**不影响已有字段绑定**。每个列表均为字符串数组，每条证据为短句（≤ 60 字）。没有数据时返回空数组。建议按类别展示，推荐证据用绿色，风险证据用红色/橙色。
 
 #### evidenceCards 子结构
 
@@ -712,15 +704,6 @@ POST {API_BASE_URL}/api/decide
   }
 }
 ```
-
-### 19. 决策风格应用说明（新增）
-
-|| 页面元素 | 绑定字段 | 说明 |
-|---------|---------|------|
-| 当前风格 | `decisionStyleApplied.label` | 风格中文标签，如"稳妥少踩雷" |
-| 调权说明 | `decisionStyleApplied.weightAdjustments` | 列表展示当前风格调整了哪些权重 |
-
-> **NoCode 说明**：`decisionStyleApplied` 为新增可选字段，**不影响已有字段绑定**。建议在权重解释区域或饭局画像卡旁边展示当前决策风格。balanced 风格的 weightAdjustments 为空数组，可不展示。
 
 #### decisionStyleApplied 子结构
 
@@ -752,18 +735,6 @@ POST {API_BASE_URL}/api/decide
 
 > **优先级说明**：请求体中显式传入的 `decisionStyle` 优先级最高；如果未传，系统会从自然语言和 selectedTags 中的 style 组标签自动推断；如果都无明确风格表达，默认 balanced。
 
-### 20. 多人折中推荐（新增）
-
-||| 页面元素 | 绑定字段 | 说明 |
-|---------|---------|------|
-|| 是否启用 | `groupCompromise.enabled` | 布尔值，true 表示多人场景 |
-|| 共同约束 | `groupCompromise.commonConstraints` | 所有人都必须满足的硬约束和强偏好 |
-|| 冲突点 | `groupCompromise.conflicts` | 不同人可能存在的分歧 |
-|| 折中策略 | `groupCompromise.strategy` | 在冲突存在时的“最大公约数”策略 |
-|| 谁可能需要妥协 | `groupCompromise.whoMayCompromise` | 可能需要让步的需求方 |
-
-> **NoCode 说明**：`groupCompromise` 为新增可选字段，**不影响已有字段绑定**。当 `enabled` 为 false 时，其他字段为空数组或简短说明，前端可不展示此模块。建议在多人场景下高亮展示冲突点和折中策略。
-
 #### groupCompromise 子结构
 
 ```json
@@ -789,6 +760,7 @@ POST {API_BASE_URL}/api/decide
 ```
 
 > **触发条件**：当 `mealIntent.partySize > 2`，或场景为 `family`/`friends`，或 `conflictPoints` 中包含多人相关关键词时，`enabled` 自动设为 true。非多人场景下 `enabled` 为 false。
+
 
 ---
 
