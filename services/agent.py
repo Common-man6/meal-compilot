@@ -33,7 +33,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
-from .intent_parser import parse_meal_intent
+from .intent_parser import build_meal_intent_display, parse_meal_intent, validate_meal_intent
 from .signal_extractor import extract_shop_signals
 from .weight_profile import build_weight_profile
 from .scorer import score_restaurant, rank_restaurants
@@ -46,10 +46,16 @@ from .dish_advisor import generate_dish_advice
 from .plan_b import generate_plan_b
 from .reviewer import review_decision
 from .counterfactual import generate_counterfactuals
-from .decision_maker import generate_final_decision
+from .decision_maker import generate_final_decision, generate_final_decision_text
 from .wait_advisor import generate_wait_worth_advice
+from .wait_strategy import generate_wait_strategy_advice
 from .evidence_cards import generate_evidence_cards
 from .group_compromise import generate_group_compromise
+from .decision_route import generate_decision_route
+from .group_fairness import generate_group_fairness_ledger
+from .action_timeline import generate_action_timeline
+from .constraint_conflict import generate_constraint_conflict_analysis
+from .constraint_engine import build_constraint_profile, build_constraint_satisfaction
 from .decision_style import (
     validate_decision_style,
     build_decision_style_applied,
@@ -167,6 +173,24 @@ AGENT_TOOLS: dict[str, dict[str, str]] = {
         "module": "services.group_compromise",
         "function": "generate_group_compromise",
         "description": "多人折中推荐：推导多人饭局的共同约束、冲突点和折中策略",
+        "llm_enhanced": "否",
+    },
+    "DecisionRouteTool": {
+        "module": "services.decision_route",
+        "function": "generate_decision_route",
+        "description": "备选路线：基于已有决策结果生成 A/B/C 可执行路线",
+        "llm_enhanced": "否",
+    },
+    "GroupFairnessTool": {
+        "module": "services.group_fairness",
+        "function": "generate_group_fairness_ledger",
+        "description": "多人妥协账本：说明每类需求被保障了什么、妥协了什么",
+        "llm_enhanced": "否",
+    },
+    "ActionTimelineTool": {
+        "module": "services.action_timeline",
+        "function": "generate_action_timeline",
+        "description": "行动时间线：把选哪家、最多等多久、什么时候换转成行动步骤",
         "llm_enhanced": "否",
     },
 }
@@ -340,6 +364,8 @@ class MealDecisionAgent:
                           duration_ms=dur,
                           data={"source": "rule", "scene": meal_intent.get("scene"), "has_tags": bool(selected_tags)})
 
+        meal_intent["constraintProfile"] = build_constraint_profile(meal_intent)
+        meal_intent_display = build_meal_intent_display(meal_intent)
         ctx.meal_intent = meal_intent
         intent_parsing_ms = int((time.time() - t_intent_start) * 1000)
 
@@ -500,10 +526,14 @@ class MealDecisionAgent:
         # ============================================================
         t0 = time.time()
         if top_restaurant and meal_intent.get("needsPlanB", True):
-            candidates = [r["restaurant"] for r in rank_result["decisionRanking"][1:]]
+            candidates = [
+                sr["restaurant"]
+                for sr in rank_result.get("candidateScored", rank_result.get("allScored", []))
+                if sr.get("restaurant", {}).get("id") != top_restaurant.get("id")
+            ]
             plan_b = generate_plan_b(
                 top_restaurant, candidates, meal_intent,
-                all_scored=rank_result.get("allScored", []),
+                all_scored=rank_result.get("candidateScored", rank_result.get("allScored", [])),
             )
         else:
             plan_b = None
@@ -629,6 +659,13 @@ class MealDecisionAgent:
             plan_b=plan_b,
             decision_ranking=rank_result["decisionRanking"],
         )
+        wait_strategy_advice = generate_wait_strategy_advice(
+            top_recommendation=top_recommendation,
+            meal_intent=meal_intent,
+            wait_worth_advice=wait_worth_advice,
+            plan_b=plan_b,
+            decision_ranking=rank_result["decisionRanking"],
+        )
         dur_decision = int((time.time() - t0) * 1000)
         ctx.add_trace("final_decision", "纠结终结器 + 等位建议生成完成",
                       used_tool="DecisionMakerTool+WaitAdvisorTool",
@@ -648,6 +685,7 @@ class MealDecisionAgent:
             plan_b=plan_b,
             decision_review=decision_review,
             wait_worth_advice=wait_worth_advice,
+            wait_strategy_advice=wait_strategy_advice,
         )
         dur_ec = int((time.time() - t0) * 1000)
         ctx.add_trace("evidence_cards", "证据卡片生成完成",
@@ -674,8 +712,107 @@ class MealDecisionAgent:
                       duration_ms=dur_gc)
 
         # ============================================================
+        # Step 10.8: decisionRoute (DecisionRouteTool)
+        # A/B/C 备选路线：基于已有决策结果生成可执行路线
+        # ============================================================
+        t0 = time.time()
+        decision_route = generate_decision_route(
+            final_decision=final_decision,
+            top_recommendation=top_recommendation,
+            plan_b=plan_b,
+            decision_ranking=rank_result["decisionRanking"],
+            meal_intent=meal_intent,
+            wait_worth_advice=wait_worth_advice,
+        )
+        dur_dr = int((time.time() - t0) * 1000)
+        fallback_count = len(decision_route.get("fallbacks", []))
+        ctx.add_trace("decision_route", "决策路线生成完成",
+                      used_tool="DecisionRouteTool",
+                      input_summary=f"top={top_recommendation.get('restaurantName', '')}, hasPlanB={plan_b is not None}",
+                      output_summary=f"fallbacks={fallback_count}, summary={decision_route.get('routeSummary', '')[:50]}",
+                      duration_ms=dur_dr)
+
+        # ============================================================
+        # Step 10.9: groupFairnessLedger (GroupFairnessTool)
+        # 多人妥协账本：说明每类需求被保障了什么、妥协了什么
+        # ============================================================
+        t0 = time.time()
+        group_fairness_ledger = generate_group_fairness_ledger(
+            meal_intent=meal_intent,
+            top_recommendation=top_recommendation,
+            decision_ranking=rank_result["decisionRanking"],
+            group_compromise=group_compromise,
+        )
+        dur_gf = int((time.time() - t0) * 1000)
+        stakeholder_count = len(group_fairness_ledger.get("stakeholders", []))
+        ctx.add_trace("group_fairness", "多人妥协账本生成完成",
+                      used_tool="GroupFairnessTool",
+                      input_summary=f"partySize={meal_intent.get('partySize', 2)}, gc_enabled={group_compromise.get('enabled')}",
+                      output_summary=f"enabled={group_fairness_ledger.get('enabled')}, stakeholders={stakeholder_count}",
+                      duration_ms=dur_gf)
+
+        # ============================================================
+        # Step 10.10: actionTimeline (ActionTimelineTool)
+        # 行动时间线：把"选哪家、最多等多久、什么时候换"转成行动步骤
+        # ============================================================
+        t0 = time.time()
+        action_timeline = generate_action_timeline(
+            top_recommendation=top_recommendation,
+            meal_intent=meal_intent,
+            wait_worth_advice=wait_worth_advice,
+            plan_b=plan_b,
+            decision_route=decision_route,
+            decision_ranking=rank_result["decisionRanking"],
+        )
+        dur_at = int((time.time() - t0) * 1000)
+        step_count = len(action_timeline.get("steps", []))
+        ctx.add_trace("action_timeline", "行动时间线生成完成",
+                      used_tool="ActionTimelineTool",
+                      input_summary=f"top={top_recommendation.get('restaurantName', '')}, maxWait={wait_worth_advice.get('maxSuggestedWaitMinutes', 0) if wait_worth_advice else 0}",
+                      output_summary=f"steps={step_count}, cta={action_timeline.get('cta', '')[:50]}",
+                      duration_ms=dur_at)
+
+        # ============================================================
+        # Step 10.11: constraintConflictAnalysis (ConstraintConflictTool)
+        # Explanation-only aggregation. It reuses existing ranking and
+        # decision artifacts, and does not change score or ranking.
+        # ============================================================
+        t0 = time.time()
+        constraint_conflict_analysis = generate_constraint_conflict_analysis(
+            meal_intent=meal_intent,
+            weight_profile=weight_profile,
+            decision_ranking=rank_result["decisionRanking"],
+            platform_ranking=rank_result["platformRanking"],
+            final_decision=final_decision,
+            plan_b=plan_b,
+            decision_route=decision_route,
+            group_compromise=group_compromise,
+            group_fairness_ledger=group_fairness_ledger,
+            evidence_cards=evidence_cards,
+            why_ranking_changed=why_ranking_changed,
+        )
+        dur_cc = int((time.time() - t0) * 1000)
+        ctx.add_trace("constraint_conflict", "多约束冲突解释聚合",
+                      used_tool="ConstraintConflictTool",
+                      input_summary=f"top={top_recommendation.get('restaurantName', '')}, conflicts={len(constraint_conflict_analysis.get('conflicts', []))}",
+                      output_summary=f"hasConflict={constraint_conflict_analysis.get('hasConflict')}",
+                      duration_ms=dur_cc)
+
+        # ============================================================
         # Step 11: build_response — 组装结果
         # ============================================================
+        constraint_satisfaction = build_constraint_satisfaction(
+            meal_intent=meal_intent,
+            top_restaurant=top_restaurant,
+            rank_result=rank_result,
+        )
+        final_decision_text = generate_final_decision_text(
+            final_decision=final_decision,
+            wait_worth_advice=wait_worth_advice,
+            plan_b=plan_b,
+            constraint_satisfaction=constraint_satisfaction,
+        )
+
         t_end = time.time()
         total_ms = int((t_end - t_start) * 1000)
         ranking_ms = total_ms - intent_parsing_ms  # 近似
@@ -695,6 +832,7 @@ class MealDecisionAgent:
 
         result = {
             "mealIntent": meal_intent,
+            "mealIntentDisplay": meal_intent_display,
             "weightProfile": weight_profile,
             "platformRanking": rank_result["platformRanking"],
             "decisionRanking": rank_result["decisionRanking"],
@@ -717,10 +855,18 @@ class MealDecisionAgent:
             "dataDisclaimer": DATA_DISCLAIMER,
             "counterfactualExplanations": counterfactual_explanations,
             "finalDecision": final_decision,
+            "finalDecisionText": final_decision_text,
             "waitWorthAdvice": wait_worth_advice,
+            "waitStrategyAdvice": wait_strategy_advice,
             "evidenceCards": evidence_cards,
             "decisionStyleApplied": build_decision_style_applied(validated_style),
             "groupCompromise": group_compromise,
+            "decisionRoute": decision_route,
+            "groupFairnessLedger": group_fairness_ledger,
+            "actionTimeline": action_timeline,
+            "constraintConflictAnalysis": constraint_conflict_analysis,
+            "constraintSatisfaction": constraint_satisfaction,
+            "candidateSetScope": rank_result.get("candidateSetScope", {}),
         }
 
         # LLM_DEBUG=true 时附加 llmRawPreview（从 agentTrace 中提取）
@@ -835,7 +981,7 @@ class MealDecisionAgent:
 
             # LLM + 规则合并
             rule_intent = parse_meal_intent(user_input, selected_tags)
-            meal_intent = _merge_intents(rule_intent, llm_intent)
+            meal_intent = _merge_intents(rule_intent, llm_intent, user_input)
             ctx.llm_status["llmUsedFor"].append("intent_parsing")
             ctx.llm_status["llmActuallyUsed"] = True
             if intent_from_cache:
@@ -969,7 +1115,7 @@ async def decide_meal(
 # 内部辅助函数
 # ============================================================
 
-def _merge_intents(rule_intent: dict, llm_intent: dict) -> dict:
+def _merge_intents(rule_intent: dict, llm_intent: dict, raw_user_input: str | None = None) -> dict:
     """
     合并规则解析和 LLM 解析结果。
     规则解析为基础，LLM 结果覆盖和补充。
@@ -984,6 +1130,8 @@ def _merge_intents(rule_intent: dict, llm_intent: dict) -> dict:
     # 数值字段：LLM 优先，但需安全校验
     _SAFE_RANGES = {
         "budgetMax": (10, 5000),
+        "budgetMin": (10, 5000),
+        "budgetTarget": (10, 5000),
         "partySize": (1, 50),
         "waitToleranceMinutes": (0, 300),
         "distanceToleranceMinutes": (0, 300),
@@ -994,6 +1142,8 @@ def _merge_intents(rule_intent: dict, llm_intent: dict) -> dict:
             lo, hi = _SAFE_RANGES[key]
             if isinstance(val, (int, float)) and lo <= val <= hi:
                 merged[key] = val
+    if isinstance(llm_intent.get("budgetRange"), dict):
+        merged["budgetRange"] = llm_intent["budgetRange"]
 
     # 字符串枚举字段：LLM 优先，但需在合法枚举内
     _VALID_ENUMS = {
@@ -1001,9 +1151,38 @@ def _merge_intents(rule_intent: dict, llm_intent: dict) -> dict:
                   "celebration", "casual", "late_night"},
         "photoNeed": {"none", "nice_to_have", "important", "must"},
         "riskTolerance": {"very_low", "low", "medium", "high"},
+        "budgetFlexibility": {"high", "medium", "low", "unknown"},
+        "priceSensitivity": {"low", "medium", "high"},
+        "budgetIntent": {
+            "strict_limit", "lower_bound", "target_around", "range",
+            "flexible", "no_limit", "value_first", "premium_preferred", "unknown",
+        },
+        "tastePriorityLevel": {"dominant", "high", "medium", "unknown"},
+        "decisionBurden": {"low_friction", "normal", "exploratory"},
+        "diningTimingIntent": {"eat_now", "later_today", "planned", "flexible", "unknown"},
+        "timeFlexibility": {"low", "medium", "high", "unknown"},
+    }
+    neutral_values = {
+        "scene": {"casual"},
+        "budgetFlexibility": {"unknown"},
+        "priceSensitivity": {"medium"},
+        "budgetIntent": {"unknown"},
+        "tastePriorityLevel": {"unknown"},
+        "decisionBurden": {"normal"},
+        "diningTimingIntent": {"unknown"},
+        "timeFlexibility": {"unknown"},
     }
     for key, valid_set in _VALID_ENUMS.items():
         if key in llm_intent and llm_intent[key] in valid_set:
+            if llm_intent[key] in neutral_values.get(key, set()) and merged.get(key) not in neutral_values.get(key, set()):
+                continue
+            if (
+                key == "budgetIntent"
+                and merged.get("budgetMax") is not None
+                and merged.get("budgetIntent") in {"strict_limit", "range"}
+                and llm_intent[key] == "value_first"
+            ):
+                continue
             merged[key] = llm_intent[key]
 
     # 列表字段：合并去重
@@ -1012,13 +1191,15 @@ def _merge_intents(rule_intent: dict, llm_intent: dict) -> dict:
         rule_list = set(merged.get(key, []))
         llm_list = set(llm_intent.get(key, []))
         merged[key] = list(rule_list | llm_list)
+    if merged.get("spicyTolerance") == "mild" and "no_spicy" not in (rule_intent.get("dietConstraints") or []):
+        merged["dietConstraints"] = [d for d in merged.get("dietConstraints", []) if d != "no_spicy"]
 
     # 布尔字段
-    for key in ["needsPlanB", "needsDishAdvice", "wantsLocal"]:
+    for key in ["needsPlanB", "needsDishAdvice", "wantsLocal", "queueMitigationAccepted"]:
         if key in llm_intent and llm_intent[key] is not None:
             merged[key] = llm_intent[key]
 
-    return merged
+    return validate_meal_intent(merged, raw_user_input)
 
 
 def _merge_shop_signals(rule_signals: dict, llm_signals: dict) -> dict:

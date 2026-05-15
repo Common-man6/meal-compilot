@@ -15,6 +15,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
+from .reason_filter import filter_trade_offs, select_relevant_reasons
+
 
 # ============================================================
 # 维度 → 用户语言映射
@@ -101,6 +103,86 @@ def generate_final_decision(
     }
 
 
+def generate_final_decision_text(
+    final_decision: dict,
+    wait_worth_advice: Optional[dict] = None,
+    plan_b: Optional[dict] = None,
+    constraint_satisfaction: Optional[dict] = None,
+) -> str:
+    """
+    生成面向用户的一段式拍板文案。
+
+    只复用已有 finalDecision / waitWorthAdvice / planB / constraintSatisfaction，
+    不新增评分逻辑，也不改变排名。
+    """
+    pick = final_decision.get("pick", {}) if isinstance(final_decision, dict) else {}
+    name = pick.get("restaurantName") or ""
+    if not name:
+        return "暂时没有足够稳妥的首选，建议先收窄饭局需求后再判断。"
+
+    sentence_parts: list[str] = [f"去「{name}」吧。"]
+
+    why = _first_text(final_decision.get("whyThisOne", []))
+    if why:
+        sentence_parts.append(_ensure_sentence(why))
+
+    trade_off = _first_text(final_decision.get("tradeOffs", []))
+    if trade_off:
+        sentence_parts.append(f"这次要接受的是：{_strip_period(trade_off)}。")
+
+    max_wait = None
+    switch_text = ""
+    if isinstance(wait_worth_advice, dict):
+        max_wait = wait_worth_advice.get("maxSuggestedWaitMinutes")
+        switch_text = wait_worth_advice.get("switchToPlanBIf") or ""
+    if isinstance(max_wait, (int, float)) and max_wait > 0:
+        sentence_parts.append(f"最多建议等 {int(max_wait)} 分钟。")
+
+    plan_b_name = ""
+    if isinstance(plan_b, dict):
+        plan_b_restaurant = plan_b.get("restaurant") or {}
+        plan_b_name = plan_b_restaurant.get("name") or plan_b_restaurant.get("restaurantName") or ""
+    if plan_b_name:
+        trigger = switch_text or _first_text(final_decision.get("whenToSwitchToPlanB", [])) or "首选现场条件不合适"
+        sentence_parts.append(f"如果{_strip_period(trigger)}，直接换「{plan_b_name}」。")
+    else:
+        warnings = []
+        if isinstance(constraint_satisfaction, dict):
+            warnings = constraint_satisfaction.get("warnings") or []
+        if warnings:
+            sentence_parts.append("如果现场条件和约束不一致，先按风险提示重新判断。")
+
+    return "".join(sentence_parts)
+
+
+def _first_text(items: Any) -> str:
+    if isinstance(items, list):
+        for item in items:
+            if isinstance(item, str) and item.strip():
+                return item.strip()
+            if isinstance(item, dict):
+                for key in ("text", "description", "reason", "message"):
+                    value = item.get(key)
+                    if isinstance(value, str) and value.strip():
+                        return value.strip()
+    if isinstance(items, str):
+        return items.strip()
+    return ""
+
+
+def _strip_period(text: str) -> str:
+    return str(text).strip().rstrip("。.!！")
+
+
+def _ensure_sentence(text: str) -> str:
+    value = str(text).strip()
+    if not value:
+        return ""
+    if value[-1] in "。.!！":
+        return value
+    return value + "。"
+
+
 # ============================================================
 # 内部函数
 # ============================================================
@@ -120,6 +202,11 @@ def _build_decision_sentence(
         "business": "商务宴请", "solo": "一人食", "celebration": "庆祝",
         "casual": "随便吃吃", "late_night": "深夜",
     }.get(scene, "")
+
+    if scene == "casual":
+        scene_label = "日常吃饭"
+    elif scene == "solo":
+        scene_label = "一人食"
 
     passed = decision_review.get("passed", True)
 
@@ -188,7 +275,18 @@ def _build_why_this_one(
                 reasons.append(text)
 
     # 限制条数，避免信息过载
-    return reasons[:6]
+    selected = select_relevant_reasons(
+        top_recommendation,
+        meal_intent,
+        reasons,
+        max_core=5,
+    )
+    core_reasons = selected["coreReasons"]
+    if selected["riskNotes"]:
+        core_reasons = core_reasons + [
+            note for note in selected["riskNotes"] if note not in core_reasons
+        ]
+    return core_reasons[:5]
 
 
 def _build_trade_offs(
@@ -271,7 +369,7 @@ def _build_trade_offs(
 
     # 去空、去重、限制条数
     trade_offs = [t for t in trade_offs if t]
-    return trade_offs[:5]
+    return filter_trade_offs(trade_offs, meal_intent, max_items=5)
 
 
 def _build_when_to_switch(plan_b: Optional[dict]) -> list[str]:

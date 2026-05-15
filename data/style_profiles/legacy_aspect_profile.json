@@ -1,0 +1,752 @@
+{
+  "source": "data/calibration/train.csv",
+  "sourceRole": "aspect_distribution_calibration_source",
+  "usageBoundary": "Aggregate style calibration only. No raw review text, shop name, user id, address, phone, or link is copied into synthetic demo data.",
+  "rowCount": 36850,
+  "fields": [
+    "id",
+    "review",
+    "star",
+    "Location#Transportation",
+    "Location#Downtown",
+    "Location#Easy_to_find",
+    "Service#Queue",
+    "Service#Hospitality",
+    "Service#Parking",
+    "Service#Timely",
+    "Price#Level",
+    "Price#Cost_effective",
+    "Price#Discount",
+    "Ambience#Decoration",
+    "Ambience#Noise",
+    "Ambience#Space",
+    "Ambience#Sanitary",
+    "Food#Portion",
+    "Food#Taste",
+    "Food#Appearance",
+    "Food#Recommend"
+  ],
+  "starDistribution": {
+    "1.0": {
+      "count": 1219,
+      "ratio": 0.0331
+    },
+    "2.0": {
+      "count": 1258,
+      "ratio": 0.0341
+    },
+    "3.0": {
+      "count": 5241,
+      "ratio": 0.1422
+    },
+    "4.0": {
+      "count": 13362,
+      "ratio": 0.3626
+    },
+    "5.0": {
+      "count": 15770,
+      "ratio": 0.428
+    }
+  },
+  "reviewLengthProfile": {
+    "average": 319.65,
+    "median": 271.0,
+    "p25": 227,
+    "p75": 359,
+    "min": 54,
+    "max": 1000,
+    "shortRatio": 0.0026,
+    "mediumRatio": 0.8318,
+    "longRatio": 0.1656
+  },
+  "aspectMentionDistribution": {
+    "Location#Transportation": 0.1994,
+    "Location#Downtown": 0.1718,
+    "Location#Easy_to_find": 0.192,
+    "Service#Queue": 0.1504,
+    "Service#Hospitality": 0.5741,
+    "Service#Parking": 0.0672,
+    "Service#Timely": 0.154,
+    "Price#Level": 0.4945,
+    "Price#Cost_effective": 0.2225,
+    "Price#Discount": 0.3224,
+    "Ambience#Decoration": 0.4453,
+    "Ambience#Noise": 0.2865,
+    "Ambience#Space": 0.3525,
+    "Ambience#Sanitary": 0.3349,
+    "Food#Portion": 0.4362,
+    "Food#Taste": 0.9463,
+    "Food#Appearance": 0.2548,
+    "Food#Recommend": 0.1854
+  },
+  "broadAspectMentionDistribution": {
+    "food": 0.9643,
+    "service": 0.6937,
+    "price": 0.6728,
+    "ambience": 0.6019,
+    "location": 0.3817
+  },
+  "aspectSentimentDistribution": {
+    "Location#Transportation": {
+      "positive": 0.1792,
+      "neutral": 0.0082,
+      "negative": 0.012,
+      "not_mentioned": 0.8006
+    },
+    "Location#Downtown": {
+      "positive": 0.1628,
+      "neutral": 0.004,
+      "negative": 0.0049,
+      "not_mentioned": 0.8282
+    },
+    "Location#Easy_to_find": {
+      "positive": 0.141,
+      "neutral": 0.0181,
+      "negative": 0.0329,
+      "not_mentioned": 0.808
+    },
+    "Service#Queue": {
+      "positive": 0.0501,
+      "neutral": 0.0576,
+      "negative": 0.0428,
+      "not_mentioned": 0.8496
+    },
+    "Service#Hospitality": {
+      "positive": 0.3671,
+      "neutral": 0.1179,
+      "negative": 0.0891,
+      "not_mentioned": 0.4259
+    },
+    "Service#Parking": {
+      "positive": 0.0395,
+      "neutral": 0.0136,
+      "negative": 0.014,
+      "not_mentioned": 0.9328
+    },
+    "Service#Timely": {
+      "positive": 0.0767,
+      "neutral": 0.0232,
+      "negative": 0.0541,
+      "not_mentioned": 0.846
+    },
+    "Price#Level": {
+      "positive": 0.1448,
+      "neutral": 0.225,
+      "negative": 0.1247,
+      "not_mentioned": 0.5055
+    },
+    "Price#Cost_effective": {
+      "positive": 0.1692,
+      "neutral": 0.0259,
+      "negative": 0.0274,
+      "not_mentioned": 0.7775
+    },
+    "Price#Discount": {
+      "positive": 0.1465,
+      "neutral": 0.1591,
+      "negative": 0.0168,
+      "not_mentioned": 0.6776
+    },
+    "Ambience#Decoration": {
+      "positive": 0.3398,
+      "neutral": 0.0852,
+      "negative": 0.0203,
+      "not_mentioned": 0.5547
+    },
+    "Ambience#Noise": {
+      "positive": 0.2079,
+      "neutral": 0.0454,
+      "negative": 0.0332,
+      "not_mentioned": 0.7135
+    },
+    "Ambience#Space": {
+      "positive": 0.2204,
+      "neutral": 0.0821,
+      "negative": 0.0499,
+      "not_mentioned": 0.6475
+    },
+    "Ambience#Sanitary": {
+      "positive": 0.2488,
+      "neutral": 0.0448,
+      "negative": 0.0413,
+      "not_mentioned": 0.6651
+    },
+    "Food#Portion": {
+      "positive": 0.2619,
+      "neutral": 0.0824,
+      "negative": 0.092,
+      "not_mentioned": 0.5638
+    },
+    "Food#Taste": {
+      "positive": 0.5373,
+      "neutral": 0.3688,
+      "negative": 0.0403,
+      "not_mentioned": 0.0537
+    },
+    "Food#Appearance": {
+      "positive": 0.1882,
+      "neutral": 0.0386,
+      "negative": 0.028,
+      "not_mentioned": 0.7452
+    },
+    "Food#Recommend": {
+      "positive": 0.1475,
+      "neutral": 0.0173,
+      "negative": 0.0206,
+      "not_mentioned": 0.8146
+    }
+  },
+  "notMentionedRatio": {
+    "Location#Transportation": 0.8006,
+    "Location#Downtown": 0.8282,
+    "Location#Easy_to_find": 0.808,
+    "Service#Queue": 0.8496,
+    "Service#Hospitality": 0.4259,
+    "Service#Parking": 0.9328,
+    "Service#Timely": 0.846,
+    "Price#Level": 0.5055,
+    "Price#Cost_effective": 0.7775,
+    "Price#Discount": 0.6776,
+    "Ambience#Decoration": 0.5547,
+    "Ambience#Noise": 0.7135,
+    "Ambience#Space": 0.6475,
+    "Ambience#Sanitary": 0.6651,
+    "Food#Portion": 0.5638,
+    "Food#Taste": 0.0537,
+    "Food#Appearance": 0.7452,
+    "Food#Recommend": 0.8146
+  },
+  "aspectCountPerReviewDistribution": {
+    "0": {
+      "count": 47,
+      "ratio": 0.0013
+    },
+    "1": {
+      "count": 601,
+      "ratio": 0.0163
+    },
+    "2": {
+      "count": 2186,
+      "ratio": 0.0593
+    },
+    "3": {
+      "count": 4114,
+      "ratio": 0.1116
+    },
+    "4": {
+      "count": 5612,
+      "ratio": 0.1523
+    },
+    "5": {
+      "count": 5687,
+      "ratio": 0.1543
+    },
+    "6": {
+      "count": 5129,
+      "ratio": 0.1392
+    },
+    "7": {
+      "count": 4387,
+      "ratio": 0.1191
+    },
+    "8": {
+      "count": 3567,
+      "ratio": 0.0968
+    },
+    "9": {
+      "count": 2460,
+      "ratio": 0.0668
+    },
+    "10": {
+      "count": 1597,
+      "ratio": 0.0433
+    },
+    "11": {
+      "count": 849,
+      "ratio": 0.023
+    },
+    "12": {
+      "count": 386,
+      "ratio": 0.0105
+    },
+    "13": {
+      "count": 151,
+      "ratio": 0.0041
+    },
+    "14": {
+      "count": 52,
+      "ratio": 0.0014
+    },
+    "15": {
+      "count": 20,
+      "ratio": 0.0005
+    },
+    "16": {
+      "count": 3,
+      "ratio": 0.0001
+    },
+    "17": {
+      "count": 2,
+      "ratio": 0.0001
+    }
+  },
+  "aspectCooccurrence": {
+    "Service#Hospitality + Food#Taste": {
+      "count": 19823,
+      "ratio": 0.5379
+    },
+    "Price#Level + Food#Taste": {
+      "count": 17309,
+      "ratio": 0.4697
+    },
+    "Ambience#Decoration + Food#Taste": {
+      "count": 15666,
+      "ratio": 0.4251
+    },
+    "Food#Portion + Food#Taste": {
+      "count": 15616,
+      "ratio": 0.4238
+    },
+    "Ambience#Space + Food#Taste": {
+      "count": 12406,
+      "ratio": 0.3367
+    },
+    "Ambience#Sanitary + Food#Taste": {
+      "count": 11721,
+      "ratio": 0.3181
+    },
+    "Price#Discount + Food#Taste": {
+      "count": 11247,
+      "ratio": 0.3052
+    },
+    "Service#Hospitality + Ambience#Decoration": {
+      "count": 10406,
+      "ratio": 0.2824
+    },
+    "Ambience#Decoration + Ambience#Space": {
+      "count": 10230,
+      "ratio": 0.2776
+    },
+    "Ambience#Noise + Food#Taste": {
+      "count": 10057,
+      "ratio": 0.2729
+    },
+    "Service#Hospitality + Price#Level": {
+      "count": 9996,
+      "ratio": 0.2713
+    },
+    "Ambience#Decoration + Ambience#Sanitary": {
+      "count": 9381,
+      "ratio": 0.2546
+    },
+    "Ambience#Decoration + Ambience#Noise": {
+      "count": 9277,
+      "ratio": 0.2518
+    },
+    "Food#Taste + Food#Appearance": {
+      "count": 9169,
+      "ratio": 0.2488
+    },
+    "Service#Hospitality + Food#Portion": {
+      "count": 9054,
+      "ratio": 0.2457
+    },
+    "Price#Level + Food#Portion": {
+      "count": 8914,
+      "ratio": 0.2419
+    },
+    "Ambience#Space + Ambience#Sanitary": {
+      "count": 8781,
+      "ratio": 0.2383
+    },
+    "Ambience#Noise + Ambience#Space": {
+      "count": 8568,
+      "ratio": 0.2325
+    },
+    "Service#Hospitality + Ambience#Space": {
+      "count": 8223,
+      "ratio": 0.2231
+    },
+    "Service#Hospitality + Ambience#Sanitary": {
+      "count": 8162,
+      "ratio": 0.2215
+    },
+    "Ambience#Noise + Ambience#Sanitary": {
+      "count": 8006,
+      "ratio": 0.2173
+    },
+    "Price#Cost_effective + Food#Taste": {
+      "count": 7846,
+      "ratio": 0.2129
+    },
+    "Price#Level + Ambience#Decoration": {
+      "count": 7822,
+      "ratio": 0.2123
+    },
+    "Service#Hospitality + Price#Discount": {
+      "count": 7361,
+      "ratio": 0.1998
+    },
+    "Ambience#Decoration + Food#Portion": {
+      "count": 7272,
+      "ratio": 0.1973
+    },
+    "Location#Transportation + Food#Taste": {
+      "count": 6924,
+      "ratio": 0.1879
+    },
+    "Service#Hospitality + Ambience#Noise": {
+      "count": 6923,
+      "ratio": 0.1879
+    },
+    "Location#Easy_to_find + Food#Taste": {
+      "count": 6762,
+      "ratio": 0.1835
+    },
+    "Food#Taste + Food#Recommend": {
+      "count": 6718,
+      "ratio": 0.1823
+    },
+    "Price#Level + Price#Discount": {
+      "count": 6531,
+      "ratio": 0.1772
+    },
+    "Price#Level + Ambience#Space": {
+      "count": 6503,
+      "ratio": 0.1765
+    },
+    "Location#Downtown + Food#Taste": {
+      "count": 6013,
+      "ratio": 0.1632
+    },
+    "Price#Level + Ambience#Sanitary": {
+      "count": 5990,
+      "ratio": 0.1626
+    },
+    "Price#Level + Price#Cost_effective": {
+      "count": 5930,
+      "ratio": 0.1609
+    },
+    "Ambience#Space + Food#Portion": {
+      "count": 5871,
+      "ratio": 0.1593
+    },
+    "Ambience#Sanitary + Food#Portion": {
+      "count": 5536,
+      "ratio": 0.1502
+    },
+    "Price#Discount + Food#Portion": {
+      "count": 5512,
+      "ratio": 0.1496
+    },
+    "Service#Hospitality + Food#Appearance": {
+      "count": 5458,
+      "ratio": 0.1481
+    },
+    "Service#Timely + Food#Taste": {
+      "count": 5402,
+      "ratio": 0.1466
+    },
+    "Service#Queue + Food#Taste": {
+      "count": 5296,
+      "ratio": 0.1437
+    },
+    "Price#Discount + Ambience#Decoration": {
+      "count": 5239,
+      "ratio": 0.1422
+    },
+    "Price#Level + Ambience#Noise": {
+      "count": 5088,
+      "ratio": 0.1381
+    },
+    "Ambience#Decoration + Food#Appearance": {
+      "count": 4776,
+      "ratio": 0.1296
+    },
+    "Ambience#Noise + Food#Portion": {
+      "count": 4677,
+      "ratio": 0.1269
+    },
+    "Food#Portion + Food#Appearance": {
+      "count": 4670,
+      "ratio": 0.1267
+    },
+    "Service#Hospitality + Price#Cost_effective": {
+      "count": 4527,
+      "ratio": 0.1228
+    },
+    "Price#Level + Food#Appearance": {
+      "count": 4470,
+      "ratio": 0.1213
+    },
+    "Location#Transportation + Service#Hospitality": {
+      "count": 4410,
+      "ratio": 0.1197
+    },
+    "Location#Easy_to_find + Service#Hospitality": {
+      "count": 4339,
+      "ratio": 0.1177
+    },
+    "Price#Cost_effective + Food#Portion": {
+      "count": 4304,
+      "ratio": 0.1168
+    },
+    "Price#Discount + Ambience#Space": {
+      "count": 4108,
+      "ratio": 0.1115
+    },
+    "Service#Hospitality + Service#Timely": {
+      "count": 4010,
+      "ratio": 0.1088
+    },
+    "Price#Discount + Ambience#Sanitary": {
+      "count": 3961,
+      "ratio": 0.1075
+    },
+    "Location#Transportation + Ambience#Decoration": {
+      "count": 3895,
+      "ratio": 0.1057
+    },
+    "Location#Easy_to_find + Ambience#Decoration": {
+      "count": 3863,
+      "ratio": 0.1048
+    },
+    "Service#Hospitality + Food#Recommend": {
+      "count": 3845,
+      "ratio": 0.1043
+    },
+    "Location#Downtown + Service#Hospitality": {
+      "count": 3732,
+      "ratio": 0.1013
+    },
+    "Ambience#Space + Food#Appearance": {
+      "count": 3668,
+      "ratio": 0.0995
+    },
+    "Price#Cost_effective + Price#Discount": {
+      "count": 3568,
+      "ratio": 0.0968
+    },
+    "Price#Cost_effective + Ambience#Decoration": {
+      "count": 3536,
+      "ratio": 0.096
+    }
+  },
+  "commonAspectCombinationsByStar": {
+    "5.0": {
+      "Location#Transportation + Location#Downtown + Location#Easy_to_find + Service#Hospitality": 418,
+      "Service#Hospitality + Ambience#Decoration + Ambience#Noise + Ambience#Space": 353,
+      "Service#Hospitality + Price#Level + Price#Cost_effective + Price#Discount": 262,
+      "Service#Hospitality + Price#Level + Ambience#Decoration + Ambience#Noise": 227,
+      "Food#Taste": 184,
+      "Ambience#Decoration + Ambience#Noise + Ambience#Space + Ambience#Sanitary": 174,
+      "Service#Hospitality + Food#Taste": 166,
+      "Service#Hospitality + Price#Level + Price#Discount + Ambience#Decoration": 159,
+      "Service#Hospitality + Price#Level + Price#Cost_effective + Ambience#Decoration": 146,
+      "Service#Hospitality + Price#Discount + Ambience#Decoration + Ambience#Noise": 145,
+      "Location#Transportation + Location#Easy_to_find + Service#Hospitality + Price#Level": 130,
+      "Price#Level + Ambience#Decoration + Ambience#Noise + Ambience#Space": 115
+    },
+    "4.0": {
+      "Location#Transportation + Location#Downtown + Location#Easy_to_find + Service#Hospitality": 282,
+      "Service#Hospitality + Ambience#Decoration + Ambience#Noise + Ambience#Space": 230,
+      "Service#Hospitality + Price#Level + Ambience#Decoration + Ambience#Noise": 194,
+      "Service#Hospitality + Price#Level + Price#Cost_effective + Price#Discount": 166,
+      "Food#Taste": 162,
+      "Service#Hospitality + Price#Level + Price#Discount + Ambience#Decoration": 146,
+      "Ambience#Decoration + Ambience#Noise + Ambience#Space + Ambience#Sanitary": 142,
+      "Service#Hospitality + Price#Level + Price#Cost_effective + Ambience#Decoration": 123,
+      "Price#Level + Food#Taste": 118,
+      "Service#Hospitality + Food#Taste": 111,
+      "Price#Level + Ambience#Decoration + Ambience#Noise + Ambience#Space": 108,
+      "Service#Hospitality + Price#Level + Food#Portion + Food#Taste": 103
+    },
+    "2.0": {
+      "Service#Hospitality + Food#Taste": 41,
+      "Service#Hospitality + Price#Level + Ambience#Decoration + Ambience#Noise": 29,
+      "Service#Hospitality + Ambience#Decoration + Ambience#Noise + Ambience#Space": 28,
+      "Service#Queue + Service#Hospitality + Service#Timely + Price#Level": 21,
+      "Service#Hospitality + Price#Level + Food#Taste": 21,
+      "Service#Hospitality + Price#Level + Price#Cost_effective + Ambience#Decoration": 19,
+      "Food#Taste": 18,
+      "Price#Level + Food#Portion + Food#Taste": 16,
+      "Service#Hospitality + Price#Level + Price#Cost_effective + Price#Discount": 15,
+      "Service#Hospitality + Service#Timely + Price#Level + Price#Discount": 15,
+      "Service#Hospitality + Service#Timely + Price#Level + Price#Cost_effective": 15,
+      "Service#Hospitality + Price#Level + Food#Portion + Food#Taste": 15
+    },
+    "3.0": {
+      "Service#Hospitality + Price#Level + Ambience#Decoration + Ambience#Noise": 97,
+      "Service#Hospitality + Ambience#Decoration + Ambience#Noise + Ambience#Space": 86,
+      "Service#Hospitality + Food#Taste": 85,
+      "Location#Transportation + Location#Downtown + Location#Easy_to_find + Service#Hospitality": 82,
+      "Food#Taste": 71,
+      "Price#Level + Food#Taste": 68,
+      "Service#Hospitality + Price#Level + Price#Cost_effective + Price#Discount": 62,
+      "Service#Hospitality + Price#Level + Price#Discount + Ambience#Decoration": 61,
+      "Price#Level + Ambience#Decoration + Ambience#Noise + Ambience#Space": 55,
+      "Service#Hospitality + Price#Level + Price#Cost_effective + Ambience#Decoration": 55,
+      "Ambience#Decoration + Ambience#Noise + Ambience#Space + Ambience#Sanitary": 55,
+      "Price#Level + Food#Portion + Food#Taste": 55
+    },
+    "1.0": {
+      "Service#Hospitality": 56,
+      "Service#Hospitality + Food#Taste": 46,
+      "Service#Hospitality + Ambience#Decoration + Ambience#Noise + Ambience#Space": 38,
+      "Service#Hospitality + Price#Level + Food#Taste": 33,
+      "Service#Hospitality + Price#Level + Food#Portion + Food#Taste": 30,
+      "Service#Hospitality + Price#Level + Ambience#Decoration + Ambience#Noise": 29,
+      "Service#Hospitality + Service#Timely + Food#Taste": 22,
+      "Service#Hospitality + Price#Discount": 19,
+      "Service#Hospitality + Service#Timely + Price#Level + Price#Cost_effective": 16,
+      "Service#Hospitality + Ambience#Sanitary + Food#Taste": 16,
+      "Service#Hospitality + Service#Timely + Price#Level + Price#Discount": 16,
+      "Service#Hospitality + Ambience#Sanitary": 15
+    }
+  },
+  "commonAspectCombinationsBySentiment": {
+    "positive": {
+      "Location#Transportation + Location#Downtown + Location#Easy_to_find + Service#Hospitality": 5730,
+      "Service#Hospitality + Ambience#Decoration + Ambience#Noise + Ambience#Space": 3603,
+      "Service#Hospitality + Price#Level + Ambience#Decoration + Ambience#Noise": 2611,
+      "Service#Hospitality + Price#Level + Price#Cost_effective + Price#Discount": 2285,
+      "Service#Hospitality + Price#Level + Price#Cost_effective + Ambience#Decoration": 1812,
+      "Service#Hospitality + Price#Level + Price#Discount + Ambience#Decoration": 1718,
+      "Ambience#Decoration + Ambience#Noise + Ambience#Space + Ambience#Sanitary": 1663,
+      "Location#Transportation + Location#Easy_to_find + Service#Hospitality + Price#Level": 1580,
+      "Service#Hospitality + Price#Discount + Ambience#Decoration + Ambience#Noise": 1503,
+      "Location#Transportation + Location#Downtown + Location#Easy_to_find + Service#Queue": 1355,
+      "Location#Downtown + Location#Easy_to_find + Service#Hospitality + Price#Level": 1263,
+      "Service#Hospitality + Service#Timely + Price#Level + Price#Cost_effective": 1257
+    },
+    "neutral": {
+      "Location#Transportation + Location#Downtown + Location#Easy_to_find + Service#Hospitality": 1241,
+      "Service#Hospitality + Price#Level + Ambience#Decoration + Ambience#Noise": 1151,
+      "Service#Hospitality + Price#Level + Price#Cost_effective + Price#Discount": 1036,
+      "Service#Hospitality + Ambience#Decoration + Ambience#Noise + Ambience#Space": 896,
+      "Service#Hospitality + Price#Level + Price#Discount + Ambience#Decoration": 886,
+      "Service#Hospitality + Price#Level + Price#Cost_effective + Ambience#Decoration": 641,
+      "Service#Hospitality + Service#Timely + Price#Level + Price#Cost_effective": 602,
+      "Price#Level + Ambience#Decoration + Ambience#Noise + Ambience#Space": 568,
+      "Location#Transportation + Location#Easy_to_find + Service#Hospitality + Price#Level": 513,
+      "Service#Queue + Service#Hospitality + Service#Timely + Price#Level": 504,
+      "Ambience#Decoration + Ambience#Noise + Ambience#Space + Ambience#Sanitary": 470,
+      "Service#Queue + Service#Hospitality + Price#Level + Price#Cost_effective": 466
+    },
+    "negative": {
+      "Service#Hospitality + Price#Level + Ambience#Decoration + Ambience#Noise": 639,
+      "Location#Transportation + Location#Downtown + Location#Easy_to_find + Service#Hospitality": 575,
+      "Service#Hospitality + Service#Timely + Price#Level + Price#Cost_effective": 423,
+      "Service#Hospitality + Price#Level + Price#Cost_effective + Price#Discount": 413,
+      "Service#Hospitality + Ambience#Decoration + Ambience#Noise + Ambience#Space": 401,
+      "Service#Queue + Service#Hospitality + Service#Timely + Price#Level": 374,
+      "Service#Hospitality + Price#Level + Price#Cost_effective + Ambience#Decoration": 350,
+      "Service#Hospitality + Price#Level + Food#Portion + Food#Taste": 326,
+      "Service#Hospitality + Price#Level + Price#Discount + Ambience#Decoration": 324,
+      "Service#Hospitality + Service#Timely + Price#Level + Ambience#Decoration": 251,
+      "Service#Queue + Service#Hospitality + Price#Level + Price#Cost_effective": 247,
+      "Service#Hospitality + Service#Timely + Price#Level + Price#Discount": 240
+    }
+  },
+  "foodAspectPatterns": {
+    "Food#Taste": [
+      "dish-specific taste judgment",
+      "stability comparison",
+      "seasoning intensity"
+    ],
+    "Food#Portion": [
+      "portion adequacy",
+      "sharing suitability",
+      "single-person burden"
+    ],
+    "Food#Appearance": [
+      "plating/photo impression",
+      "appearance versus taste trade-off"
+    ],
+    "Food#Recommend": [
+      "signature dish recall",
+      "avoid/reorder suggestion",
+      "not-every-dish-is-safe"
+    ]
+  },
+  "serviceAspectPatterns": {
+    "Service#Queue": [
+      "wait length",
+      "queue tolerance",
+      "off-peak or pre-queue advice"
+    ],
+    "Service#Hospitality": [
+      "attitude",
+      "response speed",
+      "business/date steadiness"
+    ],
+    "Service#Parking": [
+      "arrival friction",
+      "nearby convenience"
+    ],
+    "Service#Timely": [
+      "serving speed",
+      "turnover friction",
+      "not suitable when rushed"
+    ]
+  },
+  "priceAspectPatterns": {
+    "Price#Level": [
+      "expensive/affordable as context, not always a recommendation reason"
+    ],
+    "Price#Cost_effective": [
+      "value only when user is price-sensitive"
+    ],
+    "Price#Discount": [
+      "package or promotion as secondary information"
+    ]
+  },
+  "ambienceAspectPatterns": {
+    "Ambience#Decoration": [
+      "decoration style",
+      "date/photo/business fit"
+    ],
+    "Ambience#Noise": [
+      "quiet/noisy trade-off",
+      "group versus date tension"
+    ],
+    "Ambience#Space": [
+      "table spacing",
+      "group capacity",
+      "crowding"
+    ],
+    "Ambience#Sanitary": [
+      "cleanliness as hard risk when negative"
+    ]
+  },
+  "locationAspectPatterns": {
+    "Location#Transportation": [
+      "arrival convenience",
+      "time cost"
+    ],
+    "Location#Downtown": [
+      "business area convenience and crowding"
+    ],
+    "Location#Easy_to_find": [
+      "easy/hard to find as friction"
+    ]
+  },
+  "privacyScan": {
+    "emptyReviewCount": 0,
+    "mojibakeLikeCount": 1,
+    "phoneLikeCount": 4,
+    "urlLikeCount": 14,
+    "addressHintCount": 19910,
+    "note": "Counts are reported to guide privacy hygiene; none of these strings are copied."
+  },
+  "generationGuidelines": [
+    "High-star synthetic reviews may include one small drawback.",
+    "Low-star synthetic reviews may still mention a concrete advantage.",
+    "Most synthetic reviews should mention one or two aspects, not every aspect.",
+    "Food taste can be frequent, while price and queue should appear only when relevant.",
+    "Do not make every review about cost effectiveness.",
+    "Do not make every popular restaurant review about waiting.",
+    "Evidence spans must be copied from newly generated synthetic reviews only.",
+    "Never copy reference review text or real-world names into restaurants.json."
+  ]
+}

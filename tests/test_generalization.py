@@ -284,7 +284,8 @@ def test_multi_person_compromise():
 
     assert intent["partySize"] == 4, f"人数应为 4，实际为 {intent['partySize']}"
     assert "no_spicy" in intent["dietConstraints"], f"应有 no_spicy 饮食约束"
-    assert intent["budgetMax"] == 100, f"预算应为 100，实际为 {intent['budgetMax']}"
+    assert intent["budgetTarget"] == 100, f"100左右应解析为目标价位 100，实际为 {intent.get('budgetTarget')}"
+    assert intent["budgetIntent"] == "target_around"
 
     weight_profile = build_weight_profile(intent)
     # 多人场景下 budget_match 和 diet_constraint_match 权重应增加
@@ -679,7 +680,7 @@ def test_free_form_parsing():
         },
         {
             "input": "朋友聚餐，人均100左右，别太贵",
-            "expected_budget": 100,
+                "expected_budget_target": 100,
         },
         {
             "input": "一个人随便吃，快一点",
@@ -740,9 +741,12 @@ def test_free_form_parsing():
                 assert a in intent["avoidRisks"], \
                     f"测试用例 {i}: 期望规避风险含 {a}，实际为 {intent['avoidRisks']}"
 
-        if "expected_budget" in tc:
-            assert intent["budgetMax"] == tc["expected_budget"], \
-                f"测试用例 {i}: 期望预算为 {tc['expected_budget']}，实际为 {intent['budgetMax']}"
+            if "expected_budget" in tc:
+                assert intent["budgetMax"] == tc["expected_budget"], \
+                    f"测试用例 {i}: 期望预算为 {tc['expected_budget']}，实际为 {intent['budgetMax']}"
+            if "expected_budget_target" in tc:
+                assert intent["budgetTarget"] == tc["expected_budget_target"], \
+                    f"测试用例 {i}: 期望目标预算为 {tc['expected_budget_target']}，实际为 {intent.get('budgetTarget')}"
 
         if "expected_party" in tc:
             assert intent["partySize"] == tc["expected_party"], \

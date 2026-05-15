@@ -168,12 +168,57 @@ body {
     margin-bottom: 14px;
     border-left: 3px solid var(--primary);
 }
+.final-decision-text {
+    font-size: 1.05em;
+    line-height: 1.7;
+    color: var(--text);
+    background: #fff;
+    border: 1px solid #dbe3ff;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+}
 .decision-tradeoff {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 14px;
     margin-bottom: 12px;
 }
+.card-action {
+    border-left: 4px solid var(--green);
+    background: #f7fef9;
+}
+.constraint-summary {
+    font-weight: 650;
+    margin-bottom: 10px;
+}
+.constraint-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+}
+.constraint-box {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid var(--border);
+}
+.constraint-box h4 {
+    font-size: .88em;
+    margin-bottom: 6px;
+}
+.constraint-box ul {
+    list-style: none;
+    padding: 0;
+}
+.constraint-box li {
+    font-size: .84em;
+    color: var(--text-2);
+    padding: 2px 0;
+}
+.constraint-box.ok { border-left: 3px solid var(--green); }
+.constraint-box.warn { border-left: 3px solid var(--accent); }
+.constraint-box.bad { border-left: 3px solid var(--red); }
 @media (max-width: 600px) { .decision-tradeoff { grid-template-columns: 1fr; } }
 .tradeoff-gains h4, .tradeoff-costs h4 { font-size: .9em; margin-bottom: 6px; }
 .tradeoff-gains { color: #16a34a; }
@@ -239,6 +284,7 @@ body {
 .wait-max { margin-left: 12px; color: var(--text-2); }
 .wait-reason { font-size: .9em; color: var(--text-2); margin-bottom: 8px; }
 .wait-switch { font-size: .88em; color: var(--blue); padding: 8px 12px; background: #eff6ff; border-radius: 8px; }
+.wait-strategy { font-size: .88em; color: var(--text-2); padding: 8px 12px; background: #f8fafc; border-radius: 8px; margin-top: 8px; }
 .wait-warnings h4 { font-size: .88em; color: #b45309; margin-bottom: 4px; }
 .wait-warnings ul { list-style: none; padding: 0; }
 .wait-warnings li { font-size: .84em; color: #92400e; padding: 2px 0; }
@@ -326,6 +372,30 @@ body {
 .dual-ranking { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 @media (max-width: 640px) { .dual-ranking { grid-template-columns: 1fr; } }
 .ranking-col h3 { font-size: .95em; text-align: center; color: var(--text-2); margin-bottom: 10px; }
+.scoped-platform-panel {
+    margin-top: 14px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+}
+.ranking-collapse-title {
+    font-size: .92em;
+    color: var(--primary);
+    cursor: pointer;
+    user-select: none;
+    margin-bottom: 10px;
+}
+.ranking-contrast {
+    background: #f8fafc;
+    border-left: 3px solid var(--primary);
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+.ranking-contrast p {
+    font-size: .86em;
+    margin: 4px 0;
+    color: var(--text-2);
+}
 
 .rank-card {
     display: flex; align-items: flex-start;
@@ -401,6 +471,552 @@ body {
 
 .collapsible-body { padding-top: 8px; }
 
+/* ============================================================
+   重规划模块 — 计划有变？我重新帮你判断
+   ============================================================ */
+
+.card-replan {
+    border-left: 5px solid #8b5cf6;
+    background: linear-gradient(135deg, #faf5ff 0%, #fff 100%);
+    box-shadow: 0 2px 12px rgba(139, 92, 246, .12);
+}
+
+.replan-hint {
+    font-size: .88em;
+    color: var(--text-2);
+    margin-bottom: 12px;
+    line-height: 1.6;
+}
+
+.card-replan textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid #d8b4fe;
+    border-radius: 10px;
+    font-size: .95em;
+    resize: vertical;
+    font-family: inherit;
+    transition: border-color .2s;
+    background: #fff;
+}
+.card-replan textarea:focus {
+    outline: none;
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, .12);
+}
+
+.replan-example-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.pill-replan {
+    background: #f3e8ff;
+    color: #7c3aed;
+    border-color: #d8b4fe;
+}
+.pill-replan:hover {
+    background: #8b5cf6;
+    color: #fff;
+    border-color: #8b5cf6;
+}
+
+.btn-replan {
+    flex: 1;
+    padding: 12px;
+    background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .2s;
+}
+.btn-replan:hover { opacity: .9; }
+.btn-replan:disabled { opacity: .45; cursor: not-allowed; }
+
+.replan-loading {
+    text-align: center;
+    padding: 30px 0;
+    color: var(--text-3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* ---- 重新判断结果标题 ---- */
+.replan-results-title {
+    font-size: 1.1em;
+    font-weight: 700;
+    color: #6d28d9;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #ddd6fe;
+}
+
+/* ---- 重规划摘要 ---- */
+.replan-summary {
+    margin-bottom: 16px;
+    padding: 18px 20px;
+    background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+    border-radius: 12px;
+    border: 1px solid #ddd6fe;
+}
+
+.replan-type-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: .86em;
+    font-weight: 700;
+    margin-bottom: 8px;
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.replan-type-desc {
+    font-size: .88em;
+    color: var(--text-2);
+    margin-bottom: 14px;
+}
+
+.replan-change-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: .86em;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+.replan-changed-yes {
+    background: #fef3c7;
+    color: #92400e;
+}
+.replan-changed-no {
+    background: #ecfdf5;
+    color: #16a34a;
+}
+
+.replan-pick-compare {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    font-size: .95em;
+}
+.replan-pick-before {
+    color: var(--text-3);
+    padding: 6px 12px;
+    background: rgba(255,255,255,.6);
+    border-radius: 8px;
+}
+.replan-pick-arrow {
+    font-size: 1.2em;
+    color: #8b5cf6;
+    font-weight: 700;
+}
+.replan-pick-after {
+    color: #6d28d9;
+    padding: 6px 12px;
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #ddd6fe;
+}
+.replan-pick-still {
+    color: #16a34a;
+    padding: 6px 12px;
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #bbf7d0;
+}
+
+.replan-why {
+    margin-bottom: 10px;
+}
+.replan-why h4 {
+    font-size: .9em;
+    color: #6d28d9;
+    margin-bottom: 6px;
+}
+.replan-why ul {
+    list-style: none;
+    padding: 0;
+}
+.replan-why li {
+    font-size: .86em;
+    padding: 3px 0 3px 16px;
+    position: relative;
+    color: var(--text-2);
+}
+.replan-why li::before {
+    content: "\2192";
+    position: absolute;
+    left: 0;
+    color: #8b5cf6;
+}
+
+.replan-action {
+    background: #fff;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border-left: 3px solid #f59e0b;
+}
+.replan-action h4 {
+    font-size: .9em;
+    color: #b45309;
+    margin-bottom: 4px;
+}
+.replan-action p {
+    font-size: .92em;
+    color: var(--text);
+    font-weight: 600;
+    line-height: 1.6;
+}
+.replan-steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+}
+.replan-step-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+.replan-step-card h4 {
+    font-size: .84em;
+    color: var(--primary);
+    margin-bottom: 6px;
+}
+.replan-step-card p {
+    font-size: .84em;
+    color: var(--text-2);
+}
+
+/* ---- 重规划详情卡片 ---- */
+.replan-detail-sections {
+    display: grid;
+    gap: 12px;
+}
+
+.replan-detail-card {
+    background: #faf5ff;
+    border: 1px solid #e9d5ff;
+    border-radius: 10px;
+    padding: 14px 16px;
+}
+.replan-detail-card h4 {
+    font-size: .92em;
+    font-weight: 600;
+    color: #7c3aed;
+    margin-bottom: 10px;
+}
+
+/* ---- 意图变化 ---- */
+.replan-delta-explanation {
+    font-size: .88em;
+    color: var(--text-2);
+    padding: 8px 12px;
+    background: #fff;
+    border-radius: 8px;
+    border-left: 3px solid #8b5cf6;
+    margin-bottom: 10px;
+    line-height: 1.6;
+}
+
+.replan-delta-section {
+    margin-bottom: 8px;
+}
+.replan-delta-section h5 {
+    font-size: .86em;
+    font-weight: 600;
+    color: var(--text-2);
+    margin-bottom: 4px;
+}
+.replan-delta-section ul {
+    list-style: none;
+    padding: 0;
+}
+.replan-delta-section li {
+    font-size: .84em;
+    padding: 2px 0 2px 14px;
+    position: relative;
+    color: var(--text-2);
+}
+.replan-delta-section li::before {
+    content: "\2022";
+    position: absolute;
+    left: 2px;
+    color: #8b5cf6;
+}
+
+/* ============================================================
+   决策路线 — 今晚路线
+   ============================================================ */
+
+.route-primary, .route-fallback {
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+}
+.route-primary {
+    background: #eff6ff;
+    border-left: 4px solid var(--blue);
+}
+.route-fallback {
+    background: #f8fafc;
+    border-left: 4px solid #94a3b8;
+}
+.route-level-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: .78em;
+    font-weight: 700;
+    margin-right: 8px;
+}
+.route-a { background: #dbeafe; color: #1d4ed8; }
+.route-b { background: #f1f5f9; color: #475569; }
+.route-c { background: #fef3c7; color: #92400e; }
+
+.route-name {
+    font-weight: 700;
+    font-size: 1.05em;
+    color: var(--text);
+    margin-bottom: 4px;
+}
+.route-reason {
+    font-size: .86em;
+    color: var(--text-2);
+}
+.route-arrow {
+    text-align: center;
+    font-size: .86em;
+    color: var(--text-3);
+    padding: 6px 0;
+    font-weight: 600;
+}
+.route-tradeoff {
+    font-size: .84em;
+    color: var(--text-2);
+    margin-top: 4px;
+}
+.route-bestfor {
+    font-size: .84em;
+    color: #16a34a;
+    margin-top: 2px;
+}
+.route-summary {
+    font-size: .9em;
+    color: var(--text-2);
+    padding: 10px 14px;
+    background: var(--primary-light);
+    border-radius: 8px;
+    margin-top: 10px;
+}
+.data-note {
+    font-size: .78em;
+    color: var(--text-3);
+    margin-top: 8px;
+    font-style: italic;
+}
+
+/* ============================================================
+   行动时间线 — 接下来怎么做
+   ============================================================ */
+
+.timeline-summary {
+    font-size: .9em;
+    color: var(--text);
+    font-weight: 600;
+    padding: 10px 14px;
+    background: var(--primary-light);
+    border-radius: 8px;
+    margin-bottom: 14px;
+}
+
+.timeline-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.timeline-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    position: relative;
+    padding-bottom: 16px;
+}
+.timeline-step:last-child {
+    padding-bottom: 0;
+}
+
+.timeline-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px var(--primary);
+    flex-shrink: 0;
+    margin-top: 4px;
+    position: relative;
+    z-index: 1;
+}
+.timeline-dot.last {
+    background: var(--green);
+    box-shadow: 0 0 0 2px var(--green);
+}
+
+.timeline-line {
+    position: absolute;
+    left: 5px;
+    top: 18px;
+    width: 2px;
+    height: calc(100% - 10px);
+    background: var(--border);
+    z-index: 0;
+}
+
+.timeline-content {
+    flex: 1;
+}
+
+.timeline-label {
+    font-weight: 700;
+    font-size: .92em;
+    color: var(--text);
+}
+
+.timeline-offset {
+    font-size: .78em;
+    color: var(--text-3);
+    margin-bottom: 2px;
+}
+
+.timeline-action {
+    font-size: .88em;
+    color: var(--text-2);
+    line-height: 1.5;
+}
+
+.timeline-target {
+    font-size: .84em;
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.timeline-cta {
+    font-size: .88em;
+    color: #b45309;
+    padding: 10px 14px;
+    background: #fffbeb;
+    border-radius: 8px;
+    margin-top: 14px;
+    line-height: 1.6;
+}
+
+/* ============================================================
+   多人妥协账本 — 大家各自让了什么
+   ============================================================ */
+
+.fairness-summary {
+    font-size: .9em;
+    color: var(--text);
+    padding: 10px 14px;
+    background: #f0f9ff;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    border-left: 3px solid var(--blue);
+}
+
+.stakeholder-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+}
+
+.stakeholder-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.stakeholder-role {
+    font-weight: 700;
+    font-size: .95em;
+    color: var(--text);
+}
+
+.stakeholder-impact {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: .78em;
+    font-weight: 600;
+}
+.impact-low { background: #ecfdf5; color: #16a34a; }
+.impact-medium { background: #fffbeb; color: #b45309; }
+.impact-high { background: #fef2f2; color: #dc2626; }
+
+.stakeholder-protected h5,
+.stakeholder-compromises h5 {
+    font-size: .84em;
+    color: var(--text-3);
+    margin-bottom: 4px;
+}
+
+.stakeholder-protected ul,
+.stakeholder-compromises ul {
+    list-style: none;
+    padding: 0;
+}
+
+.stakeholder-protected li,
+.stakeholder-compromises li {
+    font-size: .86em;
+    padding: 2px 0;
+}
+
+.stakeholder-protected {
+    margin-bottom: 8px;
+    color: #16a34a;
+}
+
+.stakeholder-compromises {
+    color: #b45309;
+}
+
+.stakeholder-explanation {
+    font-size: .84em;
+    color: var(--text-3);
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    line-height: 1.5;
+}
+
+.fairness-note {
+    font-size: .86em;
+    color: var(--text-2);
+    padding: 10px 14px;
+    background: #f0f9ff;
+    border-radius: 8px;
+    margin-top: 10px;
+    line-height: 1.6;
+}
+
+/* ---- 响应式适配 ---- */
 @media (max-width: 640px) {
     .hero { padding: 28px 16px 24px; }
     .hero-title { font-size: 1.4em; }
@@ -409,4 +1025,12 @@ body {
     .intent-grid { grid-template-columns: repeat(2, 1fr); }
     .cf-row { flex-direction: column; gap: 6px; }
     .decision-name { font-size: 1.3em; }
+    .replan-pick-compare {
+        flex-direction: column;
+        gap: 6px;
+        align-items: flex-start;
+    }
+    .replan-pick-arrow {
+        transform: rotate(90deg);
+    }
 }

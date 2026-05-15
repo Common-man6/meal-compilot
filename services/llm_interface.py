@@ -99,12 +99,22 @@ VALID_PHOTO_NEEDS = {"none", "nice_to_have", "important", "must"}
 VALID_DIET_CONSTRAINTS = {
     "no_spicy", "light", "halal", "vegetarian",
     "allergy_seafood", "no_raw",
+    "no_beef", "no_lamb", "no_beef_lamb", "no_pork", "no_seafood",
+    "no_raw_cold", "halal_preferred", "kid_friendly",
 }
 
 VALID_TOLERATED_WEAKNESSES = {
     "environment", "service", "distance", "wait",
-    "price", "consistency",
+    "price", "consistency", "photo",
 }
+VALID_BUDGET_FLEXIBILITY = {"high", "medium", "low", "unknown"}
+VALID_PRICE_SENSITIVITY = {"low", "medium", "high"}
+VALID_BUDGET_INTENTS = {
+    "strict_limit", "lower_bound", "target_around", "range",
+    "flexible", "no_limit", "value_first", "premium_preferred", "unknown",
+}
+VALID_TASTE_PRIORITY_LEVELS = {"dominant", "high", "medium", "unknown"}
+VALID_DECISION_BURDENS = {"low_friction", "normal", "exploratory"}
 
 
 # ============================================================
@@ -126,6 +136,9 @@ SCENE_CN_MAP: dict[str, str] = {
     "家庭": "family",
     "商务": "business",
     "一人食": "solo",
+    "独自用餐": "solo",
+    "自己吃": "solo",
+    "我一个人": "solo",
     "庆祝": "celebration",
 }
 
@@ -158,6 +171,53 @@ AVOID_RISKS_CN_MAP: dict[str, str] = {
     "翻车": "inconsistent",
     "卫生": "hygiene",
     "太贵": "price_trap",
+}
+
+BUDGET_INTENT_CN_MAP: dict[str, str] = {
+    "严格预算": "strict_limit",
+    "预算上限": "strict_limit",
+    "预算下限": "lower_bound",
+    "价格下限": "lower_bound",
+    "目标价位": "target_around",
+    "预算区间": "range",
+    "预算弹性": "flexible",
+    "预算不限": "no_limit",
+    "价格无所谓": "no_limit",
+    "预算不是问题": "no_limit",
+    "性价比优先": "value_first",
+    "便宜优先": "value_first",
+    "偏高价": "premium_preferred",
+    "品质优先": "premium_preferred",
+    "未知": "unknown",
+}
+
+BUDGET_FLEXIBILITY_CN_MAP: dict[str, str] = {
+    "高": "high",
+    "预算弹性高": "high",
+    "中": "medium",
+    "低": "low",
+    "严格": "low",
+    "未知": "unknown",
+}
+
+PRICE_SENSITIVITY_CN_MAP: dict[str, str] = {
+    "低": "low",
+    "价格不敏感": "low",
+    "不敏感": "low",
+    "中": "medium",
+    "高": "high",
+    "价格敏感": "high",
+}
+
+TASTE_PRIORITY_CN_MAP: dict[str, str] = {
+    "压倒性优先": "dominant",
+    "味道绝对优先": "dominant",
+    "绝对优先": "dominant",
+    "高": "high",
+    "味道优先": "high",
+    "中": "medium",
+    "有要求": "medium",
+    "未知": "unknown",
 }
 
 PHOTO_NEED_CN_MAP: dict[str, str] = {
@@ -212,13 +272,24 @@ def _map_cn_enum_list(values: list, cn_map: dict[str, str], valid_set: set[str])
 INTENT_DEFAULTS: dict = {
     "scene": "casual",
     "budgetMax": None,
+    "budgetMin": None,
+    "budgetTarget": None,
+    "budgetRange": {"min": None, "max": None},
+    "budgetFlexibility": "unknown",
+    "priceSensitivity": "medium",
+    "budgetIntent": "unknown",
     "partySize": 2,
     "cuisinePreference": [],
     "dietConstraints": [],
     "priorityAspects": [],
+    "tastePriorityLevel": "unknown",
+    "decisionBurden": "normal",
     "toleratedWeaknesses": [],
     "avoidRisks": [],
     "waitToleranceMinutes": None,
+    "diningTimingIntent": "unknown",
+    "timeFlexibility": "unknown",
+    "queueMitigationAccepted": None,
     "distanceToleranceMinutes": None,
     "photoNeed": "none",
     "riskTolerance": "medium",
@@ -745,10 +816,15 @@ INTENT_SYSTEM_PROMPT = """你是饭局需求解析器。
 {
   "scene": "casual",
   "budgetMax": null,
+  "budgetFlexibility": "unknown",
+  "priceSensitivity": "medium",
+  "budgetIntent": "unknown",
   "partySize": 2,
   "cuisinePreference": [],
   "dietConstraints": [],
   "priorityAspects": [],
+  "tastePriorityLevel": "unknown",
+  "decisionBurden": "normal",
   "toleratedWeaknesses": [],
   "avoidRisks": [],
   "waitToleranceMinutes": null,
@@ -769,8 +845,30 @@ priorityAspects 枚举：taste / environment / service / value / photo / ingredi
 avoidRisks 枚举：long_queue / influencer_hype / prepared_food / fake_reviews / inconsistent / hygiene / price_trap
 photoNeed 枚举：none / nice_to_have / important / must
 riskTolerance 枚举：low / medium / high
-dietConstraints 枚举：no_spicy / light / halal / vegetarian / allergy_seafood / no_raw
-toleratedWeaknesses 枚举：environment / service / distance / wait / price / consistency
+dietConstraints 枚举：no_spicy / light / halal / vegetarian / allergy_seafood / no_raw / no_beef / no_lamb / no_beef_lamb / no_pork / no_seafood / no_raw_cold / halal_preferred / kid_friendly
+toleratedWeaknesses 枚举：environment / service / distance / wait / price / consistency / photo
+budgetFlexibility 枚举：high / medium / low / unknown
+priceSensitivity 枚举：low / medium / high
+budgetIntent 枚举：strict_limit / flexible / no_limit / value_first / unknown
+tastePriorityLevel 枚举：dominant / high / medium / unknown
+decisionBurden 枚举：low_friction / normal / exploratory
+
+你不是做关键词分类，而是在理解第二层饭局语义：
+- “一个人吃 / 自己吃 / 一人食” = scene=solo，不等于 casual。
+- “吃多贵的都没事 / 多贵都没关系 / 预算不是问题 / 价格无所谓 / 价格不用管 / 预算不用考虑” = budgetMax=null, budgetFlexibility=high, priceSensitivity=low, budgetIntent=no_limit；这不是“没提预算”。
+- “贵点没关系 / 贵点也行 / 贵一点可以” = budgetMax=null, budgetFlexibility=high 或 medium, priceSensitivity=low 或 medium, budgetIntent=flexible。
+- “便宜点 / 性价比 / 划算 / 别太贵” = budgetIntent=value_first, priceSensitivity=high；只有用户明确表达这类意思时才把 value 加入 priorityAspects。
+- “预算有限 / 手头紧 / 不想花太多 / 价格别离谱” = 模糊价格敏感，budgetMax=null，不要编造具体预算上限。
+- “好吃就行 / 只要好吃 / 我只关心味道” = tastePriorityLevel=dominant，priorityAspects 至少包含 taste、ingredient、consistency，可把 environment/service/photo/value 作为 toleratedWeaknesses。
+- “不排队 / 别排队 / 不想等” = avoidRisks 包含 long_queue，waitToleranceMinutes 设置为 10 或 15。
+- “心情不好 / 今天很累 / 不想纠结 / 不想翻评论 / 帮我直接定 / 省心一点 / 稳妥一点 / 别让我踩雷” = decisionBurden=low_friction，priorityAspects 包含 consistency，avoidRisks 可包含 inconsistent。
+- “地铁方便 / 交通方便 / 停车方便 / 商场里 / 下班路上顺路” = 交通便利弱偏好，不等于 distanceToleranceMinutes；走路X分钟以内才是距离分钟约束。
+- “想尝鲜 / 想探索 / 想试试新店” = decisionBurden=exploratory，priorityAspects 可包含 novelty。
+- “服务差点也行” = toleratedWeaknesses 包含 service。
+- “环境无所谓” = toleratedWeaknesses 包含 environment。
+- “拍照不重要” = toleratedWeaknesses 包含 photo，photoNeed=none。
+- “不吃辣” = dietConstraints 包含 no_spicy。
+- 如果这是 replan 场景，“可以吃辣了 / 那个不吃辣的人不来了”表示移除 no_spicy 约束，不表示必须吃辣。
 
 根据用户自然语言输入，填充以上字段。未提及的字段保持默认值。"""
 
@@ -944,13 +1042,24 @@ def _normalize_llm_intent(parsed: dict) -> dict:
     # ---- 字段名映射（LLM 可能输出 snake_case） ----
     field_map = {
         "budget_max": "budgetMax",
+        "budget_min": "budgetMin",
+        "budget_target": "budgetTarget",
+        "budget_range": "budgetRange",
+        "budget_flexibility": "budgetFlexibility",
+        "price_sensitivity": "priceSensitivity",
+        "budget_intent": "budgetIntent",
         "party_size": "partySize",
         "cuisine_preferences": "cuisinePreference",
         "diet_constraints": "dietConstraints",
         "priority_aspects": "priorityAspects",
+        "taste_priority_level": "tastePriorityLevel",
+        "decision_burden": "decisionBurden",
         "tolerated_weaknesses": "toleratedWeaknesses",
         "avoid_risks": "avoidRisks",
         "wait_tolerance_minutes": "waitToleranceMinutes",
+        "dining_timing_intent": "diningTimingIntent",
+        "time_flexibility": "timeFlexibility",
+        "queue_mitigation_accepted": "queueMitigationAccepted",
         "distance_tolerance_minutes": "distanceToleranceMinutes",
         "photo_need": "photoNeed",
         "risk_tolerance": "riskTolerance",
@@ -1034,11 +1143,29 @@ def _normalize_llm_intent(parsed: dict) -> dict:
         raw_diet = []
     if not isinstance(raw_diet, list):
         raw_diet = []
+    raw_diet = _map_cn_enum_list(raw_diet, {
+        "不吃辣": "no_spicy", "清淡": "light", "清真": "halal",
+        "素食": "vegetarian", "海鲜过敏": "allergy_seafood", "不吃生食": "no_raw",
+        "不吃牛羊肉": "no_beef_lamb", "不吃牛肉": "no_beef", "不吃羊肉": "no_lamb",
+        "不吃猪肉": "no_pork", "不吃海鲜": "no_seafood", "不能吃生冷": "no_raw_cold",
+        "不吃生冷": "no_raw_cold", "清真优先": "halal_preferred", "带小孩": "kid_friendly",
+    }, VALID_DIET_CONSTRAINTS)
     filtered_diet = [d for d in raw_diet if d in VALID_DIET_CONSTRAINTS]
     removed_diet = set(str(x) for x in raw_diet) - set(filtered_diet)
     if removed_diet:
         warnings.append(f"dietConstraints 过滤非法项: {removed_diet}")
     result["dietConstraints"] = filtered_diet
+
+    raw_cuisine = result.get("cuisinePreference")
+    if raw_cuisine is None:
+        raw_cuisine = []
+    if not isinstance(raw_cuisine, list):
+        raw_cuisine = [raw_cuisine]
+    try:
+        from .constraint_engine import normalize_cuisine_preferences
+        result["cuisinePreference"] = normalize_cuisine_preferences(raw_cuisine)
+    except Exception:
+        result["cuisinePreference"] = [str(c).strip() for c in raw_cuisine if str(c).strip()]
 
     # toleratedWeaknesses — None 时用默认值；先映射中文，再过滤
     raw_tolerated = result.get("toleratedWeaknesses")
@@ -1046,6 +1173,11 @@ def _normalize_llm_intent(parsed: dict) -> dict:
         raw_tolerated = []
     if not isinstance(raw_tolerated, list):
         raw_tolerated = []
+    raw_tolerated = _map_cn_enum_list(raw_tolerated, {
+        "环境": "environment", "服务": "service", "距离": "distance",
+        "等待": "wait", "排队": "wait", "价格": "price", "性价比": "price",
+        "稳定性": "consistency", "出片": "photo", "拍照": "photo",
+    }, VALID_TOLERATED_WEAKNESSES)
     filtered_tolerated = [t for t in raw_tolerated if t in VALID_TOLERATED_WEAKNESSES]
     removed_tolerated = set(str(x) for x in raw_tolerated) - set(filtered_tolerated)
     if removed_tolerated:
@@ -1088,7 +1220,149 @@ def _normalize_llm_intent(parsed: dict) -> dict:
         budget_max = None
     result["budgetMax"] = budget_max
 
+    def _normalize_optional_budget_number(key: str) -> None:
+        value = result.get(key)
+        if value is None:
+            result[key] = None
+            return
+        if isinstance(value, bool):
+            result[key] = None
+            return
+        if isinstance(value, (int, float)):
+            result[key] = int(value) if 20 <= value <= 2000 else None
+            return
+        if isinstance(value, str):
+            match = re.search(r"(\d+(?:\.\d+)?)", value)
+            result[key] = int(float(match.group(1))) if match else None
+            if result[key] is not None and not (20 <= result[key] <= 2000):
+                result[key] = None
+            return
+        result[key] = None
+
+    _normalize_optional_budget_number("budgetMin")
+    _normalize_optional_budget_number("budgetTarget")
+    budget_range = result.get("budgetRange")
+    if not isinstance(budget_range, dict):
+        budget_range = {"min": result.get("budgetMin"), "max": result.get("budgetMax")}
+    result["budgetRange"] = {
+        "min": budget_range.get("min") if isinstance(budget_range.get("min"), (int, float)) else result.get("budgetMin"),
+        "max": budget_range.get("max") if isinstance(budget_range.get("max"), (int, float)) else result.get("budgetMax"),
+    }
+
+    # ---- 新预算语义字段 ----
+    budget_flexibility = result.get("budgetFlexibility", INTENT_DEFAULTS["budgetFlexibility"])
+    budget_flexibility = _map_cn_enum(str(budget_flexibility), BUDGET_FLEXIBILITY_CN_MAP, VALID_BUDGET_FLEXIBILITY)
+    if budget_flexibility not in VALID_BUDGET_FLEXIBILITY:
+        budget_flexibility = "unknown"
+    result["budgetFlexibility"] = budget_flexibility
+
+    price_sensitivity = result.get("priceSensitivity", INTENT_DEFAULTS["priceSensitivity"])
+    price_sensitivity = _map_cn_enum(str(price_sensitivity), PRICE_SENSITIVITY_CN_MAP, VALID_PRICE_SENSITIVITY)
+    if price_sensitivity not in VALID_PRICE_SENSITIVITY:
+        price_sensitivity = "medium"
+    result["priceSensitivity"] = price_sensitivity
+
+    budget_intent = result.get("budgetIntent", INTENT_DEFAULTS["budgetIntent"])
+    budget_intent = _map_cn_enum(str(budget_intent), BUDGET_INTENT_CN_MAP, VALID_BUDGET_INTENTS)
+    if budget_intent not in VALID_BUDGET_INTENTS:
+        budget_intent = "unknown"
+    result["budgetIntent"] = budget_intent
+
+    taste_priority_level = result.get("tastePriorityLevel", INTENT_DEFAULTS["tastePriorityLevel"])
+    taste_priority_level = _map_cn_enum(str(taste_priority_level), TASTE_PRIORITY_CN_MAP, VALID_TASTE_PRIORITY_LEVELS)
+    if taste_priority_level not in VALID_TASTE_PRIORITY_LEVELS:
+        taste_priority_level = "unknown"
+    result["tastePriorityLevel"] = taste_priority_level
+
+    decision_burden = result.get("decisionBurden", INTENT_DEFAULTS["decisionBurden"])
+    if decision_burden is None or (isinstance(decision_burden, str) and decision_burden.strip() == ""):
+        decision_burden = INTENT_DEFAULTS["decisionBurden"]
+    decision_burden = str(decision_burden)
+    if decision_burden in {"低负担", "省心", "不想纠结", "低摩擦"}:
+        decision_burden = "low_friction"
+    elif decision_burden in {"探索", "尝鲜", "想尝鲜"}:
+        decision_burden = "exploratory"
+    if decision_burden not in VALID_DECISION_BURDENS:
+        decision_burden = "normal"
+    result["decisionBurden"] = decision_burden
+
+    timing = str(result.get("diningTimingIntent", INTENT_DEFAULTS["diningTimingIntent"]) or "unknown")
+    if timing not in {"eat_now", "later_today", "planned", "flexible", "unknown"}:
+        timing = "unknown"
+    result["diningTimingIntent"] = timing
+
+    time_flexibility = str(result.get("timeFlexibility", INTENT_DEFAULTS["timeFlexibility"]) or "unknown")
+    if time_flexibility not in {"low", "medium", "high", "unknown"}:
+        time_flexibility = "unknown"
+    result["timeFlexibility"] = time_flexibility
+
+    mitigation = result.get("queueMitigationAccepted", INTENT_DEFAULTS["queueMitigationAccepted"])
+    if mitigation not in (True, False, None):
+        mitigation = None
+    result["queueMitigationAccepted"] = mitigation
+
+    if budget_max is not None and result["budgetIntent"] == "unknown":
+        result["budgetIntent"] = "strict_limit"
+        result["budgetFlexibility"] = "low"
+        result["priceSensitivity"] = "high"
+    elif result["budgetIntent"] in ("no_limit", "flexible"):
+        result["budgetMax"] = None
+        result["budgetRange"]["max"] = None
+        result["budgetFlexibility"] = "high"
+        result["priceSensitivity"] = "low"
+    elif result["budgetIntent"] == "value_first":
+        result["budgetFlexibility"] = "low"
+        result["priceSensitivity"] = "high"
+        if "value" not in result["priorityAspects"]:
+            result["priorityAspects"].append("value")
+    elif result["budgetIntent"] in ("lower_bound", "premium_preferred"):
+        result["budgetMax"] = None
+        result["budgetRange"]["max"] = None
+        result["budgetFlexibility"] = "medium" if result["budgetFlexibility"] == "unknown" else result["budgetFlexibility"]
+        if result["priceSensitivity"] == "high":
+            result["priceSensitivity"] = "medium"
+    elif result["budgetIntent"] == "target_around":
+        result["budgetFlexibility"] = "medium"
+        result["priceSensitivity"] = "medium"
+    elif result["budgetIntent"] == "range":
+        result["budgetMin"] = result["budgetRange"].get("min")
+        result["budgetMax"] = result["budgetRange"].get("max")
+    if (
+        result["budgetIntent"] in ("no_limit", "flexible")
+        or result["priceSensitivity"] == "low"
+    ) and result["budgetIntent"] != "value_first":
+        result["priorityAspects"] = [p for p in result["priorityAspects"] if p != "value"]
+
+    if result["tastePriorityLevel"] in ("dominant", "high"):
+        for aspect in ("taste", "ingredient", "consistency"):
+            if aspect not in result["priorityAspects"]:
+                result["priorityAspects"].append(aspect)
+    if result["tastePriorityLevel"] == "dominant":
+        for weakness in ("environment", "service", "photo", "price"):
+            if weakness not in result["toleratedWeaknesses"]:
+                result["toleratedWeaknesses"].append(weakness)
+    if result["decisionBurden"] == "low_friction":
+        if "consistency" not in result["priorityAspects"]:
+            result["priorityAspects"].append("consistency")
+        if "inconsistent" not in result["avoidRisks"]:
+            result["avoidRisks"].append("inconsistent")
+        if result.get("riskTolerance") not in ("very_low",):
+            result["riskTolerance"] = "low"
+    elif result["decisionBurden"] == "exploratory":
+        if "novelty" not in result["priorityAspects"]:
+            result["priorityAspects"].append("novelty")
+
     # ---- partySize 校验 ----
+    tolerated_to_priority = {
+        "environment": "environment",
+        "service": "service",
+        "photo": "photo",
+        "price": "value",
+    }
+    for weakness, priority in tolerated_to_priority.items():
+        if weakness in result["toleratedWeaknesses"] and priority in result["priorityAspects"]:
+            result["priorityAspects"] = [p for p in result["priorityAspects"] if p != priority]
+
     party_size = result.get("partySize", INTENT_DEFAULTS["partySize"])
     if not isinstance(party_size, (int, float)):
         warnings.append(f"partySize 非数字: {party_size}，回退 2")

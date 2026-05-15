@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
+from .reason_filter import is_price_insensitive_intent, select_relevant_reasons
+
 
 def generate_evidence_cards(
     top_recommendation: dict,
@@ -23,6 +25,7 @@ def generate_evidence_cards(
     plan_b: Optional[dict],
     decision_review: dict,
     wait_worth_advice: dict,
+    wait_strategy_advice: Optional[dict] = None,
 ) -> dict:
     """
     生成证据卡片。
@@ -41,14 +44,14 @@ def generate_evidence_cards(
     """
     return {
         "recommendationEvidence": _build_recommendation_evidence(
-            top_recommendation, decision_ranking
+            top_recommendation, decision_ranking, meal_intent
         ),
         "riskEvidence": _build_risk_evidence(
             top_recommendation, decision_review
         ),
         "dishEvidence": _build_dish_evidence(dish_advice),
         "waitingEvidence": _build_waiting_evidence(
-            meal_intent, wait_worth_advice, plan_b
+            meal_intent, wait_worth_advice, plan_b, wait_strategy_advice
         ),
         "budgetEvidence": _build_budget_evidence(
             meal_intent, top_recommendation, dish_advice, decision_ranking
@@ -63,6 +66,7 @@ def generate_evidence_cards(
 def _build_recommendation_evidence(
     top_recommendation: dict,
     decision_ranking: list[dict],
+    meal_intent: dict,
 ) -> list[str]:
     """
     来自 topRecommendation.recommendationReasons、boostReasons。
@@ -102,7 +106,14 @@ def _build_recommendation_evidence(
                     evidence.append(f"{label}有加分")
                     seen.add(label)
 
-    return evidence[:8]
+    selected = select_relevant_reasons(
+        top_recommendation,
+        meal_intent,
+        evidence,
+        max_core=5,
+    )
+    merged = selected["coreReasons"] + selected["riskNotes"]
+    return merged[:6]
 
 
 # ============================================================
@@ -195,10 +206,21 @@ def _build_waiting_evidence(
     meal_intent: dict,
     wait_worth_advice: dict,
     plan_b: Optional[dict],
+    wait_strategy_advice: Optional[dict] = None,
 ) -> list[str]:
     """来自 waitWorthAdvice、planB。"""
     evidence: list[str] = []
     seen = set()
+
+    if wait_strategy_advice:
+        reason = wait_strategy_advice.get("reason", "")
+        action = wait_strategy_advice.get("action", "")
+        fallback = wait_strategy_advice.get("fallbackTrigger", "")
+        for text in [reason, action, fallback]:
+            short = _shorten(text)
+            if short and short not in seen:
+                evidence.append(short)
+                seen.add(short)
 
     # 1. 值不值得等
     worth = wait_worth_advice.get("worthWaiting")
@@ -258,6 +280,9 @@ def _build_budget_evidence(
 
     budget_max = meal_intent.get("budgetMax")
     top_id = top_recommendation.get("restaurantId", "")
+
+    if is_price_insensitive_intent(meal_intent):
+        return ["用户本次价格不敏感，因此价格不是主要筛选依据。"]
 
     # 找首选餐厅的价格
     top_price = None

@@ -65,6 +65,11 @@ EXTENDED_FROZEN_FIELDS = [
     "timing",
 ]
 
+# 展示层新增字段（只允许新增，不影响旧 NoCode 绑定）
+OPTIONAL_PRESENTATION_FIELDS = [
+    "finalDecisionText",
+]
+
 # restaurant 精简对象冻结字段
 RESTAURANT_SUMMARY_FIELDS = [
     "id", "name", "cuisine", "area", "avgPrice", "distanceMinutes",
@@ -132,6 +137,16 @@ def test_decide_response_has_extended_frozen_fields():
         f"❌ Breaking Change: /api/decide 响应缺少扩展冻结字段: {missing}\n"
         f"   参照: docs/api_contract_version.md v1.0"
     )
+
+
+def test_decide_response_has_presentation_fields():
+    """验证展示层拍板文案字段存在且为字符串。"""
+    result = _run_decide("想吃湘菜，多贵都行，好吃就行。")
+
+    missing = [f for f in OPTIONAL_PRESENTATION_FIELDS if f not in result]
+    assert not missing
+    assert isinstance(result["finalDecisionText"], str)
+    assert result["finalDecisionText"]
 
 
 # ============================================================

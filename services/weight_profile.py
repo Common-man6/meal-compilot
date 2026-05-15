@@ -125,7 +125,8 @@ SCENE_WEIGHT_ADJUST: dict[str, dict[str, float]] = {
         "taste_score": 1.1,
     },
     "solo": {
-        "value_score": 1.2,
+        "taste_score": 1.1,
+        "consistency_score": 1.05,
     },
     "celebration": {
         "environment_score": 1.2,
@@ -148,6 +149,7 @@ TOLERATED_WEAKNESS_WEIGHT_REDUCE: dict[str, list[str]] = {
     "wait": ["waiting_risk"],
     "price": ["value_score", "budget_match"],
     "consistency": ["consistency_score"],
+    "photo": ["photo_social_score"],
 }
 
 # 规避风险对应的提权
@@ -222,6 +224,32 @@ def build_weight_profile(meal_intent: dict, decision_style: str = "balanced") ->
                 "direction": "boost",
             })
 
+    # ---- 2.5. 轻量时间意图联动等待成本 ----
+    timing = meal_intent.get("diningTimingIntent", "unknown")
+    time_flexibility = meal_intent.get("timeFlexibility", "unknown")
+    mitigation = meal_intent.get("queueMitigationAccepted")
+    if timing == "eat_now" or (time_flexibility == "low" and mitigation is not True):
+        weights["waiting_risk"] = round(weights.get("waiting_risk", 0.5) + 0.8, 3)
+        explanations.append({
+            "reason": "当前更像马上吃，等待成本更高",
+            "affected_weights": ["等待风险"],
+            "direction": "boost",
+        })
+    elif timing in {"planned", "flexible"} and mitigation is True:
+        weights["waiting_risk"] = round(max(0.2, weights.get("waiting_risk", 0.5) * 0.75), 3)
+        explanations.append({
+            "reason": "本次可提前安排，等待惩罚适度缓解",
+            "affected_weights": ["等待风险"],
+            "direction": "reduce",
+        })
+    elif timing == "later_today" and mitigation is True:
+        weights["waiting_risk"] = round(max(0.3, weights.get("waiting_risk", 0.5) * 0.85), 3)
+        explanations.append({
+            "reason": "稍后用餐且可先安排，等待惩罚小幅缓解",
+            "affected_weights": ["等待风险"],
+            "direction": "reduce",
+        })
+
     # ---- 3. 饮食约束权重 ----
     diet_constraints = meal_intent.get("dietConstraints", [])
     if diet_constraints:
@@ -259,6 +287,71 @@ def build_weight_profile(meal_intent: dict, decision_style: str = "balanced") ->
 
     # ---- 5. 等位容忍度 ----
     # 核心变更：waitToleranceMinutes 为 None 时（用户未提等位），不做等位权重调整
+    # Budget semantics: distinguish no budget mention from price-insensitive intent.
+    budget_intent = meal_intent.get("budgetIntent", "unknown")
+    price_sensitivity = meal_intent.get("priceSensitivity", "medium")
+    budget_flexibility = meal_intent.get("budgetFlexibility", "unknown")
+    if budget_intent in ("lower_bound", "premium_preferred"):
+        weights["budget_match"] = round(weights.get("budget_match", 0) * 0.4, 3)
+        weights["value_score"] = round(weights.get("value_score", 0) * 0.6, 3)
+        weights["ingredient_score"] = round(weights.get("ingredient_score", 0) + 0.25, 3)
+        explanations.append({
+            "reason": "用户不追求低价，更适合把价格理解为品质/体验下限，而不是预算上限",
+            "affected_weights": ["budget_match", "value_score", "ingredient_score"],
+            "direction": "adjust",
+        })
+    elif budget_intent == "target_around":
+        weights["budget_match"] = round(weights.get("budget_match", 0) + 0.2, 3)
+        explanations.append({
+            "reason": "用户给出目标价位，接近该价位即可，不按严格预算上限处理",
+            "affected_weights": ["budget_match"],
+            "direction": "boost",
+        })
+    elif budget_intent == "range":
+        weights["budget_match"] = round(weights.get("budget_match", 0) + 0.35, 3)
+        explanations.append({
+            "reason": "用户给出预算区间，区间内匹配度更重要",
+            "affected_weights": ["budget_match"],
+            "direction": "boost",
+        })
+    elif budget_intent in ("no_limit", "flexible") or price_sensitivity == "low":
+        weights["budget_match"] = round(weights.get("budget_match", 0) * 0.25, 3)
+        weights["value_score"] = round(weights.get("value_score", 0) * 0.55, 3)
+        explanations.append({
+            "reason": "用户明确表示价格不是主要限制，降低预算/性价比对排序的影响",
+            "affected_weights": ["budget_match", "value_score"],
+            "direction": "reduce",
+        })
+    elif budget_intent in ("strict_limit", "value_first") or price_sensitivity == "high" or budget_flexibility == "low":
+        weights["budget_match"] = round(weights.get("budget_match", 0) + 0.5, 3)
+        weights["value_score"] = round(weights.get("value_score", 0) + 0.3, 3)
+        explanations.append({
+            "reason": "用户对价格更敏感，预算和性价比需要更靠前",
+            "affected_weights": ["budget_match", "value_score"],
+            "direction": "boost",
+        })
+
+    # Taste priority strength.
+    taste_priority_level = meal_intent.get("tastePriorityLevel", "unknown")
+    if taste_priority_level == "dominant":
+        weights["taste_score"] = round(weights.get("taste_score", 0) + 1.4, 3)
+        weights["ingredient_score"] = round(weights.get("ingredient_score", 0) + 0.9, 3)
+        weights["consistency_score"] = round(weights.get("consistency_score", 0) + 0.8, 3)
+        explanations.append({
+            "reason": "用户表达的是味道绝对优先，不只是普通口味偏好",
+            "affected_weights": ["taste_score", "ingredient_score", "consistency_score"],
+            "direction": "boost",
+        })
+    elif taste_priority_level == "high":
+        weights["taste_score"] = round(weights.get("taste_score", 0) + 0.7, 3)
+        weights["ingredient_score"] = round(weights.get("ingredient_score", 0) + 0.4, 3)
+        weights["consistency_score"] = round(weights.get("consistency_score", 0) + 0.4, 3)
+        explanations.append({
+            "reason": "用户把味道放在较高优先级",
+            "affected_weights": ["taste_score", "ingredient_score", "consistency_score"],
+            "direction": "boost",
+        })
+
     wait_tolerance = meal_intent.get("waitToleranceMinutes")
     if wait_tolerance is not None:
         if wait_tolerance <= 10:
@@ -282,6 +375,26 @@ def build_weight_profile(meal_intent: dict, decision_style: str = "balanced") ->
                 "affected_weights": ["等位风险"],
                 "direction": "reduce",
             })
+
+    decision_burden = meal_intent.get("decisionBurden", "normal")
+    if decision_burden == "low_friction":
+        weights["consistency_score"] = round(weights.get("consistency_score", 0) + 0.7, 3)
+        weights["waiting_risk"] = round(weights.get("waiting_risk", 0) + 0.6, 3)
+        weights["prepared_food_risk"] = round(weights.get("prepared_food_risk", 0) + 0.4, 3)
+        weights["influencer_hype_risk"] = round(weights.get("influencer_hype_risk", 0) + 0.3, 3)
+        weights["recent_trend"] = round(weights.get("recent_trend", 0) * 0.75, 3)
+        explanations.append({
+            "reason": "用户更需要省心、少纠结、少踩雷",
+            "affected_weights": ["稳定性评分", "等位风险", "预制菜风险", "网红溢价风险"],
+            "direction": "boost",
+        })
+    elif decision_burden == "exploratory":
+        weights["recent_trend"] = round(weights.get("recent_trend", 0) + 0.4, 3)
+        explanations.append({
+            "reason": "用户更愿意探索新鲜选择",
+            "affected_weights": ["近期趋势"],
+            "direction": "boost",
+        })
 
     # ---- 6. 距离容忍度 ----
     # 核心变更：distanceToleranceMinutes 为 None 时（用户未提距离），不做距离权重调整

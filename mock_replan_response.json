@@ -1,0 +1,235 @@
+{
+  "replanType": "live_replan",
+  "baseMealIntent": {
+    "scene": "date",
+    "budgetMax": 150,
+    "partySize": 2,
+    "cuisinePreference": [],
+    "dietConstraints": [],
+    "priorityAspects": ["taste", "environment"],
+    "toleratedWeaknesses": ["service"],
+    "avoidRisks": ["long_queue", "influencer_hype"],
+    "waitToleranceMinutes": 15,
+    "distanceToleranceMinutes": 25,
+    "photoNeed": "nice_to_have",
+    "riskTolerance": "low",
+    "needsPlanB": true,
+    "wantsLocal": false,
+    "conflictPoints": [],
+    "distanceConcerned": false
+  },
+  "intentDelta": {
+    "type": "live_replan",
+    "changedFields": {
+      "waitToleranceMinutes": 15,
+      "_addAvoidRisks": ["long_queue"]
+    },
+    "addedConstraints": ["现场等待过长"],
+    "relaxedConstraints": [],
+    "explanation": "现场等待约 50 分钟，已强化等位风险规避"
+  },
+  "mergedMealIntent": {
+    "scene": "date",
+    "budgetMax": 150,
+    "partySize": 2,
+    "cuisinePreference": [],
+    "dietConstraints": [],
+    "priorityAspects": ["taste", "environment"],
+    "toleratedWeaknesses": ["service"],
+    "avoidRisks": ["long_queue", "influencer_hype"],
+    "waitToleranceMinutes": 15,
+    "distanceToleranceMinutes": 25,
+    "photoNeed": "nice_to_have",
+    "riskTolerance": "low",
+    "needsPlanB": true,
+    "wantsLocal": false,
+    "conflictPoints": [],
+    "distanceConcerned": false
+  },
+  "replanSummary": {
+    "rankingChanged": true,
+    "beforePick": {
+      "restaurantId": "R001",
+      "restaurantName": "翠园私房菜"
+    },
+    "afterPick": {
+      "restaurantId": "R005",
+      "restaurantName": "老北京涮肉"
+    },
+    "whyChanged": [
+      "现场等待约 50 分钟，已强化等位风险规避",
+      "推荐从「翠园私房菜」变为「老北京涮肉」",
+      "等位风险低，在您 15 分钟容忍范围内"
+    ],
+    "actionAdvice": "建议改选「老北京涮肉」；建议最多等 15 分钟；如果情况再变，备选「隐泉日式料理」"
+  },
+  "decisionResult": {
+    "mealIntent": {
+      "scene": "date",
+      "budgetMax": 150,
+      "partySize": 2,
+      "cuisinePreference": [],
+      "dietConstraints": [],
+      "priorityAspects": ["taste", "environment"],
+      "toleratedWeaknesses": ["service"],
+      "avoidRisks": ["long_queue", "influencer_hype"],
+      "waitToleranceMinutes": 15,
+      "distanceToleranceMinutes": 25,
+      "photoNeed": "nice_to_have",
+      "riskTolerance": "low",
+      "needsPlanB": true,
+      "wantsLocal": false,
+      "conflictPoints": [],
+      "distanceConcerned": false
+    },
+    "finalDecision": {
+      "pick": {
+        "restaurantId": "R005",
+        "restaurantName": "老北京涮肉"
+      },
+      "decision": "如果你不想继续纠结，建议直接选「老北京涮肉」——但注意等位可能稍长。",
+      "whyThisOne": [
+        "口味评分 4.3，符合您「味道优先」的需求",
+        "性价比高，人均 95 元在预算内"
+      ],
+      "tradeOffs": [
+        "环境评分 3.5，低于约会场景预期"
+      ],
+      "whenToSwitchToPlanB": [
+        "如果 老北京涮肉 现场等待超过 15 分钟"
+      ]
+    },
+    "waitWorthAdvice": {
+      "worthWaiting": false,
+      "maxSuggestedWaitMinutes": 15,
+      "reason": "等位风险较高，核心优势不够突出，不建议等太久",
+      "switchToPlanBIf": "如果等位超过 15 分钟，建议直接去备选"
+    },
+    "evidenceCards": {
+      "recommendationEvidence": [
+        "口味评分 4.3，符合您「味道优先」的需求",
+        "人均 95 元，在你的 150 元预算内"
+      ],
+      "riskEvidence": [
+        "等位风险较高"
+      ],
+      "dishEvidence": [
+        "推荐「手切鲜羊肉」",
+        "推荐「铜锅清汤」"
+      ],
+      "waitingEvidence": [
+        "建议等待上限 15 分钟"
+      ],
+      "budgetEvidence": [
+        "人均 95 元，在你的 150 元预算内"
+      ]
+    },
+    "dishAdvice": {
+      "restaurantId": "R005",
+      "restaurantName": "老北京涮肉",
+      "recommendedDishes": [
+        { "name": "手切鲜羊肉", "reason": "招牌必点，食材新鲜", "referencePrice": 68 },
+        { "name": "铜锅清汤", "reason": "经典锅底，适合约会清淡口味", "referencePrice": 28 }
+      ],
+      "riskyDishes": [
+        { "name": "麻辣锅底", "reason": "偏辣，与约会清淡风格不太搭", "referencePrice": 38 }
+      ],
+      "dietWarnings": [],
+      "budgetCombo": {
+        "totalPrice": 148,
+        "dishes": ["手切鲜羊肉", "铜锅清汤", "蔬菜拼盘"],
+        "suitPartySize": 2,
+        "comment": "经典双人组合：手切鲜羊肉 + 铜锅清汤 + 蔬菜拼盘，总价 148 元"
+      },
+      "recommendedPackage": null,
+      "orderingStrategy": "涮肉推荐先涮肉后涮菜，注重食材新鲜度"
+    },
+    "planB": {
+      "restaurant": {
+        "id": "R006",
+        "name": "隐泉日式料理",
+        "cuisine": "日料",
+        "area": "望京",
+        "avgPrice": 135,
+        "distanceMinutes": 15,
+        "platformRating": 4.3,
+        "reviewCount": 1890,
+        "tags": ["安静氛围", "食材新鲜"],
+        "tasteScore": 4.2,
+        "ingredientScore": 4.4,
+        "consistencyScore": 4.1,
+        "environmentScore": 4.1,
+        "serviceScore": 4.0,
+        "valueScore": 3.6,
+        "photoSocialScore": 3.8,
+        "waitingRisk": "low",
+        "fakeReviewRisk": "none",
+        "influencerHypeRisk": "none",
+        "preparedFoodRisk": "none",
+        "recentTrend": "stable"
+      },
+      "triggerConditions": [
+        "如果 老北京涮肉 现场等待超过 15 分钟",
+        "如果到店发现环境不符合约会预期"
+      ],
+      "tradeOffSummary": "适配度略低，但等位更短（5 分钟 vs 25 分钟），距离更近（15 分钟 vs 30 分钟）",
+      "constraintGuarantees": [
+        "人均 135 元在您预算 150 元内",
+        "等位约 5 分钟，在您容忍范围内",
+        "距离约 15 分钟，在您容忍范围内"
+      ]
+    },
+    "decisionRanking": [
+      {
+        "restaurant": {
+          "id": "R005",
+          "name": "老北京涮肉",
+          "cuisine": "火锅",
+          "area": "簋街",
+          "avgPrice": 95,
+          "distanceMinutes": 30,
+          "platformRating": 4.4,
+          "reviewCount": 4521,
+          "tags": ["老字号", "本地人常去"],
+          "tasteScore": 4.3,
+          "ingredientScore": 4.1,
+          "consistencyScore": 4.5,
+          "environmentScore": 3.5,
+          "serviceScore": 3.8,
+          "valueScore": 4.5,
+          "photoSocialScore": 2.8,
+          "waitingRisk": "medium",
+          "fakeReviewRisk": "none",
+          "influencerHypeRisk": "none",
+          "preparedFoodRisk": "none",
+          "recentTrend": "stable"
+        },
+        "rank": 1,
+        "score": 4.4,
+        "decisionScore": 4.15
+      }
+    ],
+    "topRecommendation": {
+      "restaurantId": "R005",
+      "restaurantName": "老北京涮肉",
+      "recommendationReasons": [
+        "口味评分 4.3，符合您「味道优先」的需求",
+        "人均 95 元在您预算 150 元内"
+      ],
+      "riskWarnings": [],
+      "recentTrendSummary": "近期口碑稳定",
+      "dishAdviceSummary": "推荐：手切鲜羊肉、铜锅清汤；慎点：麻辣锅底",
+      "intentMatchScore": 82,
+      "oneLiner": "等位风险中等，但口味稳定性价比高"
+    },
+    "groupCompromise": {
+      "enabled": false,
+      "commonConstraints": [],
+      "conflicts": [],
+      "strategy": "当前为非多人场景，无需多人折中",
+      "whoMayCompromise": []
+    },
+    "dataDisclaimer": "⚠️ 本 demo 使用合成餐饮数据，不使用真实美团/大众点评评论，不爬取平台数据，不代表真实消费建议，也不声称能判断真实商家好坏。真实落地需要接入平台授权评论、商家菜单、排队拿号、团购套餐、用户授权反馈和真实时间序列数据。"
+  },
+  "dataDisclaimer": "⚠️ 本 demo 使用合成餐饮数据，不使用真实美团/大众点评评论，不爬取平台数据，不代表真实消费建议，也不声称能判断真实商家好坏。真实落地需要接入平台授权评论、商家菜单、排队拿号、团购套餐、用户授权反馈和真实时间序列数据。"
+}

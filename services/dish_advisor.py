@@ -28,7 +28,15 @@ DISH_DIET_CONFLICT_KEYWORDS: dict[str, list[str]] = {
     "allergy_seafood": ["海鲜", "虾", "蟹", "贝", "鱼", "三文鱼", "扇贝", "鲍鱼", "海参", "龙虾"],
     "vegetarian": ["肉", "鸡", "鸭", "鱼", "牛", "羊", "猪", "排骨", "肥肠", "腰花"],
     "halal": ["猪", "排骨", "肥肠", "红烧肉", "东坡肉", "扣肉"],
+    "halal_preferred": ["猪", "排骨", "肥肠", "红烧肉", "东坡肉", "扣肉"],
+    "no_beef_lamb": ["牛", "羊", "牛肉", "羊肉", "牛排", "肥牛"],
+    "no_beef": ["牛", "牛肉", "牛排", "肥牛"],
+    "no_lamb": ["羊", "羊肉"],
+    "no_pork": ["猪", "猪肉", "排骨", "肥肠", "红烧肉", "东坡肉", "扣肉", "五花肉"],
+    "no_seafood": ["海鲜", "虾", "蟹", "贝", "鱼", "三文鱼", "鳗鱼", "生蚝"],
     "no_raw": ["生", "刺身", "寿司", "生蚝", "生鱼片", "三文鱼"],
+    "no_raw_cold": ["生冷", "刺身", "生蚝", "生鱼片", "冰", "凉拌", "冷盘"],
+    "kid_friendly": ["重辣", "麻辣", "烈酒", "生冷"],
     "light": ["辣", "麻辣", "油炸", "红烧", "干锅", "爆炒", "重油"],
 }
 
@@ -133,7 +141,8 @@ def generate_dish_advice(restaurant: dict, meal_intent: dict) -> dict:
     # ---- 1. 推荐菜品：按 dietConstraints 过滤 + 按 priorityAspects 排序 ----
     all_dishes = list(restaurant.get("recommendedDishes", []))
     filtered_dishes = _filter_dishes_by_diet(all_dishes, diet_constraints)
-    scored_dishes = _score_dishes_by_priority(filtered_dishes, priority_aspects, scene, budget_max)
+    safe_dishes = [d for d in filtered_dishes if not d.get("_diet_conflict", False)]
+    scored_dishes = _score_dishes_by_priority(safe_dishes or filtered_dishes, priority_aspects, scene, budget_max)
     recommended_dishes = scored_dishes[:_target_dish_count(scene)]
 
     # ---- 2. 慎点菜品：原 riskyDishes + 饮食约束冲突菜品 ----
@@ -207,8 +216,27 @@ def _check_dish_diet_conflict(dish: dict, diet_constraints: list[str]) -> bool:
     name = dish.get("name", "")
     reason = dish.get("reason", "")
     check_text = f"{name} {reason}"
+    spicy_level = str(dish.get("spicyLevel") or "").lower()
+    avoid_for = dish.get("avoidFor") or []
+    recommended_for = dish.get("recommendedFor") or []
+    tags = dish.get("tags") or []
 
     for constraint in diet_constraints:
+        if constraint == "no_spicy":
+            if spicy_level in {"medium", "hot"}:
+                return True
+            if "no_spicy" in avoid_for:
+                return True
+        elif constraint == "vegetarian":
+            if "vegetarian" in avoid_for:
+                return True
+            if recommended_for and "vegetarian" not in recommended_for and any(k in check_text for k in ["牛", "羊", "鸡", "鱼", "虾", "肉", "鸭"]):
+                return True
+        elif constraint == "allergy_seafood":
+            if "seafood_allergy" in avoid_for or "seafood" in tags:
+                return True
+            if any(k in check_text for k in ["虾", "蟹", "鱼", "贝", "蚝", "海鲜", "三文鱼", "鳗鱼", "黄鱼"]):
+                return True
         conflict_keywords = DISH_DIET_CONFLICT_KEYWORDS.get(constraint, [])
         if any(kw in check_text for kw in conflict_keywords):
             return True
@@ -642,7 +670,15 @@ def _generate_ordering_strategy(meal_intent: dict, restaurant: dict) -> str:
             "allergy_seafood": "点菜前务必告知服务员海鲜过敏",
             "vegetarian": "注意确认汤底和调料是否含荤",
             "halal": "点菜前确认食材是否清真",
+            "halal_preferred": "点菜前确认食材是否清真",
             "no_raw": "避开生食类菜品",
+            "no_raw_cold": "优先点热菜热汤，避开刺身、冷盘和冰饮",
+            "no_beef_lamb": "避开牛肉和羊肉菜品，点菜前确认肉类食材",
+            "no_beef": "避开牛肉菜品，点菜前确认肉类食材",
+            "no_lamb": "避开羊肉菜品，点菜前确认肉类食材",
+            "no_pork": "避开猪肉菜品，点菜前确认肉类食材",
+            "no_seafood": "避开海鲜菜品，点菜前确认是否有鱼虾贝类",
+            "kid_friendly": "带小孩时优先点不辣、热乎、好分食的菜",
             "light": "可要求少油少盐",
         }
         for constraint in diet_constraints:

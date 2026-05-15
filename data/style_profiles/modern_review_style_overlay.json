@@ -1,0 +1,78 @@
+{
+  "source": "handcrafted_project_rules",
+  "sourceRole": "modern_language_style_overlay",
+  "usageBoundary": "General contemporary local-life expression rules only. This overlay is not built from crawled modern reviews and contains no real review text.",
+  "languageStyle": {
+    "tone": [
+      "口语化",
+      "短句",
+      "轻微情绪表达",
+      "有转折",
+      "行动建议感"
+    ],
+    "commonModernExpressions": [
+      "不踩雷",
+      "避雷",
+      "出片",
+      "打卡",
+      "排队",
+      "取号",
+      "错峰",
+      "套餐",
+      "团购",
+      "适合约会",
+      "适合一人食",
+      "适合朋友聚餐",
+      "味道在线",
+      "价格不便宜但有记忆点",
+      "环境比味道更出彩",
+      "不是网红那种虚热",
+      "主要是菜做得稳"
+    ],
+    "avoidOveruse": [
+      "每条都讲性价比",
+      "每条都讲服务",
+      "每条都像模板",
+      "过度小红书化",
+      "过度网络黑话"
+    ],
+    "bannedOverlyTrendyExpressions": [
+      "绝绝子",
+      "yyds",
+      "狠狠爱了",
+      "谁懂啊"
+    ]
+  },
+  "reviewMixRules": {
+    "shortMediumLongMix": "短评、中评、长评混合；demo 合成评论以中短评为主。",
+    "aspectCount": "多数评论只覆盖 1-2 个 aspect。",
+    "balancedSentiment": "高分评论可带小缺点，中低分评论也可有亮点。",
+    "priceMentionRule": "性价比只在价格敏感、预算友好、套餐场景中出现。",
+    "queueMentionRule": "排队表达必须结合 waitCause，不把所有排队都写成网红。"
+  },
+  "waitCauseLanguage": {
+    "taste_demand": [
+      "不是网红那种虚热，主要是菜做得稳",
+      "味道在线，所以高峰会排队"
+    ],
+    "limited_seats": [
+      "座位少会放大等位",
+      "错峰会舒服很多"
+    ],
+    "influencer_hype": [
+      "打卡热度高，但要看味道是否撑得住",
+      "不建议只为出片长等"
+    ],
+    "peak_hour": [
+      "高峰排队明显",
+      "晚一点或错峰会轻松很多"
+    ],
+    "service_slow": [
+      "翻台节奏慢会影响体验",
+      "赶时间不太建议硬等"
+    ],
+    "unknown": [
+      "到店前最好再确认排队状态"
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 # 饭局决策 Copilot — NoCode 前端对接文档
 
-> **版本**: v2.0  
-> **最后更新**: 2026-05-04  
+> **版本**: v2.1  
+> **最后更新**: 2026-05-09  
 > **适用对象**: 美团 NoCode 前端开发团队  
 > **定位**: 本文档为 NoCode 前端提供完整的接口契约，前端可直接基于此文档开始开发，无需等待后端变更。
 
@@ -181,6 +181,7 @@ POST {API_BASE_URL}/api/decide
 | explanation | object | 全局决策解释 |
 | llmExplanation | string \| null | LLM 增强解释文本（仅 full 模式，未使用时为 null） |
 | llmUsed | boolean | LLM 是否真正被使用 |
+| llmParsed | boolean | LLM 是否成功解析意图（llmUsed=true 且 llmUsedFor 包含 intent_parsing 时为 true） |
 | aiMode | string | AI 模式标签："rule"、"llm_intent_only"、"llm_enhanced" |
 | llmUsedFor | array | LLM 参与的步骤列表，如 ["intent_parsing", "review_signal_extraction"] |
 | llmWarnings | array | LLM 产生的警告信息列表 |
@@ -194,6 +195,10 @@ POST {API_BASE_URL}/api/decide
 | evidenceCards | object | 证据卡片：结构化证据，提升推荐可信度 |
 | decisionStyleApplied | object | 决策风格应用说明：当前风格调整了哪些权重 |
 | groupCompromise | object | 多人折中推荐：多人饭局的共同约束、冲突点和折中策略 |
+| decisionRoute | object | 备选路线：A/B/C 可执行路线，首选不可行时按触发条件切换 |
+| groupFairnessLedger | object | 多人妥协账本：说明每类需求被保障了什么、妥协了什么 |
+| actionTimeline | object | 行动时间线：把"选哪家、最多等多久、什么时候换"转成行动步骤 |
+| constraintConflictAnalysis | object | 多约束冲突解释：说明哪些需求不可兼得、当前方案守住了什么、牺牲了什么 |
 
 ### mealIntent 饭局画像
 
@@ -460,16 +465,20 @@ POST {API_BASE_URL}/api/decide
 | 序号 | 模块标题 | 绑定字段 | 默认状态 | 显示条件 |
 |------|---------|---------|---------|---------|
 | 1 | 输入需求 | `userInput` / `selectedTags` / `decisionStyle` | 展开 | 始终显示 |
-| 2 | AI 理解了什么 | `mealIntent` / `llmUsedFor` | 展开 | 始终显示 |
+| 2 | AI 理解了什么 | `mealIntent` / `llmUsedFor` / `llmParsed` | 展开 | 始终显示 |
 | 3 | 帮你拍板 | `finalDecision` | 展开 | 始终显示 |
 | 4 | 值不值得等 | `waitWorthAdvice` | 展开 | 有等位相关数据时 |
 | 5 | 为什么选它 | `evidenceCards` | 展开 | 始终显示 |
 | 6 | 点什么不踩雷 | `dishAdvice` | 展开 | 始终显示 |
 | 7 | 不行就换这家 | `planB` | 展开 | `planB` 非 null 时 |
+| 7.5 | 今晚路线 | `decisionRoute` | 展开 | `decisionRoute.primary.restaurantName` 非空时 |
+| 7.6 | 接下来怎么做 | `actionTimeline` | 展开 | `actionTimeline.steps` 非空时 |
 | 8 | 平台榜 vs 饭局榜 | `platformRanking` / `decisionRanking` | 展开 | 核心决策之后，不抢第一屏 |
 | 9 | 如果偏好变了 | `counterfactualExplanations` | **默认折叠** | 有数据时 |
 | 10 | 多人怎么折中 | `groupCompromise` | 展开 | `groupCompromise.enabled = true` 时，否则隐藏 |
+| 10.5 | 大家各自让了什么 | `groupFairnessLedger` | 展开 | `groupFairnessLedger.enabled = true` 时，否则隐藏 |
 | 11 | 高级解释 | `weightProfile` / `decisionReview` / `agentTrace` / raw JSON | **默认折叠** | 始终显示（折叠态） |
+| 12 | 数据合规声明 | `dataDisclaimer` | 展开 | 始终显示（页面底部固定） |
 
 ---
 
@@ -493,7 +502,7 @@ POST {API_BASE_URL}/api/decide
 | 预算 | `mealIntent.budgetMax` | 为 null 时不显示或显示"未提" |
 | 最多等 | `mealIntent.waitToleranceMinutes` | 为 null 时不显示或显示"未提" |
 | 饮食限制 | `mealIntent.dietConstraints` | 列表展示，无则不显示 |
-| AI 参与标识 | `llmUsedFor` | 包含 `intent_parsing` 时显示"✨ AI 已参与需求理解" |
+| AI 参与标识 | `llmUsedFor` / `llmParsed` | 包含 `intent_parsing` 或 `llmParsed = true` 时显示"✨ AI 已参与需求理解" |
 
 ### 3. 帮你拍板
 
@@ -889,6 +898,7 @@ POST {API_BASE_URL}/api/decide
 | explanation | 全局解释 |
 | llmExplanation | LLM 增强解释 |
 | llmUsed | LLM 是否使用 |
+| llmParsed | LLM 是否成功解析意图 |
 | aiMode | AI 模式标签 |
 | llmUsedFor | LLM 参与步骤 |
 | llmWarnings | LLM 警告 |
@@ -902,6 +912,9 @@ POST {API_BASE_URL}/api/decide
 | evidenceCards | 证据卡片 |
 | decisionStyleApplied | 决策风格应用说明 |
 | groupCompromise | 多人折中推荐 |
+| decisionRoute | 备选路线 |
+| groupFairnessLedger | 多人妥协账本 |
+| actionTimeline | 行动时间线 |
 
 ---
 
@@ -1008,3 +1021,530 @@ POST {API_BASE_URL}/api/decide
 | 慎点菜 | `dishAdvice.riskyDishes` | 列表，展示 name + reason |
 | 综合建议 | `finalAdvice` | 文本展示，可高亮关键信息 |
 | 合规声明 | `dataDisclaimer` | 页面底部固定展示 |
+
+---
+
+## 十四、POST /api/replan — 二次决策 / 重新判断
+
+> **新增接口**：与 `/api/decide` 完全独立，不影响已有接口和字段。
+
+### 定位
+
+让用户在第一次获得决策结果后，可以继续补一句变化或 what-if 问题，系统将这句话解析成 intentDelta，合并到原 mealIntent，再复用现有评分和拍板链路重新决策。
+
+**这不是开放式聊天机器人**，而是轻量的二次决策能力。LLM 只负责理解变化，最终排序仍由可解释算法完成。
+
+### 请求
+
+```json
+{
+  "baseUserInput": "约会，不想排队，环境安静点，味道不能翻车",
+  "selectedTags": [],
+  "decisionStyle": "balanced",
+  "changeInput": "到了发现要排 50 分钟",
+  "baseMealIntent": null
+}
+```
+
+|| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| baseUserInput | string | 否 | 第一次饭局需求 |
+| selectedTags | array | 否 | 第一次选择的标签列表，格式与 `/api/decide` 相同 |
+| decisionStyle | string \| null | 否 | 决策风格，默认 balanced，可选值同 `/api/decide` |
+| changeInput | string | 是 | 用户补充的临场变化或 what-if 问题 |
+| baseMealIntent | object \| null | 否 | 上次 `/api/decide` 返回的 mealIntent，不传则后端重新解析 |
+
+### 响应
+
+```json
+{
+  "replanType": "live_replan",
+  "baseMealIntent": {},
+  "intentDelta": {},
+  "mergedMealIntent": {},
+  "replanSummary": {
+    "rankingChanged": true,
+    "beforePick": { "restaurantId": "", "restaurantName": "" },
+    "afterPick": { "restaurantId": "", "restaurantName": "" },
+    "whyChanged": [],
+    "actionAdvice": ""
+  },
+  "decisionResult": {},
+  "dataDisclaimer": ""
+}
+```
+
+### 响应字段说明
+
+|| 字段 | 类型 | 说明 |
+|------|------|------|
+| replanType | string | 重规划类型："live_replan" / "what_if" |
+| baseMealIntent | object | 原始饭局画像 |
+| intentDelta | object | 解析出的意图变化（详见下方子结构） |
+| mergedMealIntent | object | 合并后的饭局画像（与 mealIntent schema 一致） |
+| replanSummary | object | 重规划摘要（推荐是否变化 + 行动建议） |
+| decisionResult | object | 重新决策结果（复用 `/api/decide` 核心结构） |
+| dataDisclaimer | string | 数据合规声明 |
+
+### replanType 说明
+
+| 值 | 含义 | 示例 |
+|------|------|------|
+| live_replan | 真实情况变化 | "到了发现要排50分钟" "朋友临时说不吃辣" "下雨了不想走远" |
+| what_if | 假设追问 | "如果预算提高到200呢" "如果不考虑拍照呢" "如果愿意多等20分钟呢" |
+
+**区分原则**：含"到了发现""现在""临时""突然""排了/等了"等 → live_replan；含"如果""假如""要是""能不能"等 → what_if。
+
+### intentDelta 子结构
+
+```json
+{
+  "type": "live_replan",
+  "changedFields": {
+    "waitToleranceMinutes": 15,
+    "_addAvoidRisks": ["long_queue"]
+  },
+  "addedConstraints": ["现场等待过长"],
+  "relaxedConstraints": [],
+  "explanation": "现场等待约 50 分钟，已强化等位风险规避"
+}
+```
+
+|| 字段 | 类型 | 说明 |
+|------|------|------|
+| type | string | "live_replan" / "what_if" |
+| changedFields | object | 变化的字段，key 为 mealIntent 字段名，value 为新值；以 `_add` / `_remove` 前缀表示列表追加/移除 |
+| addedConstraints | string[] | 新增的约束说明（人类可读） |
+| relaxedConstraints | string[] | 放宽的约束说明（人类可读） |
+| explanation | string | 变化解释（人类可读） |
+
+### replanSummary 子结构
+
+```json
+{
+  "rankingChanged": true,
+  "beforePick": { "restaurantId": "R001", "restaurantName": "翠园私房菜" },
+  "afterPick": { "restaurantId": "R005", "restaurantName": "老北京涮肉" },
+  "whyChanged": [
+    "现场等待约 50 分钟，已强化等位风险规避",
+    "推荐从「翠园私房菜」变为「老北京涮肉」"
+  ],
+  "actionAdvice": "建议改选「老北京涮肉」；建议最多等 15 分钟；如果情况再变，备选「隐泉日式料理」"
+}
+```
+
+|| 字段 | 类型 | 说明 |
+|------|------|------|
+| rankingChanged | boolean | 首选推荐是否发生变化 |
+| beforePick | object | 变化前的首选餐厅，含 restaurantId 和 restaurantName |
+| afterPick | object | 变化后的首选餐厅，含 restaurantId 和 restaurantName |
+| whyChanged | string[] | 变化原因列表 |
+| actionAdvice | string | 行动建议（必须是用户可执行的，不是技术说明） |
+
+### decisionResult 结构
+
+复用 `/api/decide` 的核心返回结构，至少包含：
+
+| 字段 | 说明 |
+|------|------|
+| mealIntent | 合并后的饭局画像 |
+| finalDecision | 新的拍板建议 |
+| waitWorthAdvice | 新的等待建议 |
+| evidenceCards | 新的证据卡片 |
+| dishAdvice | 新的点菜建议 |
+| planB | 新的备选方案 |
+| decisionRanking | 新的决策榜 |
+| topRecommendation | 新的首选推荐 |
+| groupCompromise | 新的多人折中（如适用） |
+| dataDisclaimer | 合规声明 |
+
+### NoCode 展示建议
+
+页面建议在主结果页下方增加一个轻量输入区：
+
+**模块标题**："计划有变？我重新帮你判断"
+
+**副标题**："排队变久、预算变化、朋友临时加需求，都可以补一句，系统会重新生成饭局画像并给出新的拍板建议。"
+
+**输入框 placeholder**："比如：到了发现要排50分钟 / 如果预算提高到200呢 / 多了一个不吃辣的人"
+
+**按钮文案**："重新判断"
+
+**示例按钮**：
+- 排队要50分钟
+- 预算提高到200
+- 只看味道不看拍照
+- 多了一个不吃辣的人
+
+**结果区标题**："重新判断结果"
+
+**展示结果**：
+
+| 序号 | 展示内容 | 绑定字段 |
+|------|---------|---------|
+| 1 | 系统理解的变化 | `intentDelta.explanation` / `intentDelta.addedConstraints` |
+| 2 | 推荐是否改变 | `replanSummary.rankingChanged` + `beforePick` / `afterPick` |
+| 3 | 新的拍板建议 | `decisionResult.finalDecision.decision` |
+| 4 | 为什么变了 | `replanSummary.whyChanged` |
+| 5 | 新的等待建议 | `decisionResult.waitWorthAdvice` |
+| 6 | 新的 Plan B | `decisionResult.planB` |
+
+**注意**：
+- 不要替代主决策结果，这是主决策之后的增强模块
+- NoCode 可以先用 `mock_replan_response.json` 静态文件展示，后续再接 `/api/replan`
+- 不影响已有 `/api/decide` 页面绑定
+
+
+---
+
+## 十五、行动闭环增强字段说明
+
+> **v2.1 新增**：以下三个字段让饭局决策 Copilot 不只给推荐结果，而是给用户一条可执行的饭局行动路径。
+
+### decisionRoute — 今晚路线
+
+> 展示位置：放在"不行就换这家"（planB）之后。标题用"今晚路线"。
+
+#### 子结构
+
+```json
+{
+  "decisionRoute": {
+    "primary": {
+      "restaurantId": "r03",
+      "restaurantName": "老院子私房菜",
+      "reason": "综合适配度最高"
+    },
+    "fallbacks": [
+      {
+        "level": "B",
+        "restaurant": {
+          "id": "r05",
+          "name": "川味观",
+          "cuisine": "中餐-川菜",
+          "avgPrice": 98,
+          "distanceMinutes": 15
+        },
+        "trigger": "首选等待超过 15 分钟",
+        "tradeOff": "综合评分略低，但硬约束风险更小",
+        "bestFor": "适合「等位时间短、距离近」的情况"
+      },
+      {
+        "level": "C",
+        "restaurant": {
+          "id": "r08",
+          "name": "隐泉日式料理",
+          "cuisine": "日料",
+          "avgPrice": 168,
+          "distanceMinutes": 25
+        },
+        "trigger": "B 店也满座或距离过远",
+        "tradeOff": "排名靠后，综合适配度不如首选",
+        "bestFor": "适合「几乎不用等」的情况"
+      }
+    ],
+    "routeSummary": "首选「老院子私房菜」→ 首选等位过长或不满足约束时去「川味观」→ B 店也不行时去「隐泉日式料理」",
+    "dataNote": "基于 demo 合成数据生成，仅用于产品逻辑验证。"
+  }
+}
+```
+
+#### 字段说明
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| primary | object | 首选路线 A，含 restaurantId、restaurantName、reason |
+| fallbacks | array | 备选路线列表（B、C），每项含 level、restaurant、trigger、tradeOff、bestFor |
+| fallbacks[].level | string | 备选级别："B" / "C" |
+| fallbacks[].restaurant | object | 精简后的餐厅对象（id、name、cuisine、avgPrice、distanceMinutes） |
+| fallbacks[].trigger | string | 触发切换到该备选的具体条件 |
+| fallbacks[].tradeOff | string | 该备选相对于首选的取舍说明 |
+| fallbacks[].bestFor | string | 该备选最适合的场景 |
+| routeSummary | string | 路线摘要文本 |
+| dataNote | string | 数据合规说明 |
+
+#### NoCode 展示建议
+
+- **标题**："今晚路线"
+- **展示方式**：纵向流程图，A → B → C，每级之间用箭头+触发条件连接
+- **A 首选**：蓝色标签 + 餐厅名 + 推荐原因
+- **B 备选**：灰色标签 + 餐厅名 + 触发条件 + 取舍说明
+- **C 备选**：黄色标签 + 餐厅名 + 触发条件 + 取舍说明
+- **不要放到 raw JSON 区域**
+
+---
+
+### groupFairnessLedger — 大家各自让了什么
+
+> 展示位置：放在"多人怎么折中"（groupCompromise）之后。标题用"大家各自让了什么"。
+> **显示条件**：仅当 `groupFairnessLedger.enabled = true` 时展示，否则完全隐藏。
+
+#### 子结构
+
+```json
+{
+  "groupFairnessLedger": {
+    "enabled": true,
+    "summary": "1 类需求有中等程度让步；共保障 3 项核心需求，2 项偏好需要让步",
+    "stakeholders": [
+      {
+        "role": "不吃辣的人",
+        "protectedNeeds": ["不吃辣的菜品选择"],
+        "compromises": ["菜系选择范围受限，可能无法去最想吃的店"],
+        "impactLevel": "medium",
+        "explanation": "硬约束已被优先保障，但在菜系选择上可能需要让步"
+      },
+      {
+        "role": "想拍照的人",
+        "protectedNeeds": ["出片效果基本满足"],
+        "compromises": ["低预算下拍照体验可能打折扣"],
+        "impactLevel": "medium",
+        "explanation": "拍照需求作为软偏好，在硬约束和核心维度之后考虑"
+      }
+    ],
+    "fairnessNote": "折中原则：硬约束（饮食安全、预算上限）优先保障，软偏好（口味、拍照、环境）之间做折中。"
+  }
+}
+```
+
+#### 字段说明
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| enabled | boolean | 是否启用（仅多人场景为 true） |
+| summary | string | 摘要文本 |
+| stakeholders | array | 利益相关方列表 |
+| stakeholders[].role | string | 角色名称，如"不吃辣的人""想拍照的人" |
+| stakeholders[].protectedNeeds | string[] | 被保障的需求列表 |
+| stakeholders[].compromises | string[] | 需要让步的列表 |
+| stakeholders[].impactLevel | string | 影响等级："low" / "medium" / "high" |
+| stakeholders[].explanation | string | 该角色的解释说明 |
+| fairnessNote | string | 公平原则说明 |
+
+#### NoCode 展示建议
+
+- **标题**："大家各自让了什么"
+- **展示方式**：卡片列表，每类角色一张卡片
+- **角色名** + **影响等级徽章**（轻微=绿色，中等=黄色，明显=红色）
+- **保障了**：绿色列表
+- **让步了**：黄色/橙色列表
+- **公平说明**：底部蓝色提示框
+- **非多人场景不展示此模块**
+- **不要放到 raw JSON 区域**
+
+---
+
+### actionTimeline — 接下来怎么做
+
+> 展示位置：放在"帮你拍板"（finalDecision）之后。标题用"接下来怎么做"。
+
+#### 子结构
+
+```json
+{
+  "actionTimeline": {
+    "summary": "约 20 分钟到「老院子私房菜」 → 最多等 15 分钟 → 超限则切换「川味观」",
+    "steps": [
+      {
+        "label": "现在出发",
+        "timeOffsetMinutes": 0,
+        "action": "出发去「老院子私房菜」",
+        "target": "老院子私房菜"
+      },
+      {
+        "label": "预计到店",
+        "timeOffsetMinutes": 20,
+        "action": "约 20 分钟后到店，确认等位",
+        "target": "老院子私房菜"
+      },
+      {
+        "label": "等待上限",
+        "timeOffsetMinutes": 15,
+        "action": "最多等 15 分钟，超过则切换到「川味观」",
+        "target": "川味观"
+      },
+      {
+        "label": "切换备选",
+        "timeOffsetMinutes": 20,
+        "action": "切换到「川味观」（已超过 15 分钟等待上限）",
+        "target": "川味观"
+      }
+    ],
+    "cta": "建议出发前先查看排队/取号状态；到店后如果等待超过上限，直接切换备选路线",
+    "dataNote": "基于 demo 合成距离和等待风险估算，不代表真实排队时间。"
+  }
+}
+```
+
+#### 字段说明
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| summary | string | 时间线摘要 |
+| steps | array | 行动步骤列表 |
+| steps[].label | string | 步骤标签，如"现在出发""预计到店""等待上限" |
+| steps[].timeOffsetMinutes | int | 相对时间偏移（分钟），0 表示"现在" |
+| steps[].action | string | 具体行动描述 |
+| steps[].target | string | 目标餐厅名（可为空） |
+| cta | string | 行动号召建议 |
+| dataNote | string | 数据合规说明 |
+
+#### NoCode 展示建议
+
+- **标题**："接下来怎么做"
+- **展示方式**：纵向时间线，圆点+连线+文字
+- **时间偏移**：显示"现在"或"约 X 分钟后"，不要显示具体时钟时间
+- **CTA**：底部黄色提示框
+- **dataNote**：底部灰色小字
+- **不要放到 raw JSON 区域**
+
+---
+
+### replan decisionResult 新增字段
+
+`/api/replan` 的 `decisionResult` 中也包含上述三个字段：
+
+- `decisionRoute`：今晚路线
+- `groupFairnessLedger`：大家各自让了什么
+- `actionTimeline`：接下来怎么做
+
+NoCode 在 replan 结果区也应展示这三个字段，展示方式与主决策相同。
+## /api/replan 二次决策接口
+
+`/api/replan` 用于用户第一次拿到 `/api/decide` 结果后补充现场变化或 what-if 假设。它不是开放式聊天接口，而是结构化二次决策接口。
+
+后端会优先使用 LLM 解析“第二轮变化”相对于上一轮 `baseMealIntent` 的 delta operations，例如 `remove_constraint dietConstraints no_spicy`、`replace_value budgetMax 200`、`mark_unavailable plan_b`。LLM 只负责解析变化，不直接输出推荐餐厅，也不决定 ranking。
+
+### 请求体
+
+```json
+{
+  "baseUserInput": "约会，不想排队，环境安静点",
+  "selectedTags": [],
+  "decisionStyle": "balanced",
+  "changeInput": "排队要五十分钟",
+  "baseMealIntent": {},
+  "baseDecisionResult": {},
+  "currentRestaurantId": null
+}
+```
+
+NoCode 页面必须在第一次调用 `/api/decide` 后保存完整响应，并在调用 `/api/replan` 时传入 `baseMealIntent` 和 `baseDecisionResult`。这样后端才能理解“可以吃辣了”“这家满了”“Plan B 也满了”这类依赖上下文的表达。
+
+字段说明：
+
+| 字段 | 是否必填 | 说明 |
+|------|----------|------|
+| baseUserInput | 建议传 | 第一轮用户输入，用于缺少 baseMealIntent 时兜底 |
+| selectedTags | 建议传 | 第一轮标签，格式保持 `/api/decide` 的 selectedTags 不变 |
+| changeInput | 必填 | 用户第二轮补充变化 |
+| baseMealIntent | 强烈建议 | 第一轮 `/api/decide.mealIntent`，用于识别相对变化 |
+| baseDecisionResult | 强烈建议 | 第一轮 `/api/decide` 完整响应，用于识别当前首选、Plan B、C 备选 |
+| currentRestaurantId | 可选 | 前端明确知道用户当前正在看的餐厅时传入 |
+
+### 响应体
+
+```json
+{
+  "replanType": "live_replan",
+  "event": {},
+  "affectedTarget": {},
+  "intentDelta": {
+    "replanType": "constraint_update",
+    "confidence": 0.85,
+    "operations": [
+      {
+        "op": "remove_constraint",
+        "field": "dietConstraints",
+        "value": "no_spicy",
+        "oldValue": "no_spicy",
+        "reason": "用户表示现在可以吃辣，说明上一轮的不吃辣约束被放宽"
+      }
+    ],
+    "affectedTarget": {
+      "targetType": "user_preferences",
+      "restaurantId": null,
+      "restaurantName": null,
+      "reason": "该变化影响用户饮食约束，而不是某个具体餐厅"
+    },
+    "explanation": "用户放宽了不吃辣约束，应重新评估可选餐厅和菜品。"
+  },
+  "operations": [],
+  "appliedOperations": [],
+  "temporaryAdjustments": {},
+  "baseMealIntent": {},
+  "mergedMealIntent": {},
+  "replanSummary": {},
+  "decisionResult": {},
+  "llmUsed": true,
+  "llmUsedFor": ["replan_delta_parsing"],
+  "llmWarnings": [],
+  "dataDisclaimer": ""
+}
+```
+
+### NoCode 展示建议
+
+- 展示 `event.normalizedMeaning`：系统理解的变化。
+- 展示 `intentDelta.operations`：用户到底新增、移除、放宽或替换了什么。
+- 展示 `affectedTarget.restaurantName` 或 `affectedTarget.targetType`：变化影响谁。
+- 展示 `replanSummary.rankingChanged`、`beforePick`、`afterPick`：推荐是否改变。
+- 展示 `replanSummary.actionAdvice`：新的行动建议。
+- 展示 `decisionResult.finalDecision`、`decisionRoute`、`planB`、`actionTimeline`：新的拍板、路线和备选。
+
+注意：本接口不代表真实排队预测，不接真实导航，不判断真实商家好坏；所有结论基于 demo 合成数据和产品逻辑验证。
+## constraintConflictAnalysis — 哪些需求不可兼得
+
+展示建议：放在“为什么选它”或“这次主要取舍”之后，默认可展开，不要把完整 JSON 直接铺给用户。
+
+字段结构：
+
+```json
+{
+  "constraintConflictAnalysis": {
+    "hasConflict": true,
+    "summary": "",
+    "conflicts": [
+      {
+        "conflictType": "budget_vs_environment",
+        "userConflict": "",
+        "whyConflictExists": "",
+        "chosenStrategy": "",
+        "chosenReason": "",
+        "options": [
+          {
+            "strategy": "",
+            "restaurant": {},
+            "keeps": [],
+            "sacrifices": [],
+            "suitableWhen": ""
+          }
+        ],
+        "suggestedRelaxations": []
+      }
+    ]
+  }
+}
+```
+
+NoCode 展示顺序建议：
+
+1. 冲突一句话：`conflicts[0].userConflict`
+2. 当前系统选择的策略：`conflicts[0].chosenReason`
+3. 另一个可选策略：`conflicts[0].options[1]`
+4. 这次守住了什么：`options[].keeps`
+5. 这次牺牲了什么：`options[].sacrifices`
+
+如果 `hasConflict=false`，展示 `summary` 或直接隐藏该模块。
+
+## mealIntentDisplay 画像摘要字段
+
+`mealIntentDisplay` 是 `/api/decide` 新增的可选展示字段，不替代 `mealIntent`，也不改变旧字段绑定。建议 NoCode 在“AI 理解了什么”模块优先展示：
+
+- `sceneLabel`：用户可读场景，例如“一人食”“约会”“日常吃饭”；
+- `budgetLabel`：预算语义，例如“预算弹性高 / 价格不敏感”；
+- `tasteLabel`：味道优先级，例如“味道绝对优先”；
+- `waitLabel`：等待态度，例如“不想排队”；
+- `summary`：一句话饭局画像摘要。
+
+原始 `mealIntent` 仍用于调试和旧页面绑定。`budgetMax = null` 只表示没有具体预算上限；如 `budgetIntent = no_limit`、`priceSensitivity = low`，表示用户明确价格不敏感，不应展示为“未提预算”。

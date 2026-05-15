@@ -725,6 +725,7 @@
   },
   "llmExplanation": null,
   "llmUsed": false,
+  "llmParsed": false,
   "aiMode": "rule",
   "llmUsedFor": [],
   "llmWarnings": [],
@@ -843,6 +844,33 @@
       "usedTool": "ReviewTool",
       "inputSummary": "top=翠园私房菜, planB=老北京涮肉",
       "outputSummary": "passed=true",
+      "durationMs": 2
+    },
+    {
+      "step": "final_decision",
+      "detail": "纠结终结器 + 等位建议生成完成",
+      "timestamp": 1746355200.78,
+      "usedTool": "DecisionMakerTool+WaitAdvisorTool",
+      "inputSummary": "top=翠园私房菜",
+      "outputSummary": "decision=如果你不想继续纠结，这顿约会直接选「翠园私房菜」就行。, worthWaiting=true",
+      "durationMs": 5
+    },
+    {
+      "step": "evidence_cards",
+      "detail": "证据卡片生成完成",
+      "timestamp": 1746355200.80,
+      "usedTool": "EvidenceCardsTool",
+      "inputSummary": "top=翠园私房菜",
+      "outputSummary": "rec=3, risk=0",
+      "durationMs": 3
+    },
+    {
+      "step": "group_compromise",
+      "detail": "多人折中推荐生成完成",
+      "timestamp": 1746355200.82,
+      "usedTool": "GroupCompromiseTool",
+      "inputSummary": "partySize=2, conflicts=0",
+      "outputSummary": "enabled=false",
       "durationMs": 2
     }
   ],

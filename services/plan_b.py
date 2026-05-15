@@ -20,6 +20,7 @@ from __future__ import annotations
 from typing import List, Dict, Any, Optional
 
 from .intent_parser import VALID_DIET_CONSTRAINTS
+from .constraint_engine import evaluate_candidate_feasibility, normalize_cuisine_name, normalize_cuisine_preferences
 
 
 # 风险等级转数值
@@ -77,15 +78,15 @@ def generate_plan_b(
     # ---- 1. 硬约束过滤 ----
     eligible = []
     for r in candidates:
-        hard_violations = _check_hard_constraints(r, meal_intent)
-        if not hard_violations:
+        feasibility = evaluate_candidate_feasibility(r, meal_intent)
+        if feasibility.get("status") == "feasible":
             eligible.append(r)
 
     # 如果所有候选都被硬约束淘汰，则降级到宽松筛选（允许轻微超预算）
     if not eligible:
         for r in candidates:
-            violations = _check_hard_constraints(r, meal_intent, relaxed=True)
-            if not violations:
+            feasibility = evaluate_candidate_feasibility(r, meal_intent)
+            if feasibility.get("status") == "risky":
                 eligible.append(r)
 
     # 如果仍然没有候选，返回 None
@@ -159,6 +160,7 @@ def _check_hard_constraints(
     violations = []
     budget_max = meal_intent.get("budgetMax")  # None = 用户未提预算
     diet_constraints = meal_intent.get("dietConstraints", [])
+    cuisine_preferences = normalize_cuisine_preferences(meal_intent.get("cuisinePreference") or [])
     wait_tolerance = meal_intent.get("waitToleranceMinutes")  # None = 用户未提等位
     scene = meal_intent.get("scene", "casual")
     risk_tolerance = meal_intent.get("riskTolerance", "medium")
@@ -481,6 +483,7 @@ def _generate_constraint_guarantees(
     guarantees = []
     budget_max = meal_intent.get("budgetMax")  # None = 用户未提预算
     diet_constraints = meal_intent.get("dietConstraints", [])
+    cuisine_preferences = normalize_cuisine_preferences(meal_intent.get("cuisinePreference") or [])
     wait_tolerance = meal_intent.get("waitToleranceMinutes")  # None = 用户未提等位
     distance_concerned = meal_intent.get("distanceConcerned", False)
     dist_tolerance = meal_intent.get("distanceToleranceMinutes")  # None = 用户未提距离
@@ -537,5 +540,12 @@ def _generate_constraint_guarantees(
                 }.get(c, c)
                 constraint_names.append(label)
             guarantees.append(f"菜系不与{'、'.join(constraint_names)}约束冲突")
+
+    if cuisine_preferences:
+        actual_cuisine = normalize_cuisine_name(plan_b_restaurant.get("cuisine")) or plan_b_restaurant.get("cuisine", "")
+        if actual_cuisine in cuisine_preferences:
+            guarantees.append(f"同样满足指定菜系：{actual_cuisine}")
+        else:
+            guarantees.append(f"当前没有更稳妥的同菜系备选，Plan B 属于 {actual_cuisine or '其他菜系'}，需要作为兜底方案确认。")
 
     return guarantees

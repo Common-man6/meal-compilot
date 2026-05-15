@@ -280,14 +280,15 @@ class TestToolchainConsistency:
         assert len(result["decisionReview"]["checks"]) > 0
 
     def test_agent_tools_registry(self):
-        """AGENT_TOOLS 注册表应包含 14 个工具。"""
-        assert len(AGENT_TOOLS) == 14
+        """AGENT_TOOLS 注册表应包含 17 个工具。"""
+        assert len(AGENT_TOOLS) == 17
         expected_tools = [
             "IntentParsingTool", "SignalExtractionTool", "WeightProfileTool",
             "ScoringTool", "RankingTool", "ReviewTool",
             "DishAdviceTool", "PlanBTool", "ExplanationTool",
             "DecisionMakerTool", "WaitAdvisorTool", "EvidenceCardsTool",
             "DecisionStyleTool", "GroupCompromiseTool",
+            "DecisionRouteTool", "GroupFairnessTool", "ActionTimelineTool",
         ]
         for tool_name in expected_tools:
             assert tool_name in AGENT_TOOLS, f"AGENT_TOOLS 缺少: {tool_name}"

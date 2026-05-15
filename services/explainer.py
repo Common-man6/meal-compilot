@@ -15,6 +15,7 @@ from __future__ import annotations
 from typing import List, Dict, Any, Optional
 
 from .intent_parser import ASPECT_LABELS, SCENE_LABELS
+from .reason_filter import select_relevant_reasons
 from .scorer import score_restaurant
 from .weight_profile import build_weight_profile
 
@@ -218,7 +219,13 @@ def generate_restaurant_explanation(
             risk_warnings.append(sig.get("description", ""))
 
     # 去重
-    recommendation_reasons = list(dict.fromkeys(recommendation_reasons))
+    reason_selection = select_relevant_reasons(
+        restaurant,
+        meal_intent,
+        list(dict.fromkeys(recommendation_reasons)),
+        max_core=5,
+    )
+    recommendation_reasons = reason_selection["coreReasons"]
     risk_warnings = list(dict.fromkeys(risk_warnings))
 
     # 近期趋势（来自 restaurant 原始数据）
@@ -255,7 +262,12 @@ def generate_restaurant_explanation(
     return {
         "restaurantId": restaurant.get("id", ""),
         "restaurantName": restaurant.get("name", ""),
+        "cuisine": restaurant.get("cuisine", ""),
+        "tags": restaurant.get("tags", []),
         "recommendationReasons": recommendation_reasons,
+        "secondaryReasons": reason_selection["secondaryReasons"],
+        "advancedReasons": reason_selection["advancedReasons"],
+        "reasonFilter": {"applied": True},
         "riskWarnings": risk_warnings,
         "recentTrendSummary": recent_trend_summary,
         "dishAdviceSummary": dish_advice_summary,

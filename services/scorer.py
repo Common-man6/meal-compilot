@@ -35,6 +35,13 @@ from .constants import (
 from .intent_parser import ASPECT_LABELS
 from .signal_extractor import extract_shop_signals
 from .weight_profile import WEIGHT_LABELS
+from .constraint_engine import (
+    apply_feasibility_to_score,
+    build_candidate_set,
+    build_constraint_profile,
+    evaluate_candidate_feasibility,
+    feasibility_rank_key,
+)
 
 
 def score_restaurant(
@@ -452,6 +459,7 @@ def rank_restaurants(
     meal_intent: dict,
     weight_profile: dict,
     precomputed_signals: Optional[list[dict]] = None,
+    temporary_adjustments: Optional[dict] = None,
 ) -> dict:
     """
     双榜排序：平台评分排序 + 饭局决策排序。
@@ -477,15 +485,20 @@ def rank_restaurants(
     ]
 
     # ---- 饭局决策排序 ----
+    if "constraintProfile" not in meal_intent:
+        meal_intent["constraintProfile"] = build_constraint_profile(meal_intent)
+
     scored = []
     for idx, r in enumerate(restaurants):
         sig = precomputed_signals[idx] if precomputed_signals and idx < len(precomputed_signals) else None
         score_result = score_restaurant(r, meal_intent, weight_profile, precomputed_signals=sig)
+        feasibility = evaluate_candidate_feasibility(r, meal_intent, temporary_adjustments)
+        score_result = apply_feasibility_to_score(score_result, feasibility)
         scored.append({
             "restaurant": r,
             "scoreResult": score_result,
         })
-    scored.sort(key=lambda x: x["scoreResult"]["decisionScore"], reverse=True)
+    scored.sort(key=feasibility_rank_key, reverse=True)
 
     decision_ranking = [
         {
@@ -495,6 +508,7 @@ def rank_restaurants(
             "scoreBreakdown": sr["scoreResult"]["scoreBreakdown"],
             "boostReasons": sr["scoreResult"]["boostReasons"],
             "penaltyReasons": sr["scoreResult"]["penaltyReasons"],
+            "constraintFeasibility": sr["scoreResult"].get("constraintFeasibility", {}),
         }
         for i, sr in enumerate(scored[:5])
     ]
@@ -588,3 +602,136 @@ def _check_diet_constraints(constraints: list[str], restaurant: dict) -> list[st
                 violations.append(f"该店菜系为{cuisine}，可能不适合清真饮食")
 
     return violations
+
+def rank_restaurants(
+    restaurants: list[dict],
+    meal_intent: dict,
+    weight_profile: dict,
+    precomputed_signals: Optional[list[dict]] = None,
+    temporary_adjustments: Optional[dict] = None,
+) -> dict:
+    """Rank restaurants from one scoped candidate set.
+
+    allScored intentionally remains full-size for diagnostics and existing
+    tests, while platformRanking/decisionRanking/Plan B use candidateScored.
+    """
+    if "constraintProfile" not in meal_intent:
+        meal_intent["constraintProfile"] = build_constraint_profile(meal_intent)
+
+    candidate_set = build_candidate_set(restaurants, meal_intent, temporary_adjustments)
+    candidate_ids = {
+        r.get("id")
+        for r in candidate_set.get("rankingCandidates", [])
+        if r.get("id")
+    }
+
+    scored: list[dict] = []
+    for idx, restaurant in enumerate(restaurants):
+        signal = precomputed_signals[idx] if precomputed_signals and idx < len(precomputed_signals) else None
+        score_result = score_restaurant(
+            restaurant,
+            meal_intent,
+            weight_profile,
+            precomputed_signals=signal,
+        )
+        feasibility = evaluate_candidate_feasibility(restaurant, meal_intent, temporary_adjustments)
+        score_result = apply_feasibility_to_score(score_result, feasibility)
+        scored.append({"restaurant": restaurant, "scoreResult": score_result})
+
+    scored.sort(key=feasibility_rank_key, reverse=True)
+    candidate_scored = [
+        item for item in scored
+        if item.get("restaurant", {}).get("id") in candidate_ids
+    ]
+    if not candidate_scored:
+        candidate_scored = scored[:]
+
+    platform_scored = sorted(
+        candidate_scored,
+        key=lambda item: item.get("restaurant", {}).get("platformRating", 0),
+        reverse=True,
+    )
+    platform_ranking = [
+        {
+            "restaurant": item["restaurant"],
+            "rank": idx + 1,
+            "score": item["restaurant"].get("platformRating", 0),
+            "constraintFeasibility": item["scoreResult"].get("constraintFeasibility", {}),
+        }
+        for idx, item in enumerate(platform_scored[:5])
+    ]
+
+    decision_ranking = [
+        {
+            "restaurant": item["restaurant"],
+            "rank": idx + 1,
+            "score": item["scoreResult"]["decisionScore"],
+            "scoreBreakdown": item["scoreResult"].get("scoreBreakdown", {}),
+            "boostReasons": item["scoreResult"].get("boostReasons", []),
+            "penaltyReasons": item["scoreResult"].get("penaltyReasons", []),
+            "constraintFeasibility": item["scoreResult"].get("constraintFeasibility", {}),
+        }
+        for idx, item in enumerate(candidate_scored[:5])
+    ]
+
+    downgraded_high_score_shops: list[dict] = []
+    for platform_item in platform_ranking:
+        platform_id = platform_item["restaurant"].get("id")
+        decision_idx = next(
+            (idx for idx, item in enumerate(candidate_scored) if item["restaurant"].get("id") == platform_id),
+            -1,
+        )
+        decision_rank = decision_idx + 1 if decision_idx >= 0 else None
+        score_result = candidate_scored[decision_idx]["scoreResult"] if decision_idx >= 0 else None
+        if decision_rank is not None and decision_rank > platform_item["rank"]:
+            downgrade_reasons = score_result.get("penaltyReasons", []) if score_result else []
+            if not downgrade_reasons:
+                downgrade_reasons = [{"type": "composite_score_lower", "description": "饭局适配度低于其他同候选池餐厅"}]
+            downgraded_high_score_shops.append(
+                {
+                    "restaurant": platform_item["restaurant"],
+                    "platformRank": platform_item["rank"],
+                    "decisionRank": decision_rank if decision_rank <= 5 else None,
+                    "downgradeReasons": downgrade_reasons,
+                }
+            )
+
+    hard_types = {
+        item.get("type")
+        for item in (meal_intent.get("constraintProfile") or {}).get("hardConstraints", [])
+    }
+    if "cuisine_required" not in hard_types:
+        scoped_platform_ids = {item["restaurant"].get("id") for item in platform_ranking}
+        downgraded_ids = {item["restaurant"].get("id") for item in downgraded_high_score_shops}
+        for item in sorted(
+            scored,
+            key=lambda sr: sr.get("restaurant", {}).get("platformRating", 0),
+            reverse=True,
+        )[:8]:
+            restaurant = item["restaurant"]
+            rid = restaurant.get("id")
+            if rid in scoped_platform_ids or rid in downgraded_ids:
+                continue
+            feasibility = item["scoreResult"].get("constraintFeasibility", {})
+            if feasibility.get("status") == "feasible":
+                continue
+            reasons = item["scoreResult"].get("penaltyReasons", [])
+            downgraded_high_score_shops.append(
+                {
+                    "restaurant": restaurant,
+                    "platformRank": None,
+                    "decisionRank": None,
+                    "downgradeReasons": reasons or [
+                        {"type": "constraint_filtered", "description": "不符合本次硬约束，因此未进入本轮平台榜。"}
+                    ],
+                }
+            )
+
+    return {
+        "platformRanking": platform_ranking,
+        "decisionRanking": decision_ranking,
+        "downgradedHighScoreShops": downgraded_high_score_shops,
+        "candidateSetScope": candidate_set.get("scope", {}),
+        "candidateScored": candidate_scored,
+        "allScored": scored,
+    }

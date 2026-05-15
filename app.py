@@ -26,6 +26,7 @@ from pydantic import BaseModel, Field
 from services.agent import decide_meal
 from services.tag_registry import get_nocode_tag_config, normalize_selected_tags
 from services.diagnose import diagnose_restaurant
+from services.replan import replan_decide_async
 
 load_dotenv()
 
@@ -88,6 +89,7 @@ def _slim_api_response(raw: dict) -> dict:
 
     # 1. mealIntent — 原样返回
     result["mealIntent"] = raw.get("mealIntent", {})
+    result["mealIntentDisplay"] = raw.get("mealIntentDisplay", {})
 
     # 2. weightProfile — 原样返回
     result["weightProfile"] = raw.get("weightProfile", {})
@@ -172,6 +174,7 @@ def _slim_api_response(raw: dict) -> dict:
         "tradeOffs": [],
         "whenToSwitchToPlanB": [],
     })
+    result["finalDecisionText"] = raw.get("finalDecisionText", "")
 
     # 19. waitWorthAdvice — 值不值得等（新增可选字段）
     result["waitWorthAdvice"] = raw.get("waitWorthAdvice", {
@@ -179,6 +182,15 @@ def _slim_api_response(raw: dict) -> dict:
         "maxSuggestedWaitMinutes": 0,
         "reason": "",
         "switchToPlanBIf": "",
+    })
+
+    result["waitStrategyAdvice"] = raw.get("waitStrategyAdvice", {
+        "decision": "unknown",
+        "waitCause": "unknown",
+        "reason": "",
+        "action": "",
+        "fallbackTrigger": "",
+        "dataNote": "基于 demo 合成等待字段，不代表真实排队预测。",
     })
 
     # 20. evidenceCards — 证据卡片（新增可选字段）
@@ -204,6 +216,53 @@ def _slim_api_response(raw: dict) -> dict:
         "conflicts": [],
         "strategy": "",
         "whoMayCompromise": [],
+    })
+
+    # 23. decisionRoute — A/B/C 备选路线（新增可选字段）
+    result["decisionRoute"] = raw.get("decisionRoute", {
+        "primary": {"restaurantId": "", "restaurantName": "", "reason": ""},
+        "fallbacks": [],
+        "routeSummary": "",
+        "dataNote": "基于 demo 合成数据生成，仅用于产品逻辑验证。",
+    })
+
+    # 24. groupFairnessLedger — 多人妥协账本（新增可选字段）
+    result["groupFairnessLedger"] = raw.get("groupFairnessLedger", {
+        "enabled": False,
+        "summary": "",
+        "stakeholders": [],
+        "fairnessNote": "",
+    })
+
+    # 25. actionTimeline — 行动时间线（新增可选字段）
+    result["actionTimeline"] = raw.get("actionTimeline", {
+        "summary": "",
+        "steps": [],
+        "cta": "",
+        "dataNote": "基于 demo 合成距离和等待风险估算，不代表真实排队时间。",
+    })
+
+    # 26. constraintConflictAnalysis — 多约束冲突解释（新增可选字段）
+    result["constraintConflictAnalysis"] = raw.get("constraintConflictAnalysis", {
+        "hasConflict": False,
+        "summary": "当前需求冲突较少，首选方案能较好兼顾主要约束。",
+        "conflicts": [],
+    })
+
+    result["constraintSatisfaction"] = raw.get("constraintSatisfaction", {
+        "summary": "",
+        "satisfied": [],
+        "violated": [],
+        "warnings": [],
+    })
+    result["candidateSetScope"] = raw.get("candidateSetScope", {
+        "scopeDescription": "",
+        "appliedHardConstraints": [],
+        "eligibleCount": 0,
+        "riskyCount": 0,
+        "infeasibleCount": 0,
+        "fallbackUsed": False,
+        "fallbackReason": "",
     })
 
     return result
@@ -454,6 +513,122 @@ async def decide(request: DecideRequest):
     )
 
     return _slim_api_response(result)
+
+
+# ============================================================
+# 重规划接口
+# ============================================================
+
+class ReplanRequest(BaseModel):
+    """重规划请求模型"""
+    baseUserInput: str = Field(
+        default="",
+        description="第一次饭局需求，如：'约会，不想排队，环境安静点，味道不能翻车'",
+        examples=["约会，不想排队，环境安静点，味道不能翻车"],
+    )
+    selectedTags: List[Any] = Field(
+        default=[],
+        description=(
+            "第一次选择的标签列表，格式与 /api/decide 相同"
+        ),
+        examples=[
+            [{"group": "scene", "value": "date", "label": "约会"}],
+        ],
+    )
+    decisionStyle: Optional[str] = Field(
+        default=None,
+        description=(
+            "决策风格，可选值与 /api/decide 相同：\n"
+            "- balanced（默认）\n"
+            "- safe（稳妥少踩雷）\n"
+            "- taste_first（味道优先）\n"
+            "- photo_first（出片优先）\n"
+            "- budget_first（性价比优先）\n"
+            "- time_saving（省时间）\n"
+            "- group_compromise（多人折中）"
+        ),
+        examples=["safe", "taste_first"],
+    )
+    changeInput: str = Field(
+        description=(
+            "用户补充的临场变化或 what-if 问题，如：\n"
+            "- '到了发现要排 50 分钟'\n"
+            "- '如果预算提高到 200 呢？'\n"
+            "- '多了一个不吃辣的人'"
+        ),
+        examples=["到了发现要排 50 分钟"],
+    )
+    baseMealIntent: Optional[dict] = Field(
+        default=None,
+        description=(
+            "可选，前端已有上次 /api/decide 返回的 mealIntent，可直接传入；\n"
+            "如果不传，后端重新解析 baseUserInput + selectedTags"
+        ),
+    )
+    baseDecisionResult: Optional[dict] = Field(
+        default=None,
+        description="可选，上次 /api/decide 的完整返回，用于识别当前首选、Plan B 和具体备选。",
+    )
+    currentRestaurantId: Optional[str] = Field(
+        default=None,
+        description="可选，当前正在考虑的餐厅 id。",
+    )
+
+
+@app.post("/api/replan", tags=["重规划"])
+async def replan(request: ReplanRequest):
+    """
+    追问式重规划 / 二次决策接口。
+
+    让用户在第一次获得决策结果后，可以继续补一句变化或 what-if 问题，
+    系统将这句话解析成 intentDelta，合并到原 mealIntent，
+    再复用现有评分和拍板链路重新决策。
+
+    **不是开放式聊天机器人**，而是轻量的二次决策能力。
+    LLM 只负责理解变化，最终排序仍由可解释算法完成。
+
+    ## 请求参数
+
+    | 字段 | 类型 | 必填 | 说明 |
+    |------|------|------|------|
+    | baseUserInput | string | 否 | 第一次饭局需求 |
+    | selectedTags | array | 否 | 第一次选择的标签列表 |
+    | decisionStyle | string | 否 | 决策风格，默认 balanced |
+    | changeInput | string | 是 | 用户补充的临场变化或 what-if 问题 |
+    | baseMealIntent | object | 否 | 上次 /api/decide 返回的 mealIntent |
+
+    ## 响应字段说明
+
+    | 字段 | 类型 | 说明 |
+    |------|------|------|
+    | replanType | string | 重规划类型："live_replan" / "what_if" |
+    | baseMealIntent | object | 原始饭局画像 |
+    | intentDelta | object | 解析出的意图变化 |
+    | mergedMealIntent | object | 合并后的饭局画像 |
+    | replanSummary | object | 重规划摘要（推荐是否变化 + 行动建议） |
+    | decisionResult | object | 重新决策结果（复用 /api/decide 核心结构） |
+    | dataDisclaimer | string | 数据合规声明 |
+
+    **注意**：本接口基于合成数据，不声称真实判断真实商家。
+    """
+    # 将 selectedTags 统一 normalize
+    normalized_tags = normalize_selected_tags(request.selectedTags) if request.selectedTags else []
+
+    # 确定 decisionStyle
+    decision_style = request.decisionStyle or "balanced"
+
+    result = await replan_decide_async(
+        base_user_input=request.baseUserInput,
+        selected_tags=normalized_tags if normalized_tags else request.selectedTags,
+        decision_style=decision_style,
+        change_input=request.changeInput,
+        base_meal_intent=request.baseMealIntent,
+        restaurants=RESTAURANTS,
+        base_decision_result=request.baseDecisionResult,
+        current_restaurant_id=request.currentRestaurantId,
+    )
+
+    return result
 
 
 # ============================================================

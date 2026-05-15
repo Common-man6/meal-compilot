@@ -21,6 +21,17 @@ function safeDisabled(id, val) { const el = $(id); if (el) el.disabled = val; }
 // ============================================================
 const selectedTags = [];
 
+// ============================================================
+// 重规划状态（持久化上一次 /api/decide 的关键数据）
+// ============================================================
+let lastDecideState = {
+    userInput: '',
+    selectedTags: [],
+    mealIntent: null,
+    decisionStyle: null,
+    decisionResult: null,
+};
+
 async function checkHealth() {
     try {
         await fetch(`${API_BASE_URL}/api/health`);
@@ -108,6 +119,16 @@ async function handleDecide() {
         safeDisabled('decideBtn', false);
     }
     if (!data) return;
+
+       // 保存决策状态，供重规划使用
+    lastDecideState = {
+        userInput: userInput,
+        selectedTags: [...selectedTags],
+        mealIntent: data.mealIntent || null,
+        decisionStyle: data.decisionStyleApplied?.style || null,
+        decisionResult: data,
+    };
+
     try { renderResults(data); }
     catch (err) {
         console.error('渲染失败:', err);
@@ -115,6 +136,10 @@ async function handleDecide() {
         safeText('rawJson', JSON.stringify(data, null, 2));
         safeStyle('results', 'display', 'block');
     }
+
+    // 显示重规划模块
+    safeStyle('replanSection', 'display', 'block');
+    safeStyle('replanResults', 'display', 'none');
 }
 
 function clearAll() {
@@ -122,6 +147,9 @@ function clearAll() {
     selectedTags.length = 0;
     document.querySelectorAll('.pill-tag').forEach(b => b.classList.remove('active'));
     safeStyle('results', 'display', 'none');
+    safeStyle('replanSection', 'display', 'none');
+    safeStyle('replanResults', 'display', 'none');
+    clearReplan();
 }
 
 // ============================================================
@@ -132,6 +160,7 @@ function renderResults(data) {
 
     // 1. 帮你拍板
     renderFinalDecision(data);
+    renderConstraintSatisfaction(data.constraintSatisfaction);
 
     // 2. AI 理解了什么
     renderMealIntent(data.mealIntent);
@@ -149,7 +178,13 @@ function renderResults(data) {
     // 6. 不行就换这家
     renderPlanB(data.planB);
 
-    // 7. 平台榜 vs 饭局榜
+    // 6.5 今晚路线
+    renderDecisionRoute(data);
+
+    // 6.6 接下来怎么做
+    renderActionTimeline(data);
+
+    // 7. 饭局决策榜 + 折叠的平台榜对照
     renderRankings(data.platformRanking, data.decisionRanking);
 
     // 8. 如果偏好变了（默认折叠）
@@ -157,6 +192,9 @@ function renderResults(data) {
 
     // 9. 多人怎么折中
     renderGroupCompromise(data);
+
+    // 9.5 大家各自让了什么
+    renderGroupFairnessLedger(data);
 
     // 10. 高级解释（默认折叠）
     renderWeightProfile(data);
@@ -182,11 +220,13 @@ function renderFinalDecision(data) {
         // 优先使用 finalDecision 字段
         const name = fd.pick.restaurantName || '—';
         const decision = fd.decision || `如果你不想继续纠结，直接选「${name}」就行。`;
+        const finalText = data.finalDecisionText || buildFinalDecisionText(data);
         const whyThisOne = fd.whyThisOne || [];
         const tradeOffs = fd.tradeOffs || [];
 
         el.innerHTML = `
             <div class="decision-name">${name}</div>
+            ${finalText ? `<div class="final-decision-text">${finalText}</div>` : ''}
             <div class="decision-action">${decision}</div>
             ${whyThisOne.length > 0 ? `
                 <div class="decision-tradeoff">
@@ -231,6 +271,69 @@ function renderFinalDecision(data) {
     } else {
         el.innerHTML = '<p class="cf-empty">暂无推荐</p>';
     }
+}
+
+function buildFinalDecisionText(data) {
+    const fd = data.finalDecision || {};
+    const pick = fd.pick || {};
+    const name = pick.restaurantName || data.topRecommendation?.restaurantName || '';
+    if (!name) return '';
+    const parts = [`去「${name}」吧。`];
+    const why = (fd.whyThisOne || []).find(Boolean);
+    if (why) parts.push(ensureSentence(why));
+    const trade = (fd.tradeOffs || []).find(Boolean);
+    if (trade) parts.push(`这次要接受的是：${stripPeriod(trade)}。`);
+    const wait = data.waitWorthAdvice || {};
+    if (typeof wait.maxSuggestedWaitMinutes === 'number' && wait.maxSuggestedWaitMinutes > 0) {
+        parts.push(`最多建议等 ${wait.maxSuggestedWaitMinutes} 分钟。`);
+    }
+    const planBName = data.planB?.restaurant?.name || '';
+    if (planBName) {
+        const trigger = wait.switchToPlanBIf || (fd.whenToSwitchToPlanB || []).find(Boolean) || '首选现场条件不合适';
+        parts.push(`如果${stripPeriod(trigger)}，直接换「${planBName}」。`);
+    }
+    return parts.join('');
+}
+
+function stripPeriod(text) {
+    return String(text || '').trim().replace(/[。.!！]+$/g, '');
+}
+
+function ensureSentence(text) {
+    const value = String(text || '').trim();
+    if (!value) return '';
+    return /[。.!！]$/.test(value) ? value : `${value}。`;
+}
+
+function renderConstraintSatisfaction(satisfaction) {
+    const section = $('constraintSatisfactionSection');
+    const el = $('constraintSatisfaction');
+    if (!section || !el) return;
+    if (!satisfaction) {
+        section.style.display = 'none';
+        return;
+    }
+    const satisfied = satisfaction.satisfied || [];
+    const violated = satisfaction.violated || [];
+    const warnings = satisfaction.warnings || [];
+    const summary = satisfaction.summary || '';
+    if (!summary && satisfied.length === 0 && violated.length === 0 && warnings.length === 0) {
+        section.style.display = 'none';
+        return;
+    }
+    section.style.display = 'block';
+    const renderItems = (items) => (items || []).slice(0, 4).map(item => {
+        if (typeof item === 'string') return `<li>${item}</li>`;
+        return `<li>${item.description || item.reason || item.type || JSON.stringify(item)}</li>`;
+    }).join('');
+    el.innerHTML = `
+        ${summary ? `<div class="constraint-summary">${summary}</div>` : ''}
+        <div class="constraint-grid">
+            ${satisfied.length ? `<div class="constraint-box ok"><h4>守住了</h4><ul>${renderItems(satisfied)}</ul></div>` : ''}
+            ${warnings.length ? `<div class="constraint-box warn"><h4>要留意</h4><ul>${renderItems(warnings)}</ul></div>` : ''}
+            ${violated.length ? `<div class="constraint-box bad"><h4>没完全满足</h4><ul>${renderItems(violated)}</ul></div>` : ''}
+        </div>
+    `;
 }
 
 // ---- AI 理解了什么 ----
@@ -358,6 +461,7 @@ function renderWaitWorthAdvice(data) {
         section.style.display = 'block';
         const worthIcon = wwa.worthWaiting ? '✅' : '❌';
         const maxWait = wwa.maxSuggestedWaitMinutes != null ? `建议最多等 ${wwa.maxSuggestedWaitMinutes} 分钟` : '';
+        const strategy = data.waitStrategyAdvice || {};
         el.innerHTML = `
             <div class="wait-advice">
                 <span class="wait-verdict">${worthIcon} ${wwa.worthWaiting ? '值得等' : '不值得等'}</span>
@@ -365,6 +469,8 @@ function renderWaitWorthAdvice(data) {
             </div>
             ${wwa.reason ? `<div class="wait-reason">${wwa.reason}</div>` : ''}
             ${wwa.switchToPlanBIf ? `<div class="wait-switch">🔄 ${wwa.switchToPlanBIf}</div>` : ''}
+            ${strategy.action ? `<div class="wait-strategy">${strategy.action}</div>` : ''}
+            ${strategy.dataNote ? `<div class="data-note">${strategy.dataNote}</div>` : ''}
         `;
         return;
     }
@@ -631,10 +737,205 @@ function renderGroupCompromise(data) {
     el.innerHTML = html || '<p class="cf-empty">暂无折中建议</p>';
 }
 
+// ---- 今晚路线 ----
+function renderDecisionRoute(data) {
+    const section = $('decisionRouteSection');
+    const el = $('decisionRoute');
+    if (!section || !el) return;
+
+    const dr = data.decisionRoute;
+    if (!dr || !dr.primary || !dr.primary.restaurantName) {
+        section.style.display = 'none';
+        return;
+    }
+    section.style.display = 'block';
+
+    const primary = dr.primary;
+    const fallbacks = dr.fallbacks || [];
+    const summary = dr.routeSummary || '';
+    const fallbackName = (rest) => rest.restaurantName || rest.name || rest.displayName || '暂无第三备选';
+    const fallbackText = (value, fallback) => {
+        if (value == null) return fallback;
+        if (typeof value === 'string') return value || fallback;
+        if (typeof value === 'object') return value.description || value.reason || value.message || fallback;
+        return String(value);
+    };
+
+    let html = `
+        <div class="route-primary">
+            <div class="route-level-badge route-a">A 首选</div>
+            <div class="route-name">${primary.restaurantName || '—'}</div>
+            <div class="route-reason">${primary.reason || ''}</div>
+        </div>
+    `;
+
+    fallbacks.forEach(fb => {
+        const levelClass = fb.level === 'B' ? 'route-b' : 'route-c';
+        const rest = fb.restaurant || {};
+        const name = fallbackName(rest);
+        const trigger = fallbackText(fb.trigger, fb.level === 'C' ? 'B 也不可用时' : '首选不可用');
+        const tradeOff = fallbackText(fb.tradeOff, fb.level === 'C' ? '暂无更稳妥的第三选择' : '');
+        const bestFor = fallbackText(fb.bestFor, fb.level === 'C' ? '暂无第三备选' : '');
+        html += `
+            <div class="route-arrow">↓ 如果 ${trigger}</div>
+            <div class="route-fallback">
+                <div class="route-level-badge ${levelClass}">${fb.level} 备选</div>
+                <div class="route-name">${name}</div>
+                <div class="route-tradeoff">⚖️ ${tradeOff}</div>
+                <div class="route-bestfor">🎯 ${bestFor}</div>
+            </div>
+        `;
+    });
+
+    if (!fallbacks.some(fb => fb.level === 'C')) {
+        html += `<div class="route-empty-c">暂无更稳妥的第三选择</div>`;
+    }
+
+    if (summary) {
+        html += `<div class="route-summary">${summary}</div>`;
+    }
+    if (dr.dataNote) {
+        html += `<div class="data-note">${dr.dataNote}</div>`;
+    }
+
+    el.innerHTML = html;
+}
+
+// ---- 接下来怎么做 ----
+function renderActionTimeline(data) {
+    const section = $('actionTimelineSection');
+    const el = $('actionTimeline');
+    if (!section || !el) return;
+
+    const at = data.actionTimeline;
+    if (!at || !at.steps || at.steps.length === 0) {
+        section.style.display = 'none';
+        return;
+    }
+    section.style.display = 'block';
+
+    const steps = at.steps;
+    const summary = at.summary || '';
+    const cta = at.cta || '';
+
+    let html = '';
+    if (summary) {
+        html += `<div class="timeline-summary">${summary}</div>`;
+    }
+
+    html += '<div class="timeline-steps">';
+    steps.forEach((step, i) => {
+        const isLast = i === steps.length - 1;
+        const offsetText = step.timeOffsetMinutes > 0 ? `约 ${step.timeOffsetMinutes} 分钟后` : '现在';
+        html += `
+            <div class="timeline-step">
+                <div class="timeline-dot ${isLast ? 'last' : ''}"></div>
+                ${!isLast ? '<div class="timeline-line"></div>' : ''}
+                <div class="timeline-content">
+                    <div class="timeline-label">${step.label || ''}</div>
+                    <div class="timeline-offset">${offsetText}</div>
+                    <div class="timeline-action">${step.action || ''}</div>
+                    ${step.target ? `<div class="timeline-target">→ ${step.target}</div>` : ''}
+                </div>
+            </div>
+        `;
+    });
+    html += '</div>';
+
+    if (cta) {
+        html += `<div class="timeline-cta">💡 ${cta}</div>`;
+    }
+    if (at.dataNote) {
+        html += `<div class="data-note">${at.dataNote}</div>`;
+    }
+
+    el.innerHTML = html;
+}
+
+// ---- 大家各自让了什么 ----
+function renderGroupFairnessLedger(data) {
+    const section = $('groupFairnessSection');
+    const el = $('groupFairnessLedger');
+    if (!section || !el) return;
+
+    const gfl = data.groupFairnessLedger;
+    if (!gfl || !gfl.enabled) {
+        section.style.display = 'none';
+        return;
+    }
+    section.style.display = 'block';
+
+    const stakeholders = gfl.stakeholders || [];
+    const summary = gfl.summary || '';
+    const fairnessNote = gfl.fairnessNote || '';
+
+    let html = '';
+    if (summary) {
+        html += `<div class="fairness-summary">${summary}</div>`;
+    }
+
+    stakeholders.forEach(sh => {
+        const impactClass = `impact-${sh.impactLevel || 'low'}`;
+        const impactLabel = { low: '轻微', medium: '中等', high: '明显' }[sh.impactLevel] || sh.impactLevel;
+        const protectedNeeds = (sh.protectedNeeds || []).map(n => `<li>✅ ${n}</li>`).join('');
+        const compromises = (sh.compromises || []).map(c => `<li>⚠️ ${c}</li>`).join('');
+
+        html += `
+            <div class="stakeholder-card">
+                <div class="stakeholder-header">
+                    <span class="stakeholder-role">${sh.role || '—'}</span>
+                    <span class="stakeholder-impact ${impactClass}">${impactLabel}妥协</span>
+                </div>
+                ${protectedNeeds ? `
+                    <div class="stakeholder-protected">
+                        <h5>保障了</h5>
+                        <ul>${protectedNeeds}</ul>
+                    </div>
+                ` : ''}
+                ${compromises ? `
+                    <div class="stakeholder-compromises">
+                        <h5>让步了</h5>
+                        <ul>${compromises}</ul>
+                    </div>
+                ` : ''}
+                ${sh.explanation ? `<div class="stakeholder-explanation">${sh.explanation}</div>` : ''}
+            </div>
+        `;
+    });
+
+    if (fairnessNote) {
+        html += `<div class="fairness-note">🤝 ${fairnessNote}</div>`;
+    }
+
+    el.innerHTML = html || '<p class="cf-empty">暂无妥协账本</p>';
+}
+
 // ---- 双榜对比 ----
 function renderRankings(platformRanking, decisionRanking) {
-    renderRankList('platformRanking', platformRanking || [], 'platform');
     renderRankList('decisionRanking', decisionRanking || [], 'decision');
+    renderRankList('platformRanking', platformRanking || [], 'platform');
+    renderRankingContrast(platformRanking || [], decisionRanking || []);
+}
+
+function renderRankingContrast(platformRanking, decisionRanking) {
+    const el = $('rankingContrast');
+    if (!el) return;
+    const platformTop = platformRanking[0]?.restaurant || {};
+    const decisionTop = decisionRanking[0]?.restaurant || {};
+    if (!platformTop.name && !decisionTop.name) {
+        el.innerHTML = '<p class="cf-empty">暂无对照信息</p>';
+        return;
+    }
+    const same = platformTop.id && platformTop.id === decisionTop.id;
+    const hardScope = lastDecideState.decisionResult?.candidateSetScope?.scopeDescription || '';
+    el.innerHTML = `
+        <div class="ranking-contrast-copy">
+            <p><strong>评分榜第一：</strong>${platformTop.name || '—'}${platformTop.cuisine ? `（${platformTop.cuisine}）` : ''}</p>
+            <p><strong>本次拍板：</strong>${decisionTop.name || '—'}${decisionTop.cuisine ? `（${decisionTop.cuisine}）` : ''}</p>
+            <p>${same ? '这次饭局榜和评分榜首选一致。' : '评分最高不等于这顿饭最适合：饭局榜会先守住本次硬约束，再比较味道、等待、预算和风险。'}</p>
+            ${hardScope ? `<p class="data-note">${hardScope}</p>` : ''}
+        </div>
+    `;
 }
 
 function renderRankList(elId, ranking, type) {
@@ -727,9 +1028,398 @@ function toggleSection(bodyId) {
 }
 
 // ============================================================
+// 重规划 — 计划有变？我重新帮你判断
+// ============================================================
+
+// 重规划示例按钮
+function initReplanExampleButtons() {
+    document.querySelectorAll('.pill-replan[data-change]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const el = $('changeInput');
+            if (el) el.value = btn.dataset.change;
+        });
+    });
+}
+
+// 清空重规划输入
+function clearReplan() {
+    const el = $('changeInput'); if (el) el.value = '';
+    safeStyle('replanResults', 'display', 'none');
+    safeStyle('replanLoading', 'display', 'none');
+}
+
+// 处理重规划
+async function handleReplan() {
+    const changeInputEl = $('changeInput');
+    const changeInput = changeInputEl ? changeInputEl.value.trim() : '';
+    if (!changeInput) { alert('请输入变化或追问内容'); return; }
+
+    if (!lastDecideState.mealIntent && !lastDecideState.userInput) {
+        alert('请先进行第一次决策，再使用追问功能');
+        return;
+    }
+
+    safeStyle('replanLoading', 'display', 'flex');
+    safeStyle('replanResults', 'display', 'none');
+    safeDisabled('replanBtn', true);
+
+    // 构造请求体
+    const requestBody = {
+        baseUserInput: lastDecideState.userInput,
+        selectedTags: lastDecideState.selectedTags,
+        changeInput: changeInput,
+        baseMealIntent: lastDecideState.mealIntent,
+        baseDecisionResult: lastDecideState.decisionResult,
+    };
+    if (lastDecideState.decisionStyle) {
+        requestBody.decisionStyle = lastDecideState.decisionStyle;
+    }
+
+    let data = null, errorType = null, errorMsg = '';
+    try {
+        const resp = await fetch(`${API_BASE_URL}/api/replan`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestBody),
+        });
+        if (!resp.ok) { errorType = 'api'; errorMsg = `重规划接口返回错误 ${resp.status}`; throw new Error(errorMsg); }
+        data = await resp.json();
+    } catch (err) {
+        if (!errorType) { errorType = 'network'; errorMsg = '无法连接后端服务，请确认 uvicorn 已启动'; }
+        alert(errorMsg + '（' + err.message + '）');
+    } finally {
+        safeStyle('replanLoading', 'display', 'none');
+        safeDisabled('replanBtn', false);
+    }
+
+    if (!data) return;
+    try { renderReplanResults(data); }
+    catch (err) {
+        console.error('重规划渲染失败:', err);
+        alert('重规划接口已返回，但页面渲染失败，请查看控制台（F12）');
+        safeText('replanRawJson', JSON.stringify(data, null, 2));
+        safeStyle('replanResults', 'display', 'block');
+    }
+}
+
+// 渲染重规划结果
+function renderReplanResults(data) {
+    safeStyle('replanResults', 'display', 'block');
+
+    const summary = data.replanSummary || {};
+    const intentDelta = data.intentDelta || {};
+    const decisionResult = data.decisionResult || {};
+    const replanType = data.replanType || 'what_if';
+
+    // ---- 1. 渲染摘要 ----
+    renderReplanSummary(summary, replanType, intentDelta, data.event || {}, data.affectedTarget || {});
+
+    // ---- 2. 渲染新的拍板 ----
+    renderReplanFinalDecision(decisionResult);
+
+    // ---- 3. 渲染新的 Plan B ----
+    renderReplanPlanB(decisionResult.planB);
+
+    // ---- 4. 渲染新的等位建议 ----
+    renderReplanWaitAdvice(decisionResult);
+
+    // ---- 5. 渲染新的点菜建议 ----
+    renderReplanDishAdvice(decisionResult.dishAdvice);
+
+    // ---- 6. 渲染意图变化 ----
+    renderReplanIntentDelta(intentDelta, data.mergedMealIntent);
+
+    // ---- 7. 渲染新的决策榜 ----
+    renderReplanRanking(decisionResult.decisionRanking);
+
+    // ---- 8. 原始 JSON ----
+    safeStyle('replanRawJsonSection', 'display', 'block');
+    safeText('replanRawJson', JSON.stringify(data, null, 2));
+
+    // 滚动到 replan 结果
+    const replanResults = $('replanResults');
+    if (replanResults) replanResults.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ---- 重规划摘要 ----
+function renderReplanSummary(summary, replanType, intentDelta, event, affectedTarget) {
+    const el = $('replanSummary');
+    if (!el) return;
+
+    const rankingChanged = summary.rankingChanged || false;
+    const beforePick = summary.beforePick || {};
+    const afterPick = summary.afterPick || {};
+    const whyChanged = summary.whyChanged || [];
+    const whyOriginalPickChanged = summary.whyOriginalPickChanged || '';
+    const whyNewPickWins = summary.whyNewPickWins || '';
+    const tradeOff = summary.tradeOff || '';
+    const addedHardConstraints = summary.addedHardConstraints || [];
+    const actionAdvice = summary.actionAdvice || '';
+    const understood = event.normalizedMeaning || intentDelta.explanation || '';
+    const targetName = affectedTarget.restaurantName || (
+        affectedTarget.targetType === 'user_preferences' ? '你的新偏好' :
+        affectedTarget.targetType === 'plan_b' ? 'Plan B' :
+        affectedTarget.targetType === 'current_primary' ? '当前首选店' : '候选方案'
+    );
+
+    const typeLabel = replanType === 'live_replan' ? '🔴 临场变化' : '🔵 假设追问';
+    const typeDesc = replanType === 'live_replan'
+        ? '现场情况发生了变化，系统已重新判断'
+        : '基于你的假设条件，系统已重新评估';
+
+    let changeIndicator = '';
+    if (rankingChanged) {
+        changeIndicator = `
+            <div class="replan-change-badge replan-changed-yes">
+                ✅ 推荐是否改变：是，建议换店
+            </div>
+            <div class="replan-pick-compare">
+                <div class="replan-pick-before">之前：<strong>${beforePick.restaurantName || '—'}</strong></div>
+                <div class="replan-pick-arrow">→</div>
+                <div class="replan-pick-after">现在：<strong>${afterPick.restaurantName || '—'}</strong></div>
+            </div>`;
+    } else {
+        changeIndicator = `
+            <div class="replan-change-badge replan-changed-no">
+                ➡️ 推荐是否改变：否，不用换店
+            </div>
+            <div class="replan-pick-compare">
+                <div class="replan-pick-still">仍然推荐：<strong>${afterPick.restaurantName || beforePick.restaurantName || '—'}</strong></div>
+            </div>`;
+    }
+
+    el.innerHTML = `
+        <div class="replan-type-badge">${typeLabel}</div>
+        <div class="replan-type-desc">${typeDesc}</div>
+        <div class="replan-understood">
+            <div><strong>系统理解的变化：</strong>${understood || '暂未识别出明确变化'}</div>
+            <div><strong>影响对象：</strong>${targetName}</div>
+        </div>
+        ${changeIndicator}
+        ${whyChanged.length > 0 ? `
+            <div class="replan-why">
+                <h4>📋 为什么变了</h4>
+                <ul>${whyChanged.map(w => `<li>${w}</li>`).join('')}</ul>
+            </div>
+        ` : ''}
+        <div class="replan-steps-grid">
+            <div class="replan-step-card"><h4>新增变化</h4><p>${understood || addedHardConstraints.join('、') || '本轮没有识别到明确新增约束'}</p></div>
+            <div class="replan-step-card"><h4>原首选为什么不稳</h4><p>${whyOriginalPickChanged || '原首选仍可作为候选，但已按新条件重新比较。'}</p></div>
+            <div class="replan-step-card"><h4>新首选为什么胜出</h4><p>${whyNewPickWins || '新首选在本轮候选中更能兼顾主要约束。'}</p></div>
+            <div class="replan-step-card"><h4>这次牺牲了什么</h4><p>${tradeOff || '没有明显新增牺牲点。'}</p></div>
+        </div>
+        ${actionAdvice ? `
+            <div class="replan-action">
+                <h4>💡 行动建议</h4>
+                <p>${actionAdvice}</p>
+            </div>
+        ` : ''}
+    `;
+}
+
+// ---- 重规划 - 新的拍板 ----
+function renderReplanFinalDecision(decisionResult) {
+    const card = $('replanNewDecision');
+    const el = $('replanFinalDecision');
+    if (!card || !el) return;
+
+    const fd = decisionResult.finalDecision;
+    const rec = decisionResult.topRecommendation;
+
+    if (!fd && !rec) { card.style.display = 'none'; return; }
+    card.style.display = 'block';
+
+    if (fd && fd.pick) {
+        const name = fd.pick.restaurantName || '—';
+        const decision = fd.decision || `建议选「${name}」`;
+        const finalText = decisionResult.finalDecisionText || buildFinalDecisionText(decisionResult);
+        const whyThisOne = fd.whyThisOne || [];
+        const tradeOffs = fd.tradeOffs || [];
+
+        el.innerHTML = `
+            <div class="decision-name">${name}</div>
+            ${finalText ? `<div class="final-decision-text">${finalText}</div>` : ''}
+            <div class="decision-action">${decision}</div>
+            ${whyThisOne.length > 0 ? `
+                <div class="decision-tradeoff">
+                    <div class="tradeoff-gains">
+                        <h4>✅ 为什么选它</h4>
+                        <ul>${whyThisOne.map(g => `<li>${g}</li>`).join('')}</ul>
+                    </div>
+                    ${tradeOffs.length > 0 ? `
+                        <div class="tradeoff-costs">
+                            <h4>⚠️ 但要接受</h4>
+                            <ul>${tradeOffs.map(c => `<li>${c}</li>`).join('')}</ul>
+                        </div>
+                    ` : ''}
+                </div>
+            ` : ''}
+        `;
+    } else if (rec) {
+        const name = rec.restaurantName || '—';
+        el.innerHTML = `
+            <div class="decision-name">${name}</div>
+            <div class="decision-action">建议选这家</div>
+        `;
+    }
+}
+
+// ---- 重规划 - 新的 Plan B ----
+function renderReplanPlanB(planB) {
+    const card = $('replanNewPlanB');
+    const el = $('replanPlanB');
+    if (!card || !el) return;
+    if (!planB || !planB.restaurant) { card.style.display = 'none'; return; }
+
+    card.style.display = 'block';
+    const r = planB.restaurant;
+    const triggers = (planB.triggerConditions || []).map(t => `<li>${t}</li>`).join('');
+    const guarantees = (planB.constraintGuarantees || []).map(g => `<li>✅ ${g}</li>`).join('');
+    el.innerHTML = `
+        <div class="planb-card">
+            <div class="planb-name">🏠 ${r.name || '?'}（${r.cuisine || ''}，人均${r.avgPrice || '?'}元）</div>
+            <div class="planb-triggers"><h4>什么情况下换这家</h4><ul>${triggers || '<li>首选店等位超时</li>'}</ul></div>
+            ${guarantees ? `<div class="planb-guarantees"><h4>换这家至少保底</h4><ul>${guarantees}</ul></div>` : ''}
+            ${planB.tradeOffSummary ? `<div class="planb-tradeoff">⚖️ ${planB.tradeOffSummary}</div>` : ''}
+        </div>
+    `;
+}
+
+// ---- 重规划 - 新的等位建议 ----
+function renderReplanWaitAdvice(decisionResult) {
+    const card = $('replanNewWait');
+    const el = $('replanWaitAdvice');
+    if (!card || !el) return;
+
+    const wwa = decisionResult.waitWorthAdvice;
+    if (!wwa) { card.style.display = 'none'; return; }
+
+    card.style.display = 'block';
+    const worthIcon = wwa.worthWaiting ? '✅' : '❌';
+    const maxWait = wwa.maxSuggestedWaitMinutes != null ? `建议最多等 ${wwa.maxSuggestedWaitMinutes} 分钟` : '';
+    el.innerHTML = `
+        <div class="wait-advice">
+            <span class="wait-verdict">${worthIcon} ${wwa.worthWaiting ? '值得等' : '不值得等'}</span>
+            ${maxWait ? `<span class="wait-max">${maxWait}</span>` : ''}
+        </div>
+        ${wwa.reason ? `<div class="wait-reason">${wwa.reason}</div>` : ''}
+        ${wwa.switchToPlanBIf ? `<div class="wait-switch">🔄 ${wwa.switchToPlanBIf}</div>` : ''}
+    `;
+}
+
+// ---- 重规划 - 新的点菜建议 ----
+function renderReplanDishAdvice(advice) {
+    const card = $('replanNewDish');
+    const el = $('replanDishAdvice');
+    if (!card || !el) return;
+    if (!advice) { card.style.display = 'none'; return; }
+
+    card.style.display = 'block';
+    const recDishes = (advice.recommendedDishes || []).map(d =>
+        `<div class="dish-item rec-dish"><span class="dish-name">${d.name || '?'}</span> <span class="dish-price">${d.referencePrice || '?'}元</span>${d.reason ? `<div class="dish-reason">${d.reason}</div>` : ''}</div>`
+    ).join('');
+    const riskyDishes = (advice.riskyDishes || []).map(d =>
+        `<div class="dish-item risk-dish"><span class="dish-name">${d.name || '?'}</span> <span class="dish-price">${d.referencePrice || '?'}元</span>${d.reason ? `<div class="dish-reason">${d.reason}</div>` : ''}</div>`
+    ).join('');
+
+    el.innerHTML = `
+        <div class="dish-grid">
+            <div class="dish-col recommend"><h4>✅ 放心点</h4>${recDishes || '<p class="cf-empty">暂无</p>'}</div>
+            <div class="dish-col risky"><h4>❌ 慎重点</h4>${riskyDishes || '<p class="cf-empty">暂无</p>'}</div>
+        </div>
+    `;
+}
+
+// ---- 重规划 - 意图变化 ----
+function renderReplanIntentDelta(intentDelta, mergedMealIntent) {
+    const card = $('replanIntentDelta');
+    const el = $('replanDeltaContent');
+    if (!card || !el) return;
+
+    const changedFields = intentDelta.changedFields || {};
+    const addedConstraints = intentDelta.addedConstraints || [];
+    const relaxedConstraints = intentDelta.relaxedConstraints || [];
+    const operations = intentDelta.operations || [];
+    const explanation = intentDelta.explanation || '';
+
+    if ((!changedFields || Object.keys(changedFields).length === 0) && operations.length === 0 && !explanation) {
+        card.style.display = 'none';
+        return;
+    }
+    card.style.display = 'block';
+
+    let html = '';
+    if (explanation) {
+        html += `<div class="replan-delta-explanation">${explanation}</div>`;
+    }
+    if (addedConstraints.length > 0) {
+        html += `<div class="replan-delta-section">
+            <h5>➕ 新增约束</h5>
+            <ul>${addedConstraints.map(c => `<li>${c}</li>`).join('')}</ul>
+        </div>`;
+    }
+    if (relaxedConstraints.length > 0) {
+        html += `<div class="replan-delta-section">
+            <h5>➖ 放宽约束</h5>
+            <ul>${relaxedConstraints.map(c => `<li>${c}</li>`).join('')}</ul>
+        </div>`;
+    }
+    if (Object.keys(changedFields).length > 0) {
+        const displayFields = Object.entries(changedFields)
+            .filter(([k]) => !k.startsWith('_'))
+            .map(([k, v]) => `<li><strong>${k}</strong>: ${typeof v === 'object' ? JSON.stringify(v) : v}</li>`)
+            .join('');
+        if (displayFields) {
+            html += `<div class="replan-delta-section">
+                <h5>📝 变化字段</h5>
+                <ul>${displayFields}</ul>
+            </div>`;
+        }
+    }
+    if (operations.length > 0) {
+        const opLabel = {
+            add_constraint: '新增约束',
+            remove_constraint: '移除约束',
+            relax_constraint: '放宽约束',
+            replace_value: '替换数值',
+            add_preference: '新增偏好',
+            remove_preference: '移除偏好',
+            increase_tolerance: '提高容忍',
+            decrease_tolerance: '降低容忍',
+            penalize_restaurant: '临时降权',
+            exclude_restaurant: '临时排除',
+            mark_unavailable: '标记不可用',
+        };
+        const displayOps = operations.map(op => {
+            const value = typeof op.value === 'object' && op.value !== null ? JSON.stringify(op.value) : (op.value ?? '');
+            const reason = op.reason ? `：${op.reason}` : '';
+            return `<li><strong>${opLabel[op.op] || op.op}</strong> ${op.field || ''} ${value}${reason}</li>`;
+        }).join('');
+        html += `<div class="replan-delta-section">
+            <h5>🧩 变化操作</h5>
+            <ul>${displayOps}</ul>
+        </div>`;
+    }
+
+    el.innerHTML = html || '<p class="cf-empty">未检测到具体变化</p>';
+}
+
+// ---- 重规划 - 新的决策榜 ----
+function renderReplanRanking(decisionRanking) {
+    const card = $('replanNewRanking');
+    const el = $('replanDecisionRanking');
+    if (!card || !el) return;
+    if (!decisionRanking || decisionRanking.length === 0) { card.style.display = 'none'; return; }
+
+    card.style.display = 'block';
+    renderRankList('replanDecisionRanking', decisionRanking, 'decision');
+}
+
+// ============================================================
 // 初始化
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
     checkHealth();
     loadTagGroups();
+    initReplanExampleButtons();
 });

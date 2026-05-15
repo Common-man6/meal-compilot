@@ -303,18 +303,18 @@ def test_influencer_risk_and_photo_consistency():
 
 def test_reviews_structure():
     """
-    评论结构测试：每家餐厅应有 3-5 条评论，评论字段完整。
+    评论结构测试：每家餐厅应有 8-15 条评论，评论字段完整。
     """
     issues = []
     for r in RESTAURANTS:
         reviews = r.get("reviews", [])
-        if len(reviews) < 3:
-            issues.append((r["id"], f"评论数不足：{len(reviews)} < 3"))
-        if len(reviews) > 6:
-            issues.append((r["id"], f"评论数过多：{len(reviews)} > 6"))
+        if len(reviews) < 8:
+            issues.append((r["id"], f"评论数不足：{len(reviews)} < 8"))
+        if len(reviews) > 15:
+            issues.append((r["id"], f"评论数过多：{len(reviews)} > 15"))
 
         for rev in reviews:
-            for req_field in ("id", "userName", "content", "rating", "tags", "date"):
+            for req_field in ("id", "reviewId", "userName", "userType", "content", "rating", "tags", "date", "aspects", "sentiment", "evidenceSpan", "mentionedDishes"):
                 if req_field not in rev:
                     issues.append((r["id"], f"评论缺字段 {req_field}"))
             # rating 应在 1-5 范围
@@ -342,7 +342,7 @@ def test_dishes_structure():
             issues.append((r["id"], f"慎点菜不足：{len(risky)} < 1"))
 
         for d in rec + risky:
-            for req_field in ("name", "reason", "referencePrice"):
+            for req_field in ("name", "dishName", "reason", "referencePrice", "price", "spicyLevel", "tasteTags", "recommendedFor", "avoidFor", "dishEvidence", "riskReason"):
                 if req_field not in d:
                     issues.append((r["id"], f"菜品缺字段 {req_field}"))
 
