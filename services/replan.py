@@ -62,6 +62,11 @@ RESTAURANT_SUMMARY_FIELDS = [
     "cuisine",
     "avgPrice",
     "distanceMinutes",
+    "distanceKm",
+    "walkMinutes",
+    "taxiMinutes",
+    "transitMinutes",
+    "distanceLabel",
     "platformRating",
     "queueInfo",
     "waitingRisk",
@@ -94,6 +99,11 @@ VALUE_FIELDS = {
     "locationPreference",
     "needsPlanB",
     "scene",
+    "groupPreferences",
+    "commonConstraints",
+    "tastePreference",
+    "spicyPreference",
+    "spicyTolerance",
 }
 VALID_OPS = {
     "add_constraint",
@@ -132,6 +142,7 @@ def _default_delta(change_input: str = "") -> dict:
     return {
         "replanType": "unknown",
         "confidence": 0.0,
+        "changeTypes": [],
         "operations": [],
         "affectedTarget": {
             "targetType": "user_preferences",
@@ -276,6 +287,113 @@ def _parse_party_delta(text: str, base_party_size: int) -> Optional[int]:
     if "多了个小孩" in text or "多了一个小孩" in text:
         return base_party_size + 1
     return None
+
+
+def _parse_added_person_count(text: str) -> int:
+    """Parse second-turn additions like “他爸爸也要来” without treating them as total party size."""
+    compact = (text or "").replace(" ", "")
+    if not compact:
+        return 0
+
+    explicit = re.search(r"(?:多了|又多了|加了|新增|来了|加上)\s*([0-9一二两俩三四五六七八九十]+)\s*(?:个人|人|位)", compact)
+    if explicit:
+        return _cn_int(explicit.group(1)) or 0
+
+    pairs = ("爸妈", "父母", "爸爸妈妈", "爹妈")
+    if any(f"{word}也" in compact or f"{word}要来" in compact or f"{word}一起来" in compact for word in pairs):
+        return 2
+
+    single_people = (
+        "爸爸",
+        "妈妈",
+        "父亲",
+        "母亲",
+        "老公",
+        "老婆",
+        "男朋友",
+        "女朋友",
+        "对象",
+        "朋友",
+        "同事",
+        "孩子",
+        "小孩",
+        "儿子",
+        "女儿",
+    )
+    arrival_markers = ("也要来", "也来", "要来", "一起来", "一起过来", "也过去", "也去")
+    if any(person in compact and any(marker in compact for marker in arrival_markers) for person in single_people):
+        return 1
+
+    if any(marker in compact for marker in ("也要来", "也来", "一起来")):
+        return 1
+    return 0
+
+
+def _parse_removed_person_count(text: str) -> int:
+    compact = (text or "").replace(" ", "")
+    if not compact:
+        return 0
+    explicit = re.search(r"(?:少了|走了|不来了|临时少)\s*([0-9一二两俩三四五六七八九十]+)\s*(?:个人|人|位)", compact)
+    if explicit:
+        return _cn_int(explicit.group(1)) or 0
+    if any(k in compact for k in ("爸爸不来了", "妈妈不来了", "朋友不来了", "同事不来了", "孩子不来了", "小孩不来了", "他不来了", "她不来了")):
+        return 1
+    return 0
+
+
+def _detect_spicy_preference(text: str) -> bool:
+    """Detect wanting spicy food; this is a taste preference, not no_spicy."""
+    compact = (text or "").replace(" ", "")
+    if not compact:
+        return False
+    if any(k in compact for k in ("可以吃辣了", "能吃辣了", "都能吃辣了", "不吃辣的人不来了")):
+        return False
+    if any(k in compact for k in ("不吃辣", "不能吃辣", "不要辣", "别太辣", "不想太辣", "微辣")):
+        return False
+    return any(k in compact for k in ("要吃辣", "想吃辣", "吃辣一点", "辣一点", "重辣", "越辣越好"))
+
+
+def _append_group_preference(base_intent: dict, count: int, preferences: dict, constraints: Optional[dict] = None) -> list[dict]:
+    groups = copy.deepcopy(base_intent.get("groupPreferences") or [])
+    if count <= 0:
+        return groups
+    groups.append(
+        {
+            "count": count,
+            "preferences": preferences or {},
+            "constraints": constraints or {},
+        }
+    )
+    return groups
+
+
+def _append_incremental_conflict_warnings(intent: dict) -> dict:
+    """Keep merged intent coherent after applying second-turn operations."""
+    merged = copy.deepcopy(intent or {})
+    diet = merged.setdefault("dietConstraints", [])
+    conflicts = merged.setdefault("conflictPoints", [])
+    warnings = merged.setdefault("semanticWarnings", [])
+    wants_spicy = merged.get("tastePreference") == "spicy" or merged.get("spicyPreference") == "heavy_spicy"
+    if "no_spicy" in diet and wants_spicy:
+        _append_unique(conflicts, "spicy_conflict")
+        _append_unique(warnings, "你同时表达了不吃辣约束和吃辣偏好，系统会优先保护不能吃辣的人，并把辣味需求作为可选偏好处理。")
+    return merged
+
+
+def _infer_change_types_from_operations(operations: list[dict]) -> list[str]:
+    change_types: list[str] = []
+    for op in operations or []:
+        field = op.get("field")
+        action = op.get("op")
+        if field == "partySize":
+            _append_unique(change_types, "ADD_PERSON")
+        elif field == "restaurantAvailability" or action in {"penalize_restaurant", "exclude_restaurant", "mark_unavailable"}:
+            _append_unique(change_types, "CHANGE_SITUATION")
+        elif field in {"dietConstraints", "avoidRisks", "budgetMax", "cuisinePreference"}:
+            _append_unique(change_types, "ADD_CONSTRAINT" if action in {"add_constraint", "replace_or_add_constraint", "replace_value"} else "CHANGE_PREFERENCE")
+        elif field in {"priorityAspects", "photoNeed", "tastePreference", "spicyPreference", "spicyTolerance", "scene"}:
+            _append_unique(change_types, "CHANGE_PREFERENCE")
+    return change_types
 
 
 def _safe_float(value: Any, default: float = 0.0) -> float:
@@ -484,6 +602,7 @@ def _build_delta_from_parsed(parsed: dict, change_input: str, base_result: Optio
             "affectedTarget": target,
             "explanation": parsed.get("explanation") or _explain_operations(operations),
             "rawInput": change_input or "",
+            "changeTypes": parsed.get("changeTypes") if isinstance(parsed.get("changeTypes"), list) else _infer_change_types_from_operations(operations),
         }
     )
     _populate_compat_fields(delta)
@@ -566,7 +685,8 @@ exclude_restaurant, mark_unavailable
 field 取值：
 dietConstraints, avoidRisks, priorityAspects, toleratedWeaknesses, budgetMax,
 waitToleranceMinutes, distanceToleranceMinutes, partySize, photoNeed,
-conflictPoints, restaurantAvailability
+conflictPoints, restaurantAvailability, groupPreferences, commonConstraints,
+tastePreference, spicyPreference, spicyTolerance
 
 示例：
 1. baseMealIntent.dietConstraints=["no_spicy"], changeInput="可以吃辣了"
@@ -585,6 +705,9 @@ conflictPoints, restaurantAvailability
    -> remove_constraint dietConstraints no_spicy
 8. baseMealIntent.partySize=3, changeInput="又多了两个人"
    -> replace_value partySize oldValue=3 value=5
+9. baseMealIntent.partySize=2, changeInput="他爸爸也要来，要吃辣"
+   -> replace_value partySize oldValue=2 value=3 + replace_value tastePreference value="spicy"
+      注意：“要吃辣”是口味偏好，不是 no_spicy 约束。
 """.strip()
     user_prompt = json.dumps(
         {
@@ -603,6 +726,7 @@ def _fallback_replan_delta(change_input: str, base_intent: dict, base_result: Op
     text = (change_input or "").replace(" ", "")
     base_intent = base_intent or {}
     operations: list[dict] = []
+    change_types: list[str] = []
     replan_type = "unknown"
     confidence = 0.35
     explanation = "暂未识别到明确变化，先保留原决策。"
@@ -614,6 +738,7 @@ def _fallback_replan_delta(change_input: str, base_intent: dict, base_result: Op
 
     scene_change = _detect_scene_change(change_input)
     if scene_change:
+        _append_unique(change_types, "CHANGE_PREFERENCE")
         replan_type = "preference_update"
         confidence = max(confidence, 0.82)
         operations.append(
@@ -634,6 +759,7 @@ def _fallback_replan_delta(change_input: str, base_intent: dict, base_result: Op
         and not _is_excluded_cuisine_context(text, cuisine)
     ]
     if cuisine_preferences:
+        _append_unique(change_types, "ADD_CONSTRAINT")
         replan_type = "constraint_update"
         confidence = max(confidence, 0.88)
         operations.append(
@@ -650,12 +776,14 @@ def _fallback_replan_delta(change_input: str, base_intent: dict, base_result: Op
     relax_spicy = any(k in text for k in ("可以吃辣", "能吃辣", "都能吃辣", "吃辣了", "不吃辣的人不来了", "不吃辣的那个人不来了"))
     add_no_spicy = any(k in text for k in ("不吃辣", "不能吃辣", "不要辣", "怕辣")) and not relax_spicy
     if relax_spicy:
+        _append_unique(change_types, "CHANGE_PREFERENCE")
         replan_type = "constraint_update"
         confidence = 0.86
         operations.append(_operation("remove_constraint", "dietConstraints", "no_spicy", "no_spicy", "你已经放宽了不吃辣约束"))
         operations.append(_operation("remove_constraint", "conflictPoints", "no_spicy", "no_spicy", "不吃辣相关冲突已不再作为硬约束"))
         explanation = "你已经放宽了不吃辣约束，系统会重新纳入部分辣味餐厅，但不会默认你必须吃辣。"
     elif add_no_spicy:
+        _append_unique(change_types, "ADD_CONSTRAINT")
         replan_type = "constraint_update"
         confidence = 0.82
         operations.append(_operation("add_constraint", "dietConstraints", "no_spicy", None, "新增不吃辣饮食限制"))
@@ -663,6 +791,7 @@ def _fallback_replan_delta(change_input: str, base_intent: dict, base_result: Op
         explanation = "新增了不吃辣约束，系统会优先避开辣味风险。"
 
     if any(k in text for k in ("不考虑拍照", "不看拍照", "不看出片", "只看味道", "只想吃好吃")):
+        _append_unique(change_types, "CHANGE_PREFERENCE")
         replan_type = "preference_update"
         confidence = max(confidence, 0.84)
         operations.append(_operation("remove_preference", "priorityAspects", "photo", "photo", "不再把拍照作为优先项"))
@@ -670,6 +799,7 @@ def _fallback_replan_delta(change_input: str, base_intent: dict, base_result: Op
         operations.append(_operation("replace_value", "photoNeed", "none", base_intent.get("photoNeed"), "拍照需求降低"))
         explanation = "你把重点从出片转到味道，系统会降低拍照权重、提高口味稳定性。"
     elif any(k in text for k in ("更想拍照", "想拍照", "出片", "环境好拍")):
+        _append_unique(change_types, "CHANGE_PREFERENCE")
         replan_type = "preference_update"
         confidence = max(confidence, 0.78)
         operations.append(_operation("add_preference", "priorityAspects", "photo", None, "新增拍照出片偏好"))
@@ -678,6 +808,7 @@ def _fallback_replan_delta(change_input: str, base_intent: dict, base_result: Op
 
     budget_context = any(k in text for k in ("预算", "人均", "贵", "便宜", "价格", "钱", "消费", "不超过", "最多", "控制在", "别超过"))
     if budget_context:
+        _append_unique(change_types, "ADD_CONSTRAINT" if budget is not None else "CHANGE_PREFERENCE")
         replan_type = "what_if" if hypothetical else "constraint_update"
         confidence = max(confidence, 0.84)
         budget_is_upper_bound = budget is not None and _has_budget_upper_bound_language(text)
@@ -698,6 +829,7 @@ def _fallback_replan_delta(change_input: str, base_intent: dict, base_result: Op
 
     wait_relax = any(k in text for k in ("多等", "等久一点", "可以等", "能等", "愿意等")) and not any(k in text for k in ("排队要", "到了", "发现"))
     if wait_relax:
+        _append_unique(change_types, "CHANGE_PREFERENCE")
         replan_type = "what_if"
         confidence = max(confidence, 0.82)
         value = duration
@@ -707,6 +839,7 @@ def _fallback_replan_delta(change_input: str, base_intent: dict, base_result: Op
     no_queue_update = any(k in text for k in ("不想排", "不排队", "不等了", "不想等", "别排队", "别等", "不排")) and not wait_relax
     explicit_wait_limit = any(k in text for k in ("最多等", "超过", "等待上限", "最多排", "最多"))
     if no_queue_update or explicit_wait_limit:
+        _append_unique(change_types, "CHANGE_PREFERENCE")
         replan_type = "constraint_update" if replan_type == "unknown" else replan_type
         confidence = max(confidence, 0.84)
         tolerance = duration if explicit_wait_limit and duration is not None else min(int(base_intent.get("waitToleranceMinutes") or 15), 15)
@@ -717,6 +850,7 @@ def _fallback_replan_delta(change_input: str, base_intent: dict, base_result: Op
 
     wait_problem = any(k in text for k in ("排队", "要排", "等位", "要等", "排很久", "等太久")) and not wait_relax
     if wait_problem:
+        _append_unique(change_types, "CHANGE_SITUATION")
         replan_type = "live_replan"
         confidence = max(confidence, 0.9)
         target = _resolve_target({"targetType": "current_primary"}, change_input, base_result, current_restaurant_id)
@@ -733,6 +867,7 @@ def _fallback_replan_delta(change_input: str, base_intent: dict, base_result: Op
 
     unavailable = any(k in text for k in ("满了", "没位置", "不开", "关门", "卖完", "不行"))
     if unavailable:
+        _append_unique(change_types, "CHANGE_SITUATION")
         replan_type = "availability_issue"
         confidence = max(confidence, 0.86)
         target = _resolve_target({}, change_input, base_result, current_restaurant_id)
@@ -755,6 +890,7 @@ def _fallback_replan_delta(change_input: str, base_intent: dict, base_result: Op
             explanation = "当前候选出现现场不可用风险，建议切换到更稳选择。"
 
     if any(k in text for k in ("下雨", "不想走远", "附近优先", "赶时间", "快点吃上", "不想跑远")):
+        _append_unique(change_types, "CHANGE_PREFERENCE")
         replan_type = "constraint_update"
         confidence = max(confidence, 0.8)
         operations.append(_operation("replace_value", "distanceConcerned", True, base_intent.get("distanceConcerned"), "距离和省时优先"))
@@ -762,12 +898,53 @@ def _fallback_replan_delta(change_input: str, base_intent: dict, base_result: Op
         operations.append(_operation("add_preference", "priorityAspects", "time_saving", None, "更想尽快吃上"))
         explanation = "你更在意距离和省时，系统会重新评估远距离或等待较久的候选。"
 
-    new_party = _parse_party_delta(text, int(base_intent.get("partySize") or 2))
-    if new_party is not None:
+    base_party_size = int(base_intent.get("partySize") or 2)
+    added_people = _parse_added_person_count(text)
+    removed_people = _parse_removed_person_count(text)
+    spicy_preference = _detect_spicy_preference(text)
+    if added_people:
+        new_party = min(20, base_party_size + added_people)
+        _append_unique(change_types, "ADD_PERSON")
+        replan_type = "group_change"
+        confidence = max(confidence, 0.84)
+        operations.append(_operation("replace_value", "partySize", new_party, base_intent.get("partySize"), "新增同行人"))
+        if spicy_preference:
+            groups = _append_group_preference(
+                base_intent,
+                added_people,
+                {"tastePreference": "spicy", "priorityAspects": ["taste"]},
+                {},
+            )
+            operations.append(_operation("replace_value", "groupPreferences", groups, base_intent.get("groupPreferences"), "新增同行人的吃辣偏好"))
+        explanation = f"新增 {added_people} 位同行者，用餐人数调整为 {new_party} 人，系统会重新评估多人约束和偏好。"
+    elif removed_people:
+        new_party = max(1, base_party_size - removed_people)
+        _append_unique(change_types, "REMOVE_PERSON")
+        replan_type = "group_change"
+        confidence = max(confidence, 0.78)
+        operations.append(_operation("replace_value", "partySize", new_party, base_intent.get("partySize"), "减少同行人"))
+        explanation = f"同行人数减少 {removed_people} 位，用餐人数调整为 {new_party} 人。"
+    else:
+        new_party = _parse_party_delta(text, base_party_size)
+    has_party_operation = any(op.get("field") == "partySize" for op in operations)
+    if new_party is not None and not has_party_operation:
+        _append_unique(change_types, "ADD_PERSON" if new_party > base_party_size else "REMOVE_PERSON" if new_party < base_party_size else "CHANGE_PREFERENCE")
         replan_type = "group_change"
         confidence = max(confidence, 0.78)
         operations.append(_operation("replace_value", "partySize", new_party, base_intent.get("partySize"), "人数发生变化"))
         explanation = f"用餐人数调整为 {new_party} 人，系统会重新评估等位、环境和多人折中。"
+
+    if spicy_preference:
+        _append_unique(change_types, "ADD_CONSTRAINT")
+        _append_unique(change_types, "CHANGE_PREFERENCE")
+        replan_type = "group_change" if added_people else "preference_update"
+        confidence = max(confidence, 0.82)
+        operations.append(_operation("replace_value", "tastePreference", "spicy", base_intent.get("tastePreference"), "新增吃辣口味偏好"))
+        operations.append(_operation("replace_value", "spicyPreference", "spicy", base_intent.get("spicyPreference"), "新增吃辣口味偏好"))
+        operations.append(_operation("replace_value", "spicyTolerance", "hot", base_intent.get("spicyTolerance"), "新增吃辣口味偏好"))
+        operations.append(_operation("add_preference", "priorityAspects", "taste", None, "吃辣偏好仍按口味维度处理"))
+        if not added_people:
+            explanation = "你新增了吃辣口味偏好，系统会按口味偏好重新判断，但不会把它当成不吃辣约束。"
 
     if not operations:
         delta = _default_delta(change_input)
@@ -779,6 +956,7 @@ def _fallback_replan_delta(change_input: str, base_intent: dict, base_result: Op
             "operations": operations,
             "affectedTarget": target,
             "explanation": explanation,
+            "changeTypes": change_types,
         }
 
     _populate_compat_fields(delta)
@@ -991,6 +1169,33 @@ def _apply_operations_with_report(base_intent: dict, operations: list[dict]) -> 
     if "photo" not in merged.get("priorityAspects", []) and merged.get("photoNeed") in {"important", "must"}:
         merged["photoNeed"] = "nice_to_have"
 
+    # Budget consistency: if budgetMax was set to a concrete value but budgetIntent
+    # is still "flexible"/"no_limit"/"unknown", validate_meal_intent will clear
+    # budgetMax. Proactively fix this here.
+    if merged.get("budgetMax") is not None and merged.get("budgetIntent") in {"flexible", "no_limit", "unknown"}:
+        if merged.get("budgetMin") is not None:
+            merged["budgetIntent"] = "range"
+            merged["budgetRange"] = {"min": merged["budgetMin"], "max": merged["budgetMax"]}
+        else:
+            merged["budgetIntent"] = "strict_limit"
+            merged["budgetRange"] = {"min": None, "max": merged["budgetMax"]}
+        merged["priceSensitivity"] = "high"
+        merged["budgetFlexibility"] = "low"
+
+    # Budget relaxation consistency: if budgetMax was cleared (user relaxed budget),
+    # budgetIntent and related fields should reflect the relaxed state.
+    if merged.get("budgetMax") is None and merged.get("budgetIntent") in {"strict_limit", "range"}:
+        if merged.get("budgetMin") is not None:
+            merged["budgetIntent"] = "lower_bound"
+            merged["budgetRange"] = {"min": merged["budgetMin"], "max": None}
+            merged["priceSensitivity"] = "medium"
+            merged["budgetFlexibility"] = "medium"
+        else:
+            merged["budgetIntent"] = "flexible"
+            merged["budgetRange"] = {"min": None, "max": None}
+            merged["priceSensitivity"] = "low"
+            merged["budgetFlexibility"] = "high"
+
     return merged, applied, warnings
 
 
@@ -1161,7 +1366,9 @@ def parse_replan_event(change_input: str, base_decision: Optional[dict], event: 
         supervisor_target = "meal_intent"
 
     warnings = []
-    if event_type == "unknown" and not operations:
+    if (intent_delta or {}).get("fallbackUsed"):
+        warnings.append((intent_delta or {}).get("fallbackReason") or "未识别结构化变化，已回退处理。")
+    elif event_type == "unknown" and not operations:
         warnings.append("暂未识别到明确变化，已保留原决策。")
 
     return {
@@ -1847,6 +2054,7 @@ async def replan_decide_async(
             base_intent = parse_meal_intent(base_user_input or "", normalized if normalized else selected_tags)
 
         before_result = _clean_text(base_decision_result) if base_decision_result else decide_from_meal_intent(base_intent, restaurants, decision_style)
+        agent_trace: list[dict] = []
 
         delta = None
         if is_llm_enabled():
@@ -1864,18 +2072,45 @@ async def replan_decide_async(
             delta["source"] = "rule_fallback"
         else:
             delta["source"] = "llm"
+        agent_trace.append(
+            {
+                "step": "replan_event_understanding",
+                "source": delta.get("source"),
+                "changeTypes": delta.get("changeTypes", []),
+                "operationCount": len(delta.get("operations", []) or []),
+                "rawInput": change_input or "",
+            }
+        )
 
         target = _resolve_target(delta.get("affectedTarget"), change_input, before_result, current_restaurant_id)
         delta["affectedTarget"] = target
         event = _event_from_delta(delta, change_input)
         merged_intent, applied_operations, apply_warnings = _apply_operations_with_report(base_intent, delta.get("operations", []))
         merged_intent = validate_meal_intent(merged_intent, change_input)
+        text_concat_fallback_used = False
+        if not applied_operations and event.get("eventType") == "unknown" and base_user_input:
+            fallback_input = f"{base_user_input}，{change_input}" if change_input else base_user_input
+            merged_intent = parse_meal_intent(fallback_input, normalized if normalized else selected_tags)
+            merged_intent = validate_meal_intent(merged_intent, fallback_input)
+            text_concat_fallback_used = True
+            delta["source"] = "text_concat_fallback"
+            delta["fallbackUsed"] = True
+            delta["fallbackReason"] = "未识别结构化增量变化，回退到合并文本解析。"
+            llm_warnings.append("未识别结构化增量变化，已回退到合并文本解析。")
+            agent_trace.append(
+                {
+                    "step": "fallback",
+                    "source": "text_concat_fallback",
+                    "reason": delta["fallbackReason"],
+                }
+            )
+        merged_intent = _append_incremental_conflict_warnings(merged_intent)
         merged_intent["constraintProfile"] = build_constraint_profile(merged_intent)
         llm_warnings.extend(apply_warnings)
         adjustments = build_temporary_adjustments(event, target, delta, before_result)
         replan_event = parse_replan_event(change_input, before_result, event, target, delta, adjustments)
 
-        if event.get("eventType") == "unknown" and not applied_operations and base_decision_result:
+        if event.get("eventType") == "unknown" and not applied_operations and not text_concat_fallback_used and base_decision_result:
             after_result = before_result
             supervisor_review = {
                 "passed": True,
@@ -1935,6 +2170,7 @@ async def replan_decide_async(
             "llmUsed": llm_used,
             "llmUsedFor": llm_used_for,
             "llmWarnings": llm_warnings,
+            "agentTrace": agent_trace,
             "dataDisclaimer": DATA_DISCLAIMER,
         }
         return _clean_text(result)

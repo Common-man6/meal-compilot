@@ -24,6 +24,7 @@ import asyncio
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from services.agent import decide_meal
+from services.intent_parser import parse_meal_intent
 from services.tag_registry import get_nocode_tag_config, TAG_GROUPS
 from app import _slim_api_response
 
@@ -73,6 +74,7 @@ OPTIONAL_PRESENTATION_FIELDS = [
 # restaurant 精简对象冻结字段
 RESTAURANT_SUMMARY_FIELDS = [
     "id", "name", "cuisine", "area", "avgPrice", "distanceMinutes",
+    "distanceKm", "walkMinutes", "taxiMinutes", "transitMinutes", "distanceLabel",
     "platformRating", "reviewCount", "tags",
     "tasteScore", "ingredientScore", "consistencyScore",
     "environmentScore", "serviceScore", "valueScore", "photoSocialScore",
@@ -386,3 +388,102 @@ def test_mock_response_has_all_frozen_fields():
         f"❌ mock_response.json 缺少冻结字段: {missing}\n"
         f"   mock_response.json 必须与 /api/decide 真实返回结构一致"
     )
+
+
+# ============================================================
+# 测试：距离字段透传（distanceKm / walkMinutes / taxiMinutes / transitMinutes / distanceLabel）
+# ============================================================
+
+DISTANCE_EXTENSION_FIELDS = [
+    "distanceMinutes",
+    "distanceKm",
+    "distanceLabel",
+]
+
+
+def test_top_recommendation_has_distance_fields():
+    """验证 topRecommendation 的餐厅摘要包含距离字段（distanceMinutes + distanceLabel 或 distanceKm）"""
+    result = _run_decide("今晚约会，预算150，不想排队，味道不能翻车")
+    top = result.get("topRecommendation", {})
+
+    # topRecommendation 不是 restaurant 精简对象，但需要 distanceMinutes
+    dm = top.get("distanceMinutes")
+    # distanceMinutes 可能为 None（如果 topRecommendation 不直接包含 restaurant 数据）
+    # 但排序榜中的 restaurant 一定包含
+    ranking = result.get("decisionRanking", [])
+    if ranking:
+        rest = ranking[0].get("restaurant", {})
+        assert rest.get("distanceMinutes") is not None, (
+            f"❌ decisionRanking[0].restaurant 缺少 distanceMinutes: {rest.get('id', '?')}"
+        )
+        # distanceLabel 或 distanceKm 至少有一个
+        has_label = rest.get("distanceLabel") is not None and rest.get("distanceLabel") != ""
+        has_km = rest.get("distanceKm") is not None
+        assert has_label or has_km, (
+            f"❌ decisionRanking[0].restaurant 缺少 distanceLabel 和 distanceKm: {rest.get('id', '?')}"
+        )
+
+
+def test_ranking_restaurants_have_distance_fields():
+    """验证排序榜中每个 restaurant 对象包含距离扩展字段"""
+    result = _run_decide("家庭聚餐，预算200，需要包间")
+
+    for ranking_name in ["platformRanking", "decisionRanking"]:
+        ranking = result.get(ranking_name, [])
+        for i, item in enumerate(ranking):
+            restaurant = item.get("restaurant", {})
+            for field in DISTANCE_EXTENSION_FIELDS:
+                assert field in restaurant, (
+                    f"❌ {ranking_name}[{i}].restaurant 缺少距离字段: {field}\n"
+                    f"   restaurant id: {restaurant.get('id', '?')}"
+                )
+
+
+def test_planb_has_distance_fields():
+    """验证 planB.restaurant 包含距离扩展字段"""
+    result = _run_decide("一个人吃，不想排队，赶时间")
+    plan_b = result.get("planB")
+
+    if plan_b and isinstance(plan_b, dict) and plan_b.get("restaurant"):
+        restaurant = plan_b["restaurant"]
+        for field in DISTANCE_EXTENSION_FIELDS:
+            assert field in restaurant, (
+                f"❌ planB.restaurant 缺少距离字段: {field}\n"
+                f"   restaurant id: {restaurant.get('id', '?')}"
+            )
+
+
+def test_replan_distance_fields():
+    """验证 /api/replan 返回的新推荐和 Plan B 中包含距离字段"""
+    from services.replan import decide_from_meal_intent, parse_intent_delta, merge_intent_delta
+
+    # 使用同步方式获取基础决策
+    base_intent = parse_meal_intent("约会，环境好一点，贵点可以", [])
+    base_result = decide_from_meal_intent(base_intent, RESTAURANTS, "balanced")
+
+    # 模拟 replan: 改预算
+    delta = parse_intent_delta("预算改成100以内", base_intent, [])
+    merged = merge_intent_delta(base_intent, delta)
+    merged["budgetMax"] = 100
+
+    # 使用合并后的 intent 重新决策
+    replan_result = decide_from_meal_intent(merged, RESTAURANTS, "balanced")
+
+    # 检查 decisionRanking 中的 restaurant
+    for ranking_name in ["platformRanking", "decisionRanking"]:
+        ranking = replan_result.get(ranking_name, [])
+        if ranking:
+            rest = ranking[0].get("restaurant", {})
+            for field in DISTANCE_EXTENSION_FIELDS:
+                assert field in rest, (
+                    f"❌ replan decisionResult.{ranking_name}[0].restaurant 缺少距离字段: {field}"
+                )
+
+    # 检查 planB
+    plan_b = replan_result.get("planB")
+    if plan_b and isinstance(plan_b, dict) and plan_b.get("restaurant"):
+        restaurant = plan_b["restaurant"]
+        for field in DISTANCE_EXTENSION_FIELDS:
+            assert field in restaurant, (
+                f"❌ replan planB.restaurant 缺少距离字段: {field}"
+            )

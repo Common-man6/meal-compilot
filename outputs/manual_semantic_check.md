@@ -32,8 +32,8 @@
   "budgetMax": null,
   "budgetMin": 100,
   "budgetTarget": null,
-  "budgetIntent": "lower_bound",
-  "priceSensitivity": "medium",
+  "budgetIntent": "flexible",
+  "priceSensitivity": "low",
   "cuisinePreference": [],
   "cuisineOptional": [],
   "dietConstraints": [],
@@ -41,7 +41,7 @@
   "avoidRisks": [],
   "waitToleranceMinutes": null,
   "diningTimingIntent": "unknown",
-  "needsPlanB": false,
+  "needsPlanB": true,
   "semanticWarnings": []
 }
 ```
@@ -60,7 +60,7 @@
     "出品稳定",
     "适合提前规划"
   ],
-  "oneLiner": "口味评分 4.9，符合您\"口味\"的需求，推荐选择"
+  "oneLiner": "稳定性评分 4.5，符合您\"稳定性\"的需求，推荐选择"
 }
 ```
 
@@ -79,11 +79,6 @@
       "type": "stable_output",
       "value": true,
       "reason": "用户需要更省心、稳定、少踩雷的选择"
-    },
-    {
-      "type": "premium_preferred",
-      "value": 100,
-      "reason": "用户不追求低价，更愿意为更好的体验或品质付费"
     }
   ],
   "softPreferences": []
@@ -111,7 +106,7 @@
   "avoidRisks": [],
   "waitToleranceMinutes": null,
   "diningTimingIntent": "unknown",
-  "needsPlanB": false,
+  "needsPlanB": true,
   "semanticWarnings": []
 }
 ```
@@ -177,7 +172,7 @@
   "avoidRisks": [],
   "waitToleranceMinutes": null,
   "diningTimingIntent": "unknown",
-  "needsPlanB": false,
+  "needsPlanB": true,
   "semanticWarnings": [
     "菜系不是硬性要求，系统不会把它作为候选池硬约束。"
   ]
@@ -238,7 +233,7 @@
   "avoidRisks": [],
   "waitToleranceMinutes": null,
   "diningTimingIntent": "unknown",
-  "needsPlanB": false,
+  "needsPlanB": true,
   "semanticWarnings": []
 }
 ```
@@ -247,17 +242,14 @@
 
 ```json
 {
-  "restaurantId": "r229",
-  "restaurantName": "山城上席",
-  "cuisine": "湘菜",
+  "restaurantId": "r53",
+  "restaurantName": "巷尾角落",
+  "cuisine": "中餐-湘菜",
   "tags": [
-    "湘菜",
-    "合成数据",
-    "体验稳定",
-    "商务约会",
-    "低等待"
+    "性价比",
+    "宝藏店"
   ],
-  "oneLiner": "价格不是主要限制，因此核心理由会优先看体验、口味和稳定性。，推荐选择"
+  "oneLiner": "口味评分 4.9，符合您\"口味\"的需求，推荐选择"
 }
 ```
 
@@ -275,7 +267,13 @@
       "severity": "must"
     }
   ],
-  "strongPreferences": [],
+  "strongPreferences": [
+    {
+      "type": "taste_first",
+      "value": true,
+      "reason": "味道是本次核心偏好"
+    }
+  ],
   "softPreferences": []
 }
 ```
@@ -301,7 +299,7 @@
   "avoidRisks": [],
   "waitToleranceMinutes": null,
   "diningTimingIntent": "unknown",
-  "needsPlanB": false,
+  "needsPlanB": true,
   "semanticWarnings": [
     "你表达的是降低辣度偏好，不是完全不能吃辣。"
   ]
@@ -319,7 +317,7 @@
     "性价比",
     "宝藏店"
   ],
-  "oneLiner": "性价比评分 4.8，符合您\"性价比\"的需求，推荐选择"
+  "oneLiner": "口味评分 4.9，符合您\"口味\"的需求，推荐选择"
 }
 ```
 
@@ -329,6 +327,11 @@
 {
   "hardConstraints": [],
   "strongPreferences": [
+    {
+      "type": "taste_first",
+      "value": true,
+      "reason": "味道是本次核心偏好"
+    },
     {
       "type": "mild_spicy",
       "value": true,
@@ -367,7 +370,7 @@
   "avoidRisks": [],
   "waitToleranceMinutes": null,
   "diningTimingIntent": "unknown",
-  "needsPlanB": false,
+  "needsPlanB": true,
   "semanticWarnings": []
 }
 ```
@@ -376,14 +379,13 @@
 
 ```json
 {
-  "restaurantId": "r50",
-  "restaurantName": "小筑深处",
-  "cuisine": "中餐-粤菜",
+  "restaurantId": "r99",
+  "restaurantName": "樱割烹Ⅱ",
+  "cuisine": "日料",
   "tags": [
-    "性价比",
-    "宝藏店"
+    "本地人常去"
   ],
-  "oneLiner": "性价比评分 4.8，符合您\"性价比\"的需求，推荐选择"
+  "oneLiner": "口味评分 4.9，符合您\"口味\"的需求，推荐选择"
 }
 ```
 
@@ -400,6 +402,11 @@
     }
   ],
   "strongPreferences": [
+    {
+      "type": "taste_first",
+      "value": true,
+      "reason": "味道是本次核心偏好"
+    },
     {
       "type": "value_first",
       "value": true,
@@ -429,9 +436,10 @@
   "dietConstraints": [],
   "spicyTolerance": "unknown",
   "avoidRisks": [
+    "inconsistent",
     "long_queue"
   ],
-  "waitToleranceMinutes": 15,
+  "waitToleranceMinutes": 10,
   "diningTimingIntent": "eat_now",
   "needsPlanB": true,
   "semanticWarnings": []
@@ -442,17 +450,13 @@
 
 ```json
 {
-  "restaurantId": "r225",
-  "restaurantName": "烟火炭烤",
-  "cuisine": "烧烤",
+  "restaurantId": "r97",
+  "restaurantName": "江南轩",
+  "cuisine": "中餐-江浙菜",
   "tags": [
-    "烧烤",
-    "合成数据",
-    "体验稳定",
-    "商务约会",
-    "低等待"
+    "本地人常去"
   ],
-  "oneLiner": "口味评分 4.7，符合您\"口味\"的需求，推荐选择"
+  "oneLiner": "稳定性评分 4.5，符合您\"稳定性\"的需求，推荐选择"
 }
 ```
 
@@ -463,14 +467,14 @@
   "hardConstraints": [
     {
       "type": "no_queue",
-      "value": 15,
+      "value": 10,
       "reason": "用户明确不想排队，长等待不能被其他软偏好覆盖",
       "severity": "must"
     },
     {
       "type": "wait_limit",
-      "value": 15,
-      "reason": "用户等待容忍较低，建议控制在 15 分钟以内",
+      "value": 10,
+      "reason": "用户等待容忍较低，建议控制在 10 分钟以内",
       "severity": "must"
     }
   ],
@@ -479,6 +483,11 @@
       "type": "taste_first",
       "value": true,
       "reason": "味道是本次核心偏好"
+    },
+    {
+      "type": "stable_output",
+      "value": true,
+      "reason": "用户需要更省心、稳定、少踩雷的选择"
     },
     {
       "type": "low_wait",
@@ -511,7 +520,7 @@
   "avoidRisks": [],
   "waitToleranceMinutes": null,
   "diningTimingIntent": "planned",
-  "needsPlanB": false,
+  "needsPlanB": true,
   "semanticWarnings": []
 }
 ```
@@ -576,7 +585,7 @@
   "avoidRisks": [],
   "waitToleranceMinutes": null,
   "diningTimingIntent": "unknown",
-  "needsPlanB": false,
+  "needsPlanB": true,
   "semanticWarnings": []
 }
 ```
@@ -641,7 +650,7 @@
   "avoidRisks": [],
   "waitToleranceMinutes": null,
   "diningTimingIntent": "unknown",
-  "needsPlanB": false,
+  "needsPlanB": true,
   "semanticWarnings": []
 }
 ```
@@ -650,15 +659,11 @@
 
 ```json
 {
-  "restaurantId": "r217",
-  "restaurantName": "辣府小炒",
-  "cuisine": "川菜",
+  "restaurantId": "r97",
+  "restaurantName": "江南轩",
+  "cuisine": "中餐-江浙菜",
   "tags": [
-    "川菜",
-    "合成数据",
-    "味道优先",
-    "出品稳定",
-    "适合提前规划"
+    "本地人常去"
   ],
   "oneLiner": "口味评分 4.9，符合您\"口味\"的需求，推荐选择"
 }

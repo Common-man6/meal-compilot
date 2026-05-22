@@ -108,3 +108,118 @@ def test_value_first_without_number_does_not_invent_budget_max():
     assert intent["budgetIntent"] == "value_first"
     assert intent["priceSensitivity"] == "high"
     assert "value" in intent["priorityAspects"]
+
+
+# ============================================================
+# A05/A10: 预算范围保护 — LLM 合并阶段不可降级规则解析的 range
+# ============================================================
+
+def test_budget_range_survives_llm_flexible_overwrite():
+    """A05: LLM 返回 flexible 不应覆盖规则解析的预算范围。"""
+    rule_intent = parse_meal_intent("人均100到150都可以。")
+    assert rule_intent["budgetIntent"] == "range"
+    assert rule_intent["budgetMin"] == 100
+    assert rule_intent["budgetMax"] == 150
+
+    llm_intent = {
+        "budgetMax": None,
+        "budgetMin": None,
+        "budgetIntent": "flexible",
+        "priceSensitivity": "low",
+        "budgetFlexibility": "high",
+    }
+
+    merged = _merge_intents(rule_intent, llm_intent, "人均100到150都可以。")
+
+    assert merged["budgetIntent"] == "range"
+    assert merged["budgetMin"] == 100
+    assert merged["budgetMax"] == 150
+    assert merged["budgetRange"] == {"min": 100, "max": 150}
+
+
+def test_budget_range_survives_llm_no_limit_overwrite():
+    """A10: LLM 返回 no_limit 不应覆盖规则解析的预算范围。"""
+    rule_intent = parse_meal_intent("人均80到120之间。")
+    assert rule_intent["budgetIntent"] == "range"
+
+    llm_intent = {
+        "budgetIntent": "no_limit",
+        "priceSensitivity": "low",
+        "budgetFlexibility": "high",
+    }
+
+    merged = _merge_intents(rule_intent, llm_intent, "人均80到120之间。")
+
+    assert merged["budgetIntent"] == "range"
+    assert merged["budgetMin"] == 80
+    assert merged["budgetMax"] == 120
+
+
+def test_budget_range_survives_llm_value_first_overwrite():
+    """LLM 返回 value_first 不应覆盖规则解析的预算范围。"""
+    rule_intent = parse_meal_intent("人均100到150都可以。")
+
+    llm_intent = {
+        "budgetIntent": "value_first",
+        "priceSensitivity": "high",
+        "budgetFlexibility": "low",
+        "priorityAspects": ["value"],
+    }
+
+    merged = _merge_intents(rule_intent, llm_intent, "人均100到150都可以。")
+
+    assert merged["budgetIntent"] == "range"
+    assert merged["budgetMin"] == 100
+    assert merged["budgetMax"] == 150
+
+
+def test_budget_range_survives_llm_unknown_overwrite():
+    """LLM 返回 unknown 不应覆盖规则解析的预算范围。"""
+    rule_intent = parse_meal_intent("预算200到300。")
+    assert rule_intent["budgetIntent"] == "range"
+
+    llm_intent = {
+        "budgetIntent": "unknown",
+        "priceSensitivity": "medium",
+    }
+
+    merged = _merge_intents(rule_intent, llm_intent, "预算200到300。")
+
+    assert merged["budgetIntent"] == "range"
+    assert merged["budgetMin"] == 200
+    assert merged["budgetMax"] == 300
+
+
+def test_budget_strict_limit_survives_llm_flexible_overwrite():
+    """严格预算上限也不应被 LLM 的 flexible 覆盖。"""
+    rule_intent = parse_meal_intent("人均100以内，别太贵。")
+    assert rule_intent["budgetIntent"] == "strict_limit"
+    assert rule_intent["budgetMax"] == 100
+
+    llm_intent = {
+        "budgetMax": None,
+        "budgetIntent": "flexible",
+        "priceSensitivity": "low",
+    }
+
+    merged = _merge_intents(rule_intent, llm_intent, "人均100以内，别太贵。")
+
+    assert merged["budgetMax"] == 100
+    assert merged["budgetIntent"] == "strict_limit"
+
+
+def test_budget_range_price_sensitivity_not_overwritten_by_llm():
+    """预算范围的 priceSensitivity 不应被 LLM 的模糊意图降级。"""
+    rule_intent = parse_meal_intent("人均100到150都可以。")
+
+    llm_intent = {
+        "budgetIntent": "no_limit",
+        "priceSensitivity": "low",
+        "budgetFlexibility": "high",
+    }
+
+    merged = _merge_intents(rule_intent, llm_intent, "人均100到150都可以。")
+
+    # priceSensitivity 和 budgetFlexibility 应保持与 range 一致
+    assert merged["priceSensitivity"] != "low"
+    assert merged["budgetFlexibility"] != "high"

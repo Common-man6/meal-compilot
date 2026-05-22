@@ -42,12 +42,14 @@ def generate_wait_worth_advice(
     wait_tolerance = meal_intent.get("waitToleranceMinutes")  # None = 用户未提
     priority_aspects = meal_intent.get("priorityAspects", [])
     scene = meal_intent.get("scene", "casual")
+    timing = meal_intent.get("diningTimingIntent", "unknown")
 
     # 获取首选餐厅的等位信息
     # 从 decisionRanking 中找首选
     top_restaurant = _find_top_restaurant(top_recommendation, decision_ranking)
     waiting_risk = top_restaurant.get("waitingRisk", "none") if top_restaurant else "none"
     estimated_wait = _get_estimated_wait(top_restaurant)
+    distance_minutes = top_restaurant.get("distanceMinutes") if top_restaurant else None
 
     # ---- 判断核心价值是否突出 ----
     core_value_strong = _is_core_value_strong(
@@ -73,16 +75,24 @@ def generate_wait_worth_advice(
     reason = _generate_reason(
         worth_waiting, wait_tolerance, estimated_wait,
         core_value_strong, waiting_risk, priority_aspects,
+        distance_minutes, timing,
     )
 
     # ---- 生成 switchToPlanBIf ----
-    switch_to_plan_b = _generate_switch_to_plan_b(plan_b, max_suggested)
+    switch_to_plan_b = _generate_switch_to_plan_b(plan_b, max_suggested, distance_minutes)
+
+    # ---- 计算总行动成本 ----
+    total_action_cost = None
+    if distance_minutes is not None and max_suggested is not None:
+        total_action_cost = distance_minutes + max_suggested
 
     return {
         "worthWaiting": worth_waiting,
         "maxSuggestedWaitMinutes": max_suggested,
         "reason": reason,
         "switchToPlanBIf": switch_to_plan_b,
+        "distanceMinutes": distance_minutes,
+        "totalActionCostMinutes": total_action_cost,
     }
 
 
@@ -247,15 +257,19 @@ def _generate_reason(
     core_value_strong: bool,
     waiting_risk: str,
     priority_aspects: list[str],
+    distance_minutes: Optional[int] = None,
+    timing: str = "unknown",
 ) -> str:
     """
     生成等位建议原因。
 
     重要：如果用户没提等待，不出现"超出容忍"措辞。
+    新增：如果 distanceMinutes 可用，合并路程+等待形成总行动成本说明。
     """
     parts: list[str] = []
     risk_val = _RISK_VALUE.get(waiting_risk, 0)
     user_specified_wait = wait_tolerance is not None
+    has_distance = distance_minutes is not None and distance_minutes > 0
 
     if worth_waiting:
         if core_value_strong:
@@ -269,10 +283,17 @@ def _generate_reason(
                 parts.append(f"这家在你最在意的{'、'.join(aspect_names)}方面表现突出")
             else:
                 parts.append("这家综合适配度最高")
+            if has_distance:
+                parts.append(f"预计约 {distance_minutes} 分钟到店")
             if estimated_wait > 0:
-                parts.append(f"虽然可能需要等约 {estimated_wait} 分钟")
+                if has_distance:
+                    parts.append(f"到店后可能还需等约 {estimated_wait} 分钟")
+                else:
+                    parts.append(f"虽然可能需要等约 {estimated_wait} 分钟")
             parts.append("值得等")
         else:
+            if has_distance:
+                parts.append(f"预计约 {distance_minutes} 分钟到店")
             if estimated_wait > 0:
                 parts.append(f"预计等位约 {estimated_wait} 分钟")
             parts.append("在可接受范围内")
@@ -286,6 +307,13 @@ def _generate_reason(
             parts.append(f"可能超过你的 {wait_tolerance} 分钟容忍")
         elif estimated_wait > 30:
             parts.append(f"预计等位 {estimated_wait} 分钟，偏长")
+        # 路程+等待总成本偏高时提示
+        if has_distance:
+            total_cost = distance_minutes + estimated_wait
+            if total_cost > 40 or (timing == "eat_now" and total_cost > 25):
+                parts.append(f"路程约 {distance_minutes} 分钟加等待 {estimated_wait} 分钟，总行动成本偏高")
+                if timing == "eat_now":
+                    parts.append("建议直接切 Plan B")
         parts.append("不建议等太久")
 
     return "，".join(parts) if parts else "建议根据现场情况判断"
@@ -294,17 +322,23 @@ def _generate_reason(
 def _generate_switch_to_plan_b(
     plan_b: Optional[dict],
     max_suggested_wait: int,
+    distance_minutes: Optional[int] = None,
 ) -> str:
     """生成切换到 Plan B 的条件。"""
     if not plan_b:
         return ""
 
     plan_b_name = plan_b.get("restaurant", {}).get("name", "")
+    plan_b_dist = plan_b.get("restaurant", {}).get("distanceMinutes")
     triggers = plan_b.get("triggerConditions", [])
+
+    dist_hint = ""
+    if plan_b_dist is not None and plan_b_dist > 0:
+        dist_hint = f"，它预计约 {plan_b_dist} 分钟到店"
 
     if triggers and plan_b_name:
         first_trigger = triggers[0]
-        return f"如果等位超过 {max_suggested_wait} 分钟，建议直接去「{plan_b_name}」——{first_trigger}"
+        return f"如果等位超过 {max_suggested_wait} 分钟，建议直接去「{plan_b_name}」——{first_trigger}{dist_hint}"
     elif plan_b_name:
-        return f"如果等位超过 {max_suggested_wait} 分钟，建议直接去「{plan_b_name}」"
+        return f"如果等位超过 {max_suggested_wait} 分钟，建议直接去「{plan_b_name}」{dist_hint}"
     return ""

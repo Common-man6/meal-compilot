@@ -119,6 +119,7 @@ SCENE_WEIGHT_ADJUST: dict[str, dict[str, float]] = {
     "family": {
         "value_score": 1.2,
         "taste_score": 1.1,
+        "distance_minutes": 1.15,  # 带孩子出行，距离更敏感
     },
     "friends": {
         "value_score": 1.1,
@@ -138,6 +139,7 @@ SCENE_WEIGHT_ADJUST: dict[str, dict[str, float]] = {
     },
     "late_night": {
         "taste_score": 1.2,
+        "distance_minutes": 1.15,  # 深夜出行，距离更敏感
     },
 }
 
@@ -230,16 +232,20 @@ def build_weight_profile(meal_intent: dict, decision_style: str = "balanced") ->
     mitigation = meal_intent.get("queueMitigationAccepted")
     if timing == "eat_now" or (time_flexibility == "low" and mitigation is not True):
         weights["waiting_risk"] = round(weights.get("waiting_risk", 0.5) + 0.8, 3)
+        # eat_now 场景下距离也是行动成本的一部分
+        weights["distance_minutes"] = round(weights.get("distance_minutes", 0.3) + 0.3, 3)
         explanations.append({
-            "reason": "当前更像马上吃，等待成本更高",
-            "affected_weights": ["等待风险"],
+            "reason": "当前更像马上吃，等待成本和到店成本更高",
+            "affected_weights": ["等待风险", "距离远近"],
             "direction": "boost",
         })
     elif timing in {"planned", "flexible"} and mitigation is True:
         weights["waiting_risk"] = round(max(0.2, weights.get("waiting_risk", 0.5) * 0.75), 3)
+        # planned 场景下距离敏感度降低
+        weights["distance_minutes"] = round(max(0.1, weights.get("distance_minutes", 0.3) * 0.7), 3)
         explanations.append({
-            "reason": "本次可提前安排，等待惩罚适度缓解",
-            "affected_weights": ["等待风险"],
+            "reason": "本次可提前安排，等待惩罚和距离成本适度缓解",
+            "affected_weights": ["等待风险", "距离远近"],
             "direction": "reduce",
         })
     elif timing == "later_today" and mitigation is True:

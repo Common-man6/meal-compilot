@@ -718,13 +718,26 @@ def _generate_restaurant(archetype, cuisine, idx, global_idx):
     if archetype == "solo_quick":
         tags.append("一人食友好")
 
+    # 距离相关字段
+    distance_minutes = _rand_int(*spec["distanceMinutes"])
+    distance_km = round(distance_minutes * random.uniform(0.08, 0.12), 1)
+    walk_minutes = int(distance_minutes * random.uniform(2.5, 3.5))
+    taxi_minutes = max(3, int(distance_minutes * random.uniform(0.5, 0.8) + random.uniform(2, 5)))
+    transit_minutes = max(5, int(distance_minutes * random.uniform(1.0, 1.5) + random.uniform(3, 8)))
+    distance_label = f"约{distance_km}km · 到店约{distance_minutes}分钟"
+
     return {
         "id": rid,
         "name": name,
         "cuisine": cuisine,
         "area": random.choice(AREAS),
         "avgPrice": avg_price,
-        "distanceMinutes": _rand_int(*spec["distanceMinutes"]),
+        "distanceMinutes": distance_minutes,
+        "distanceKm": distance_km,
+        "walkMinutes": walk_minutes,
+        "taxiMinutes": taxi_minutes,
+        "transitMinutes": transit_minutes,
+        "distanceLabel": distance_label,
         "platformRating": _rand_float(*spec["platformRating"]),
         "reviewCount": _rand_int(*spec["reviewCount"]),
         "tags": tags,

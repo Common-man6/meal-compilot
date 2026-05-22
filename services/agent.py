@@ -1127,6 +1127,23 @@ def _merge_intents(rule_intent: dict, llm_intent: dict, raw_user_input: str | No
     """
     merged = dict(rule_intent)
 
+    # Protect rule-parsed budget range from LLM overwrite.
+    # If the rule parser identified a clear budget range (budgetIntent="range"
+    # with concrete min/max), and the LLM returns a vaguer intent like
+    # "flexible"/"no_limit"/"unknown", keep the rule-parsed range.
+    rule_budget_intent = rule_intent.get("budgetIntent")
+    if rule_budget_intent == "range" and rule_intent.get("budgetMax") is not None and rule_intent.get("budgetMin") is not None:
+        llm_budget_intent = llm_intent.get("budgetIntent")
+        if llm_budget_intent in {"flexible", "no_limit", "unknown", "value_first"}:
+            # Keep rule-parsed range values and intent
+            merged["budgetMax"] = rule_intent["budgetMax"]
+            merged["budgetMin"] = rule_intent["budgetMin"]
+            merged["budgetTarget"] = rule_intent.get("budgetTarget")
+            merged["budgetRange"] = rule_intent.get("budgetRange", {"min": rule_intent["budgetMin"], "max": rule_intent["budgetMax"]})
+            merged["budgetIntent"] = "range"
+            merged["budgetFlexibility"] = rule_intent.get("budgetFlexibility", "medium")
+            merged["priceSensitivity"] = rule_intent.get("priceSensitivity", "medium")
+
     # 数值字段：LLM 优先，但需安全校验
     _SAFE_RANGES = {
         "budgetMax": (10, 5000),
@@ -1142,8 +1159,11 @@ def _merge_intents(rule_intent: dict, llm_intent: dict, raw_user_input: str | No
             lo, hi = _SAFE_RANGES[key]
             if isinstance(val, (int, float)) and lo <= val <= hi:
                 merged[key] = val
+    # Only let LLM overwrite budgetRange if LLM actually provides concrete min/max
     if isinstance(llm_intent.get("budgetRange"), dict):
-        merged["budgetRange"] = llm_intent["budgetRange"]
+        llm_br = llm_intent["budgetRange"]
+        if llm_br.get("min") is not None and llm_br.get("max") is not None:
+            merged["budgetRange"] = llm_br
 
     # 字符串枚举字段：LLM 优先，但需在合法枚举内
     _VALID_ENUMS = {
@@ -1180,7 +1200,15 @@ def _merge_intents(rule_intent: dict, llm_intent: dict, raw_user_input: str | No
                 key == "budgetIntent"
                 and merged.get("budgetMax") is not None
                 and merged.get("budgetIntent") in {"strict_limit", "range"}
-                and llm_intent[key] == "value_first"
+                and llm_intent[key] in {"value_first", "flexible", "no_limit"}
+            ):
+                continue
+            # Also protect priceSensitivity/budgetFlexibility when rule parsed a concrete budget
+            if (
+                key in {"priceSensitivity", "budgetFlexibility"}
+                and merged.get("budgetMax") is not None
+                and merged.get("budgetIntent") in {"strict_limit", "range"}
+                and llm_intent.get("budgetIntent") in {"flexible", "no_limit", "unknown"}
             ):
                 continue
             merged[key] = llm_intent[key]

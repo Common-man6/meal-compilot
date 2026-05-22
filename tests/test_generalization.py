@@ -698,7 +698,7 @@ def test_free_form_parsing():
         },
         {
             "input": "可以远一点，但要值得",
-            "expected_distance": 40,
+            "expected_distance": 45,
         },
         {
             "input": "可以等，但不能翻车",

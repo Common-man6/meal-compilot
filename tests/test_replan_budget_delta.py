@@ -87,3 +87,58 @@ def test_replan_budget_upper_bound_can_move_expensive_original_pick():
     summary = result["replanSummary"]
     assert summary["addedHardConstraints"]
     assert any(item["type"] == "budget_strict" for item in summary["addedHardConstraints"])
+
+
+# ============================================================
+# F02: 重规划预算一致性 — budgetMax 与 budgetIntent 必须同步更新
+# ============================================================
+
+def test_replan_budget_upper_bound_syncs_budget_intent():
+    """F02: 设置 budgetMax=100 时 budgetIntent 必须同步为 strict_limit。"""
+    payload = _replan("约会，环境好一点，贵点可以", "现在预算改成100以内")
+    result = payload["replan"]
+    intent = result["mergedMealIntent"]
+
+    assert intent["budgetMax"] == 100
+    assert intent["budgetIntent"] == "strict_limit"
+
+
+def test_replan_budget_upper_bound_syncs_price_sensitivity():
+    """设置预算上限后 priceSensitivity 必须为 high。"""
+    payload = _replan("约会，环境好一点，贵点可以", "人均100以内")
+    result = payload["replan"]
+    intent = result["mergedMealIntent"]
+
+    assert intent["budgetMax"] == 100
+    assert intent["priceSensitivity"] == "high"
+    assert intent["budgetFlexibility"] == "low"
+
+
+def test_replan_budget_upper_bound_creates_budget_strict_constraint():
+    """设置预算上限后 constraintProfile 中应包含 budget_strict 硬约束。"""
+    payload = _replan("约会，环境好一点，贵点可以", "最多100")
+    result = payload["replan"]
+    intent = result["mergedMealIntent"]
+
+    assert "budget_strict" in _hard_types(intent)
+
+
+def test_replan_relax_budget_removes_budget_max():
+    """放宽预算后 budgetMax 应为 None，budgetIntent 不应是 strict_limit。"""
+    payload = _replan("约会，环境好一点，人均100以内", "预算可以放宽")
+    result = payload["replan"]
+    intent = result["mergedMealIntent"]
+
+    assert intent["budgetMax"] is None
+    assert intent["budgetIntent"] not in {"strict_limit", "range"}
+
+
+def test_replan_budget_consistency_with_original_flexible():
+    """原始预算为 flexible 时，重规划设置预算上限后应正确同步。"""
+    payload = _replan("朋友聚餐，好吃就行，贵点可以", "控制在150以内")
+    result = payload["replan"]
+    intent = result["mergedMealIntent"]
+
+    if intent["budgetMax"] is not None:
+        assert intent["budgetIntent"] in {"strict_limit", "range"}
+        assert "budget_strict" in _hard_types(intent)

@@ -127,12 +127,17 @@ def build_constraint_profile(meal_intent: dict) -> dict:
         add(hard, "vegetarian", True, reason="存在素食需求，需要有可点的素食选择")
     if "allergy_seafood" in diet_constraints:
         add(hard, "seafood_allergy", True, reason="海鲜过敏属于安全约束，不能只作为普通偏好处理")
+    limited_diets_strong = {
+        "no_seafood": "不吃海鲜",
+    }
+    for constraint, label in limited_diets_strong.items():
+        if constraint in diet_constraints:
+            add(hard, f"diet_{constraint}", True, severity="must", reason=f"用户明确{label}，与过敏风险同级，需严格避开海鲜菜品")
     limited_diets = {
         "no_beef_lamb": "不吃牛羊肉",
         "no_beef": "不吃牛肉",
         "no_lamb": "不吃羊肉",
         "no_pork": "不吃猪肉",
-        "no_seafood": "不吃海鲜",
         "no_raw_cold": "不吃生冷",
         "halal_preferred": "清真优先",
         "kid_friendly": "带小孩友好",
@@ -226,8 +231,10 @@ def evaluate_candidate_feasibility(
         _evaluate_vegetarian(restaurant, hard_violations, soft_warnings, notes, actions)
     if "seafood_allergy" in hard_types:
         _evaluate_seafood_allergy(restaurant, hard_violations, soft_warnings, notes, actions)
+    if "diet_no_seafood" in hard_types:
+        _evaluate_no_seafood(restaurant, hard_violations, soft_warnings, notes, actions)
     for constraint in (
-        "no_beef_lamb", "no_beef", "no_lamb", "no_pork", "no_seafood",
+        "no_beef_lamb", "no_beef", "no_lamb", "no_pork",
         "no_raw_cold", "halal_preferred", "kid_friendly",
     ):
         if f"diet_{constraint}" in hard_types:
@@ -549,6 +556,29 @@ def _evaluate_seafood_allergy(restaurant: dict, violations: list[dict], warnings
         notes.append("未发现明显海鲜主导风险")
 
 
+def _evaluate_no_seafood(restaurant: dict, violations: list[dict], warnings: list[dict],
+                          notes: list[str], actions: list[str]) -> None:
+    """Evaluate 'no_seafood' (不吃海鲜) as a strict constraint similar to allergy.
+
+    Unlike allergy_seafood (which is a medical safety issue), no_seafood is a
+    strong dietary preference but still warrants strict avoidance of seafood-heavy
+    restaurants. The key difference: allergy triggers cross-contamination warnings,
+    while no_seafood triggers dish-level avoidance.
+    """
+    dishes = _all_dishes(restaurant)
+    seafood_dishes = [d for d in dishes if _looks_like_seafood(d)]
+    avoid_marked = [d for d in dishes if "no_seafood" in _as_list(d.get("avoidFor")) or "seafood_allergy" in _as_list(d.get("avoidFor"))]
+    cuisine = str(restaurant.get("cuisine", ""))
+
+    if len(seafood_dishes) + len(avoid_marked) >= max(3, len(dishes) // 2):
+        violations.append(_violation("diet_no_seafood", "海鲜相关菜品占比较高，不适合不吃海鲜的同行者", "must"))
+    elif seafood_dishes or avoid_marked or any(k in cuisine for k in ("海鲜", "日料", "粤菜")):
+        warnings.append(_warning("diet_no_seafood", "存在海鲜菜品，需要避开相关菜品"))
+        actions.append("点菜时避开海鲜菜品")
+    else:
+        notes.append("未发现明显海鲜主导风险")
+
+
 LIMITED_DIET_TERMS = {
     "no_beef_lamb": ("牛", "羊", "牛肉", "羊肉"),
     "no_beef": ("牛", "牛肉", "牛排", "肥牛"),
@@ -768,7 +798,7 @@ def _constraint_label(ctype: Optional[str]) -> str:
         "diet_no_beef": "不吃牛肉",
         "diet_no_lamb": "不吃羊肉",
         "diet_no_pork": "不吃猪肉",
-        "diet_no_seafood": "不吃海鲜",
+        "diet_no_seafood": "不吃海鲜（严格）",
         "diet_no_raw_cold": "不吃生冷",
         "diet_halal_preferred": "清真优先",
         "diet_kid_friendly": "带小孩友好",
@@ -791,7 +821,7 @@ def _default_reason(ctype: str) -> str:
         "diet_no_beef": "饮食限制优先提示",
         "diet_no_lamb": "饮食限制优先提示",
         "diet_no_pork": "饮食限制优先提示",
-        "diet_no_seafood": "饮食限制优先提示",
+        "diet_no_seafood": "不吃海鲜严格规避",
         "diet_no_raw_cold": "饮食限制优先提示",
         "diet_halal_preferred": "饮食限制优先提示",
         "diet_kid_friendly": "带小孩友好优先提示",

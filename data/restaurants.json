@@ -853,7 +853,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 43,
         "suggestedQueueLeadMinutes": 24
-      }
+      },
+      "distanceKm": 2.2,
+      "walkMinutes": 53,
+      "taxiMinutes": 14,
+      "transitMinutes": 35,
+      "distanceLabel": "约2.2km · 到店约21分钟"
     },
     {
       "id": "r02",
@@ -1674,7 +1679,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 61,
         "suggestedQueueLeadMinutes": 33
-      }
+      },
+      "distanceKm": 2.4,
+      "walkMinutes": 54,
+      "taxiMinutes": 15,
+      "transitMinutes": 28,
+      "distanceLabel": "约2.4km · 到店约21分钟"
     },
     {
       "id": "r03",
@@ -2441,7 +2451,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 39,
         "suggestedQueueLeadMinutes": 22
-      }
+      },
+      "distanceKm": 1.5,
+      "walkMinutes": 51,
+      "taxiMinutes": 16,
+      "transitMinutes": 27,
+      "distanceLabel": "约1.5km · 到店约19分钟"
     },
     {
       "id": "r04",
@@ -3297,7 +3312,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 61,
         "suggestedQueueLeadMinutes": 33
-      }
+      },
+      "distanceKm": 1.5,
+      "walkMinutes": 32,
+      "taxiMinutes": 13,
+      "transitMinutes": 18,
+      "distanceLabel": "约1.5km · 到店约13分钟"
     },
     {
       "id": "r05",
@@ -4006,7 +4026,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 37,
         "suggestedQueueLeadMinutes": 20
-      }
+      },
+      "distanceKm": 2.0,
+      "walkMinutes": 48,
+      "taxiMinutes": 11,
+      "transitMinutes": 30,
+      "distanceLabel": "约2.0km · 到店约17分钟"
     },
     {
       "id": "r06",
@@ -4878,7 +4903,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 55,
         "suggestedQueueLeadMinutes": 30
-      }
+      },
+      "distanceKm": 2.2,
+      "walkMinutes": 64,
+      "taxiMinutes": 18,
+      "transitMinutes": 29,
+      "distanceLabel": "约2.2km · 到店约20分钟"
     },
     {
       "id": "r07",
@@ -5805,7 +5835,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 7
-      }
+      },
+      "distanceKm": 3.1,
+      "walkMinutes": 84,
+      "taxiMinutes": 24,
+      "transitMinutes": 39,
+      "distanceLabel": "约3.1km · 到店约27分钟"
     },
     {
       "id": "r08",
@@ -6692,7 +6727,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 7,
         "suggestedQueueLeadMinutes": 9
-      }
+      },
+      "distanceKm": 1.9,
+      "walkMinutes": 58,
+      "taxiMinutes": 13,
+      "transitMinutes": 26,
+      "distanceLabel": "约1.9km · 到店约21分钟"
     },
     {
       "id": "r09",
@@ -7615,7 +7655,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 7
-      }
+      },
+      "distanceKm": 2.5,
+      "walkMinutes": 68,
+      "taxiMinutes": 17,
+      "transitMinutes": 34,
+      "distanceLabel": "约2.5km · 到店约24分钟"
     },
     {
       "id": "r10",
@@ -8534,7 +8579,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 2,
         "suggestedQueueLeadMinutes": 2
-      }
+      },
+      "distanceKm": 2.1,
+      "walkMinutes": 62,
+      "taxiMinutes": 15,
+      "transitMinutes": 26,
+      "distanceLabel": "约2.1km · 到店约20分钟"
     },
     {
       "id": "r11",
@@ -9367,7 +9417,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 7
-      }
+      },
+      "distanceKm": 3.1,
+      "walkMinutes": 81,
+      "taxiMinutes": 21,
+      "transitMinutes": 43,
+      "distanceLabel": "约3.1km · 到店约26分钟"
     },
     {
       "id": "r12",
@@ -10142,7 +10197,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 2,
         "suggestedQueueLeadMinutes": 2
-      }
+      },
+      "distanceKm": 1.9,
+      "walkMinutes": 53,
+      "taxiMinutes": 15,
+      "transitMinutes": 30,
+      "distanceLabel": "约1.9km · 到店约21分钟"
     },
     {
       "id": "r13",
@@ -11032,7 +11092,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 6,
         "suggestedQueueLeadMinutes": 9
-      }
+      },
+      "distanceKm": 2.4,
+      "walkMinutes": 59,
+      "taxiMinutes": 17,
+      "transitMinutes": 35,
+      "distanceLabel": "约2.4km · 到店约21分钟"
     },
     {
       "id": "r14",
@@ -11752,7 +11817,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 7,
         "suggestedQueueLeadMinutes": 10
-      }
+      },
+      "distanceKm": 1.0,
+      "walkMinutes": 30,
+      "taxiMinutes": 10,
+      "transitMinutes": 21,
+      "distanceLabel": "约1.0km · 到店约11分钟"
     },
     {
       "id": "r15",
@@ -12580,7 +12650,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 0,
         "suggestedQueueLeadMinutes": 0
-      }
+      },
+      "distanceKm": 0.9,
+      "walkMinutes": 24,
+      "taxiMinutes": 10,
+      "transitMinutes": 12,
+      "distanceLabel": "约0.9km · 到店约9分钟"
     },
     {
       "id": "r16",
@@ -13411,7 +13486,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 8
-      }
+      },
+      "distanceKm": 0.8,
+      "walkMinutes": 28,
+      "taxiMinutes": 9,
+      "transitMinutes": 14,
+      "distanceLabel": "约0.8km · 到店约9分钟"
     },
     {
       "id": "r17",
@@ -14202,7 +14282,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 2
-      }
+      },
+      "distanceKm": 1.2,
+      "walkMinutes": 30,
+      "taxiMinutes": 12,
+      "transitMinutes": 16,
+      "distanceLabel": "约1.2km · 到店约10分钟"
     },
     {
       "id": "r18",
@@ -14928,7 +15013,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 2,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 1.8,
+      "walkMinutes": 51,
+      "taxiMinutes": 13,
+      "transitMinutes": 23,
+      "distanceLabel": "约1.8km · 到店约17分钟"
     },
     {
       "id": "r19",
@@ -15752,7 +15842,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 0,
         "suggestedQueueLeadMinutes": 0
-      }
+      },
+      "distanceKm": 0.9,
+      "walkMinutes": 31,
+      "taxiMinutes": 9,
+      "transitMinutes": 15,
+      "distanceLabel": "约0.9km · 到店约9分钟"
     },
     {
       "id": "r20",
@@ -16657,7 +16752,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 14,
         "suggestedQueueLeadMinutes": 19
-      }
+      },
+      "distanceKm": 2.6,
+      "walkMinutes": 74,
+      "taxiMinutes": 16,
+      "transitMinutes": 32,
+      "distanceLabel": "约2.6km · 到店约22分钟"
     },
     {
       "id": "r21",
@@ -17506,7 +17606,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 2,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 1.7,
+      "walkMinutes": 45,
+      "taxiMinutes": 14,
+      "transitMinutes": 19,
+      "distanceLabel": "约1.7km · 到店约15分钟"
     },
     {
       "id": "r22",
@@ -18396,7 +18501,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 16,
         "suggestedQueueLeadMinutes": 14
-      }
+      },
+      "distanceKm": 1.3,
+      "walkMinutes": 54,
+      "taxiMinutes": 16,
+      "transitMinutes": 21,
+      "distanceLabel": "约1.3km · 到店约16分钟"
     },
     {
       "id": "r23",
@@ -19305,7 +19415,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 2
-      }
+      },
+      "distanceKm": 2.2,
+      "walkMinutes": 65,
+      "taxiMinutes": 13,
+      "transitMinutes": 26,
+      "distanceLabel": "约2.2km · 到店约19分钟"
     },
     {
       "id": "r24",
@@ -20164,7 +20279,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 13,
         "suggestedQueueLeadMinutes": 17
-      }
+      },
+      "distanceKm": 2.2,
+      "walkMinutes": 52,
+      "taxiMinutes": 16,
+      "transitMinutes": 30,
+      "distanceLabel": "约2.2km · 到店约20分钟"
     },
     {
       "id": "r25",
@@ -20862,7 +20982,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 6
-      }
+      },
+      "distanceKm": 1.6,
+      "walkMinutes": 46,
+      "taxiMinutes": 15,
+      "transitMinutes": 23,
+      "distanceLabel": "约1.6km · 到店约17分钟"
     },
     {
       "id": "r26",
@@ -21654,7 +21779,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 8,
         "suggestedQueueLeadMinutes": 10
-      }
+      },
+      "distanceKm": 1.4,
+      "walkMinutes": 37,
+      "taxiMinutes": 11,
+      "transitMinutes": 16,
+      "distanceLabel": "约1.4km · 到店约12分钟"
     },
     {
       "id": "r27",
@@ -22500,7 +22630,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 0,
         "suggestedQueueLeadMinutes": 0
-      }
+      },
+      "distanceKm": 0.8,
+      "walkMinutes": 27,
+      "taxiMinutes": 7,
+      "transitMinutes": 15,
+      "distanceLabel": "约0.8km · 到店约9分钟"
     },
     {
       "id": "r28",
@@ -23346,7 +23481,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 7,
         "suggestedQueueLeadMinutes": 9
-      }
+      },
+      "distanceKm": 0.9,
+      "walkMinutes": 34,
+      "taxiMinutes": 9,
+      "transitMinutes": 17,
+      "distanceLabel": "约0.9km · 到店约10分钟"
     },
     {
       "id": "r29",
@@ -24138,7 +24278,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 6
-      }
+      },
+      "distanceKm": 1.2,
+      "walkMinutes": 34,
+      "taxiMinutes": 13,
+      "transitMinutes": 22,
+      "distanceLabel": "约1.2km · 到店约13分钟"
     },
     {
       "id": "r30",
@@ -24930,7 +25075,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 3
-      }
+      },
+      "distanceKm": 0.9,
+      "walkMinutes": 21,
+      "taxiMinutes": 7,
+      "transitMinutes": 15,
+      "distanceLabel": "约0.9km · 到店约8分钟"
     },
     {
       "id": "r31",
@@ -25764,7 +25914,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 0,
         "suggestedQueueLeadMinutes": 0
-      }
+      },
+      "distanceKm": 0.5,
+      "walkMinutes": 15,
+      "taxiMinutes": 6,
+      "transitMinutes": 10,
+      "distanceLabel": "约0.5km · 到店约5分钟"
     },
     {
       "id": "r32",
@@ -26603,7 +26758,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 15,
         "suggestedQueueLeadMinutes": 20
-      }
+      },
+      "distanceKm": 2.3,
+      "walkMinutes": 54,
+      "taxiMinutes": 14,
+      "transitMinutes": 28,
+      "distanceLabel": "约2.3km · 到店约20分钟"
     },
     {
       "id": "r33",
@@ -27395,7 +27555,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 6,
         "suggestedQueueLeadMinutes": 9
-      }
+      },
+      "distanceKm": 1.7,
+      "walkMinutes": 65,
+      "taxiMinutes": 16,
+      "transitMinutes": 27,
+      "distanceLabel": "约1.7km · 到店约19分钟"
     },
     {
       "id": "r34",
@@ -28243,7 +28408,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 15,
         "suggestedQueueLeadMinutes": 20
-      }
+      },
+      "distanceKm": 1.9,
+      "walkMinutes": 53,
+      "taxiMinutes": 17,
+      "transitMinutes": 26,
+      "distanceLabel": "约1.9km · 到店约16分钟"
     },
     {
       "id": "r35",
@@ -29060,7 +29230,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 2
-      }
+      },
+      "distanceKm": 1.7,
+      "walkMinutes": 46,
+      "taxiMinutes": 12,
+      "transitMinutes": 28,
+      "distanceLabel": "约1.7km · 到店约17分钟"
     },
     {
       "id": "r36",
@@ -29793,7 +29968,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 15,
         "suggestedQueueLeadMinutes": 20
-      }
+      },
+      "distanceKm": 1.1,
+      "walkMinutes": 39,
+      "taxiMinutes": 10,
+      "transitMinutes": 25,
+      "distanceLabel": "约1.1km · 到店约12分钟"
     },
     {
       "id": "r37",
@@ -30610,7 +30790,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 2,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 1.4,
+      "walkMinutes": 45,
+      "taxiMinutes": 10,
+      "transitMinutes": 26,
+      "distanceLabel": "约1.4km · 到店约14分钟"
     },
     {
       "id": "r38",
@@ -31379,7 +31564,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 22,
         "suggestedQueueLeadMinutes": 13
-      }
+      },
+      "distanceKm": 1.9,
+      "walkMinutes": 61,
+      "taxiMinutes": 13,
+      "transitMinutes": 31,
+      "distanceLabel": "约1.9km · 到店约19分钟"
     },
     {
       "id": "r39",
@@ -32235,7 +32425,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 22,
         "suggestedQueueLeadMinutes": 13
-      }
+      },
+      "distanceKm": 1.5,
+      "walkMinutes": 58,
+      "taxiMinutes": 11,
+      "transitMinutes": 28,
+      "distanceLabel": "约1.5km · 到店约17分钟"
     },
     {
       "id": "r40",
@@ -32940,7 +33135,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 22,
         "suggestedQueueLeadMinutes": 13
-      }
+      },
+      "distanceKm": 1.7,
+      "walkMinutes": 49,
+      "taxiMinutes": 17,
+      "transitMinutes": 30,
+      "distanceLabel": "约1.7km · 到店约19分钟"
     },
     {
       "id": "r41",
@@ -33707,7 +33907,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 22,
         "suggestedQueueLeadMinutes": 13
-      }
+      },
+      "distanceKm": 1.7,
+      "walkMinutes": 55,
+      "taxiMinutes": 16,
+      "transitMinutes": 26,
+      "distanceLabel": "约1.7km · 到店约18分钟"
     },
     {
       "id": "r42",
@@ -34530,7 +34735,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 22,
         "suggestedQueueLeadMinutes": 13
-      }
+      },
+      "distanceKm": 1.8,
+      "walkMinutes": 57,
+      "taxiMinutes": 16,
+      "transitMinutes": 29,
+      "distanceLabel": "约1.8km · 到店约20分钟"
     },
     {
       "id": "r43",
@@ -35368,7 +35578,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 3,
         "suggestedQueueLeadMinutes": 2
-      }
+      },
+      "distanceKm": 1.1,
+      "walkMinutes": 38,
+      "taxiMinutes": 15,
+      "transitMinutes": 17,
+      "distanceLabel": "约1.1km · 到店约13分钟"
     },
     {
       "id": "r44",
@@ -36017,7 +36232,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 7
-      }
+      },
+      "distanceKm": 0.8,
+      "walkMinutes": 30,
+      "taxiMinutes": 11,
+      "transitMinutes": 14,
+      "distanceLabel": "约0.8km · 到店约9分钟"
     },
     {
       "id": "r45",
@@ -36747,7 +36967,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 8
-      }
+      },
+      "distanceKm": 1.4,
+      "walkMinutes": 38,
+      "taxiMinutes": 13,
+      "transitMinutes": 18,
+      "distanceLabel": "约1.4km · 到店约12分钟"
     },
     {
       "id": "r46",
@@ -37583,7 +37808,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 7,
         "suggestedQueueLeadMinutes": 10
-      }
+      },
+      "distanceKm": 1.2,
+      "walkMinutes": 30,
+      "taxiMinutes": 12,
+      "transitMinutes": 15,
+      "distanceLabel": "约1.2km · 到店约11分钟"
     },
     {
       "id": "r47",
@@ -38489,7 +38719,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 3
-      }
+      },
+      "distanceKm": 0.7,
+      "walkMinutes": 24,
+      "taxiMinutes": 8,
+      "transitMinutes": 14,
+      "distanceLabel": "约0.7km · 到店约8分钟"
     },
     {
       "id": "r48",
@@ -39252,7 +39487,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 6
-      }
+      },
+      "distanceKm": 3.0,
+      "walkMinutes": 77,
+      "taxiMinutes": 22,
+      "transitMinutes": 43,
+      "distanceLabel": "约3.0km · 到店约28分钟"
     },
     {
       "id": "r49",
@@ -40155,7 +40395,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 7
-      }
+      },
+      "distanceKm": 3.0,
+      "walkMinutes": 86,
+      "taxiMinutes": 19,
+      "transitMinutes": 45,
+      "distanceLabel": "约3.0km · 到店约31分钟"
     },
     {
       "id": "r50",
@@ -41003,7 +41248,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 7
-      }
+      },
+      "distanceKm": 2.9,
+      "walkMinutes": 79,
+      "taxiMinutes": 18,
+      "transitMinutes": 34,
+      "distanceLabel": "约2.9km · 到店约26分钟"
     },
     {
       "id": "r51",
@@ -41871,7 +42121,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 3
-      }
+      },
+      "distanceKm": 2.9,
+      "walkMinutes": 76,
+      "taxiMinutes": 22,
+      "transitMinutes": 30,
+      "distanceLabel": "约2.9km · 到店约25分钟"
     },
     {
       "id": "r52",
@@ -42726,7 +42981,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 6,
         "suggestedQueueLeadMinutes": 9
-      }
+      },
+      "distanceKm": 2.8,
+      "walkMinutes": 101,
+      "taxiMinutes": 26,
+      "transitMinutes": 47,
+      "distanceLabel": "约2.8km · 到店约30分钟"
     },
     {
       "id": "r53",
@@ -43645,7 +43905,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 2,
         "suggestedQueueLeadMinutes": 2
-      }
+      },
+      "distanceKm": 2.5,
+      "walkMinutes": 72,
+      "taxiMinutes": 25,
+      "transitMinutes": 39,
+      "distanceLabel": "约2.5km · 到店约28分钟"
     },
     {
       "id": "r54",
@@ -44497,7 +44762,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 7,
         "suggestedQueueLeadMinutes": 9
-      }
+      },
+      "distanceKm": 1.4,
+      "walkMinutes": 54,
+      "taxiMinutes": 17,
+      "transitMinutes": 29,
+      "distanceLabel": "约1.4km · 到店约16分钟"
     },
     {
       "id": "r55",
@@ -45356,7 +45626,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 8
-      }
+      },
+      "distanceKm": 1.1,
+      "walkMinutes": 45,
+      "taxiMinutes": 13,
+      "transitMinutes": 26,
+      "distanceLabel": "约1.1km · 到店约14分钟"
     },
     {
       "id": "r56",
@@ -46211,7 +46486,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 7
-      }
+      },
+      "distanceKm": 1.5,
+      "walkMinutes": 35,
+      "taxiMinutes": 11,
+      "transitMinutes": 25,
+      "distanceLabel": "约1.5km · 到店约13分钟"
     },
     {
       "id": "r57",
@@ -47076,7 +47356,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 7,
         "suggestedQueueLeadMinutes": 10
-      }
+      },
+      "distanceKm": 1.3,
+      "walkMinutes": 49,
+      "taxiMinutes": 12,
+      "transitMinutes": 25,
+      "distanceLabel": "约1.3km · 到店约15分钟"
     },
     {
       "id": "r58",
@@ -47950,7 +48235,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 6
-      }
+      },
+      "distanceKm": 1.2,
+      "walkMinutes": 40,
+      "taxiMinutes": 13,
+      "transitMinutes": 26,
+      "distanceLabel": "约1.2km · 到店约15分钟"
     },
     {
       "id": "r59",
@@ -48818,7 +49108,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 6
-      }
+      },
+      "distanceKm": 2.0,
+      "walkMinutes": 55,
+      "taxiMinutes": 18,
+      "transitMinutes": 31,
+      "distanceLabel": "约2.0km · 到店约19分钟"
     },
     {
       "id": "r60",
@@ -49671,7 +49966,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 3
-      }
+      },
+      "distanceKm": 1.8,
+      "walkMinutes": 40,
+      "taxiMinutes": 14,
+      "transitMinutes": 20,
+      "distanceLabel": "约1.8km · 到店约15分钟"
     },
     {
       "id": "r61",
@@ -50475,7 +50775,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 46,
         "suggestedQueueLeadMinutes": 26
-      }
+      },
+      "distanceKm": 1.9,
+      "walkMinutes": 47,
+      "taxiMinutes": 15,
+      "transitMinutes": 26,
+      "distanceLabel": "约1.9km · 到店约17分钟"
     },
     {
       "id": "r62",
@@ -51345,7 +51650,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 30,
         "suggestedQueueLeadMinutes": 17
-      }
+      },
+      "distanceKm": 1.8,
+      "walkMinutes": 64,
+      "taxiMinutes": 14,
+      "transitMinutes": 31,
+      "distanceLabel": "约1.8km · 到店约20分钟"
     },
     {
       "id": "r63",
@@ -52106,7 +52416,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 39,
         "suggestedQueueLeadMinutes": 21
-      }
+      },
+      "distanceKm": 2.0,
+      "walkMinutes": 57,
+      "taxiMinutes": 13,
+      "transitMinutes": 28,
+      "distanceLabel": "约2.0km · 到店约18分钟"
     },
     {
       "id": "r64",
@@ -52998,7 +53313,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 52,
         "suggestedQueueLeadMinutes": 28
-      }
+      },
+      "distanceKm": 1.3,
+      "walkMinutes": 46,
+      "taxiMinutes": 12,
+      "transitMinutes": 21,
+      "distanceLabel": "约1.3km · 到店约14分钟"
     },
     {
       "id": "r65",
@@ -53855,7 +54175,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 40,
         "suggestedQueueLeadMinutes": 22
-      }
+      },
+      "distanceKm": 2.7,
+      "walkMinutes": 78,
+      "taxiMinutes": 18,
+      "transitMinutes": 47,
+      "distanceLabel": "约2.7km · 到店约28分钟"
     },
     {
       "id": "r66",
@@ -54728,7 +55053,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 18,
         "suggestedQueueLeadMinutes": 16
-      }
+      },
+      "distanceKm": 2.6,
+      "walkMinutes": 68,
+      "taxiMinutes": 16,
+      "transitMinutes": 26,
+      "distanceLabel": "约2.6km · 到店约22分钟"
     },
     {
       "id": "r67",
@@ -55542,7 +55872,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 7
-      }
+      },
+      "distanceKm": 0.9,
+      "walkMinutes": 27,
+      "taxiMinutes": 9,
+      "transitMinutes": 15,
+      "distanceLabel": "约0.9km · 到店约9分钟"
     },
     {
       "id": "r68",
@@ -56265,7 +56600,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 12,
         "suggestedQueueLeadMinutes": 15
-      }
+      },
+      "distanceKm": 2.0,
+      "walkMinutes": 68,
+      "taxiMinutes": 17,
+      "transitMinutes": 26,
+      "distanceLabel": "约2.0km · 到店约20分钟"
     },
     {
       "id": "r69",
@@ -57054,7 +57394,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 8,
         "suggestedQueueLeadMinutes": 11
-      }
+      },
+      "distanceKm": 1.1,
+      "walkMinutes": 28,
+      "taxiMinutes": 11,
+      "transitMinutes": 17,
+      "distanceLabel": "约1.1km · 到店约10分钟"
     },
     {
       "id": "r70",
@@ -57793,7 +58138,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 7,
         "suggestedQueueLeadMinutes": 10
-      }
+      },
+      "distanceKm": 1.2,
+      "walkMinutes": 35,
+      "taxiMinutes": 11,
+      "transitMinutes": 23,
+      "distanceLabel": "约1.2km · 到店约14分钟"
     },
     {
       "id": "r71",
@@ -58611,7 +58961,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 0,
         "suggestedQueueLeadMinutes": 0
-      }
+      },
+      "distanceKm": 1.7,
+      "walkMinutes": 56,
+      "taxiMinutes": 14,
+      "transitMinutes": 26,
+      "distanceLabel": "约1.7km · 到店约18分钟"
     },
     {
       "id": "r72",
@@ -59355,7 +59710,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 8
-      }
+      },
+      "distanceKm": 2.2,
+      "walkMinutes": 52,
+      "taxiMinutes": 19,
+      "transitMinutes": 27,
+      "distanceLabel": "约2.2km · 到店约21分钟"
     },
     {
       "id": "r73",
@@ -60053,7 +60413,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 3,
         "suggestedQueueLeadMinutes": 2
-      }
+      },
+      "distanceKm": 1.4,
+      "walkMinutes": 55,
+      "taxiMinutes": 12,
+      "transitMinutes": 25,
+      "distanceLabel": "约1.4km · 到店约16分钟"
     },
     {
       "id": "r74",
@@ -60894,7 +61259,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 7
-      }
+      },
+      "distanceKm": 1.6,
+      "walkMinutes": 52,
+      "taxiMinutes": 16,
+      "transitMinutes": 28,
+      "distanceLabel": "约1.6km · 到店约16分钟"
     },
     {
       "id": "r75",
@@ -61739,7 +62109,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 6
-      }
+      },
+      "distanceKm": 1.7,
+      "walkMinutes": 46,
+      "taxiMinutes": 14,
+      "transitMinutes": 26,
+      "distanceLabel": "约1.7km · 到店约15分钟"
     },
     {
       "id": "r76",
@@ -62559,7 +62934,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 13,
         "suggestedQueueLeadMinutes": 17
-      }
+      },
+      "distanceKm": 2.0,
+      "walkMinutes": 55,
+      "taxiMinutes": 13,
+      "transitMinutes": 25,
+      "distanceLabel": "约2.0km · 到店约17分钟"
     },
     {
       "id": "r77",
@@ -63346,7 +63726,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 13,
         "suggestedQueueLeadMinutes": 16
-      }
+      },
+      "distanceKm": 2.3,
+      "walkMinutes": 63,
+      "taxiMinutes": 17,
+      "transitMinutes": 26,
+      "distanceLabel": "约2.3km · 到店约21分钟"
     },
     {
       "id": "r78",
@@ -64243,7 +64628,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 7
-      }
+      },
+      "distanceKm": 0.9,
+      "walkMinutes": 28,
+      "taxiMinutes": 9,
+      "transitMinutes": 17,
+      "distanceLabel": "约0.9km · 到店约10分钟"
     },
     {
       "id": "r79",
@@ -64909,7 +65299,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 9,
         "suggestedQueueLeadMinutes": 11
-      }
+      },
+      "distanceKm": 1.1,
+      "walkMinutes": 25,
+      "taxiMinutes": 9,
+      "transitMinutes": 16,
+      "distanceLabel": "约1.1km · 到店约10分钟"
     },
     {
       "id": "r80",
@@ -65716,7 +66111,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 7
-      }
+      },
+      "distanceKm": 1.7,
+      "walkMinutes": 61,
+      "taxiMinutes": 16,
+      "transitMinutes": 32,
+      "distanceLabel": "约1.7km · 到店约18分钟"
     },
     {
       "id": "r81",
@@ -66507,7 +66907,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 0,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 0.7,
+      "walkMinutes": 17,
+      "taxiMinutes": 8,
+      "transitMinutes": 17,
+      "distanceLabel": "约0.7km · 到店约7分钟"
     },
     {
       "id": "r82",
@@ -67298,7 +67703,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 2,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 0.6,
+      "walkMinutes": 19,
+      "taxiMinutes": 7,
+      "transitMinutes": 10,
+      "distanceLabel": "约0.6km · 到店约6分钟"
     },
     {
       "id": "r83",
@@ -68159,7 +68569,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 1,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 0.3,
+      "walkMinutes": 7,
+      "taxiMinutes": 5,
+      "transitMinutes": 7,
+      "distanceLabel": "约0.3km · 到店约3分钟"
     },
     {
       "id": "r84",
@@ -69023,7 +69438,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 2,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 1.2,
+      "walkMinutes": 31,
+      "taxiMinutes": 10,
+      "transitMinutes": 20,
+      "distanceLabel": "约1.2km · 到店约12分钟"
     },
     {
       "id": "r85",
@@ -69768,7 +70188,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 2,
         "suggestedQueueLeadMinutes": 2
-      }
+      },
+      "distanceKm": 0.7,
+      "walkMinutes": 28,
+      "taxiMinutes": 8,
+      "transitMinutes": 14,
+      "distanceLabel": "约0.7km · 到店约9分钟"
     },
     {
       "id": "r86",
@@ -70591,7 +71016,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 19,
         "suggestedQueueLeadMinutes": 16
-      }
+      },
+      "distanceKm": 1.1,
+      "walkMinutes": 33,
+      "taxiMinutes": 11,
+      "transitMinutes": 23,
+      "distanceLabel": "约1.1km · 到店约12分钟"
     },
     {
       "id": "r87",
@@ -71465,7 +71895,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 15,
         "suggestedQueueLeadMinutes": 20
-      }
+      },
+      "distanceKm": 2.5,
+      "walkMinutes": 72,
+      "taxiMinutes": 17,
+      "transitMinutes": 46,
+      "distanceLabel": "约2.5km · 到店约28分钟"
     },
     {
       "id": "r88",
@@ -72193,7 +72628,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 15,
         "suggestedQueueLeadMinutes": 20
-      }
+      },
+      "distanceKm": 2.7,
+      "walkMinutes": 82,
+      "taxiMinutes": 21,
+      "transitMinutes": 40,
+      "distanceLabel": "约2.7km · 到店约25分钟"
     },
     {
       "id": "r89",
@@ -72950,7 +73390,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 15,
         "suggestedQueueLeadMinutes": 20
-      }
+      },
+      "distanceKm": 2.1,
+      "walkMinutes": 68,
+      "taxiMinutes": 17,
+      "transitMinutes": 37,
+      "distanceLabel": "约2.1km · 到店约26分钟"
     },
     {
       "id": "r90",
@@ -73717,7 +74162,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 26,
         "suggestedQueueLeadMinutes": 15
-      }
+      },
+      "distanceKm": 2.9,
+      "walkMinutes": 88,
+      "taxiMinutes": 18,
+      "transitMinutes": 40,
+      "distanceLabel": "约2.9km · 到店约27分钟"
     },
     {
       "id": "r91",
@@ -74574,7 +75024,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 58,
         "suggestedQueueLeadMinutes": 32
-      }
+      },
+      "distanceKm": 2.1,
+      "walkMinutes": 65,
+      "taxiMinutes": 12,
+      "transitMinutes": 28,
+      "distanceLabel": "约2.1km · 到店约19分钟"
     },
     {
       "id": "r92",
@@ -75381,7 +75836,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 31,
         "suggestedQueueLeadMinutes": 18
-      }
+      },
+      "distanceKm": 2.4,
+      "walkMinutes": 57,
+      "taxiMinutes": 16,
+      "transitMinutes": 33,
+      "distanceLabel": "约2.4km · 到店约20分钟"
     },
     {
       "id": "r93",
@@ -76131,7 +76591,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 46,
         "suggestedQueueLeadMinutes": 25
-      }
+      },
+      "distanceKm": 1.1,
+      "walkMinutes": 42,
+      "taxiMinutes": 13,
+      "transitMinutes": 21,
+      "distanceLabel": "约1.1km · 到店约13分钟"
     },
     {
       "id": "r94",
@@ -76969,7 +77434,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 3
-      }
+      },
+      "distanceKm": 2.1,
+      "walkMinutes": 54,
+      "taxiMinutes": 15,
+      "transitMinutes": 28,
+      "distanceLabel": "约2.1km · 到店约19分钟"
     },
     {
       "id": "r95",
@@ -77794,7 +78264,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 7
-      }
+      },
+      "distanceKm": 1.6,
+      "walkMinutes": 46,
+      "taxiMinutes": 12,
+      "transitMinutes": 25,
+      "distanceLabel": "约1.6km · 到店约14分钟"
     },
     {
       "id": "r96",
@@ -78542,7 +79017,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 6
-      }
+      },
+      "distanceKm": 1.8,
+      "walkMinutes": 49,
+      "taxiMinutes": 17,
+      "transitMinutes": 26,
+      "distanceLabel": "约1.8km · 到店约17分钟"
     },
     {
       "id": "r97",
@@ -79339,7 +79819,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 6
-      }
+      },
+      "distanceKm": 2.4,
+      "walkMinutes": 71,
+      "taxiMinutes": 19,
+      "transitMinutes": 34,
+      "distanceLabel": "约2.4km · 到店约24分钟"
     },
     {
       "id": "r98",
@@ -80190,7 +80675,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 6
-      }
+      },
+      "distanceKm": 2.5,
+      "walkMinutes": 56,
+      "taxiMinutes": 19,
+      "transitMinutes": 33,
+      "distanceLabel": "约2.5km · 到店约22分钟"
     },
     {
       "id": "r99",
@@ -80950,7 +81440,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 3
-      }
+      },
+      "distanceKm": 2.0,
+      "walkMinutes": 53,
+      "taxiMinutes": 18,
+      "transitMinutes": 30,
+      "distanceLabel": "约2.0km · 到店约21分钟"
     },
     {
       "id": "r100",
@@ -81701,7 +82196,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 0,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 2.2,
+      "walkMinutes": 81,
+      "taxiMinutes": 19,
+      "transitMinutes": 31,
+      "distanceLabel": "约2.2km · 到店约24分钟"
     },
     {
       "id": "r101",
@@ -82530,7 +83030,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 0,
         "suggestedQueueLeadMinutes": 0
-      }
+      },
+      "distanceKm": 1.3,
+      "walkMinutes": 51,
+      "taxiMinutes": 14,
+      "transitMinutes": 27,
+      "distanceLabel": "约1.3km · 到店约16分钟"
     },
     {
       "id": "r102",
@@ -83354,7 +83859,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 2
-      }
+      },
+      "distanceKm": 1.6,
+      "walkMinutes": 52,
+      "taxiMinutes": 11,
+      "transitMinutes": 26,
+      "distanceLabel": "约1.6km · 到店约16分钟"
     },
     {
       "id": "r103",
@@ -84222,7 +84732,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 2,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 1.9,
+      "walkMinutes": 53,
+      "taxiMinutes": 15,
+      "transitMinutes": 29,
+      "distanceLabel": "约1.9km · 到店约18分钟"
     },
     {
       "id": "r104",
@@ -85072,7 +85587,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 5
-      }
+      },
+      "distanceKm": 0.9,
+      "walkMinutes": 22,
+      "taxiMinutes": 6,
+      "transitMinutes": 12,
+      "distanceLabel": "约0.9km · 到店约8分钟"
     },
     {
       "id": "r105",
@@ -85906,7 +86426,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 2
-      }
+      },
+      "distanceKm": 1.3,
+      "walkMinutes": 42,
+      "taxiMinutes": 9,
+      "transitMinutes": 22,
+      "distanceLabel": "约1.3km · 到店约13分钟"
     },
     {
       "id": "r106",
@@ -86727,7 +87252,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 3
-      }
+      },
+      "distanceKm": 2.9,
+      "walkMinutes": 72,
+      "taxiMinutes": 16,
+      "transitMinutes": 30,
+      "distanceLabel": "约2.9km · 到店约24分钟"
     },
     {
       "id": "r107",
@@ -87576,7 +88106,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 0,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 1.3,
+      "walkMinutes": 37,
+      "taxiMinutes": 12,
+      "transitMinutes": 28,
+      "distanceLabel": "约1.3km · 到店约15分钟"
     },
     {
       "id": "r108",
@@ -88241,7 +88776,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 31,
         "suggestedQueueLeadMinutes": 27
-      }
+      },
+      "distanceKm": 2.6,
+      "walkMinutes": 63,
+      "taxiMinutes": 21,
+      "transitMinutes": 40,
+      "distanceLabel": "约2.6km · 到店约24分钟"
     },
     {
       "id": "r109",
@@ -88906,7 +89446,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 56,
         "suggestedQueueLeadMinutes": 38
-      }
+      },
+      "distanceKm": 1.9,
+      "walkMinutes": 55,
+      "taxiMinutes": 12,
+      "transitMinutes": 33,
+      "distanceLabel": "约1.9km · 到店约19分钟"
     },
     {
       "id": "r110",
@@ -89573,7 +90118,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 34,
         "suggestedQueueLeadMinutes": 24
-      }
+      },
+      "distanceKm": 2.8,
+      "walkMinutes": 72,
+      "taxiMinutes": 16,
+      "transitMinutes": 29,
+      "distanceLabel": "约2.8km · 到店约25分钟"
     },
     {
       "id": "r111",
@@ -90238,7 +90788,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 37,
         "suggestedQueueLeadMinutes": 32
-      }
+      },
+      "distanceKm": 1.0,
+      "walkMinutes": 28,
+      "taxiMinutes": 10,
+      "transitMinutes": 19,
+      "distanceLabel": "约1.0km · 到店约10分钟"
     },
     {
       "id": "r112",
@@ -90907,7 +91462,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 30,
         "suggestedQueueLeadMinutes": 25
-      }
+      },
+      "distanceKm": 1.6,
+      "walkMinutes": 38,
+      "taxiMinutes": 12,
+      "transitMinutes": 24,
+      "distanceLabel": "约1.6km · 到店约14分钟"
     },
     {
       "id": "r113",
@@ -91605,7 +92165,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 48,
         "suggestedQueueLeadMinutes": 26
-      }
+      },
+      "distanceKm": 1.7,
+      "walkMinutes": 39,
+      "taxiMinutes": 13,
+      "transitMinutes": 26,
+      "distanceLabel": "约1.7km · 到店约14分钟"
     },
     {
       "id": "r114",
@@ -92297,7 +92862,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 34,
         "suggestedQueueLeadMinutes": 19
-      }
+      },
+      "distanceKm": 1.1,
+      "walkMinutes": 35,
+      "taxiMinutes": 11,
+      "transitMinutes": 17,
+      "distanceLabel": "约1.1km · 到店约13分钟"
     },
     {
       "id": "r115",
@@ -93007,7 +93577,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 36,
         "suggestedQueueLeadMinutes": 20
-      }
+      },
+      "distanceKm": 2.6,
+      "walkMinutes": 94,
+      "taxiMinutes": 24,
+      "transitMinutes": 42,
+      "distanceLabel": "约2.6km · 到店约32分钟"
     },
     {
       "id": "r116",
@@ -93715,7 +94290,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 44,
         "suggestedQueueLeadMinutes": 25
-      }
+      },
+      "distanceKm": 3.0,
+      "walkMinutes": 82,
+      "taxiMinutes": 24,
+      "transitMinutes": 45,
+      "distanceLabel": "约3.0km · 到店约28分钟"
     },
     {
       "id": "r117",
@@ -94421,7 +95001,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 41,
         "suggestedQueueLeadMinutes": 23
-      }
+      },
+      "distanceKm": 1.6,
+      "walkMinutes": 51,
+      "taxiMinutes": 13,
+      "transitMinutes": 27,
+      "distanceLabel": "约1.6km · 到店约15分钟"
     },
     {
       "id": "r118",
@@ -95134,7 +95719,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 9,
         "suggestedQueueLeadMinutes": 11
-      }
+      },
+      "distanceKm": 2.1,
+      "walkMinutes": 48,
+      "taxiMinutes": 13,
+      "transitMinutes": 31,
+      "distanceLabel": "约2.1km · 到店约19分钟"
     },
     {
       "id": "r119",
@@ -95847,7 +96437,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 16,
         "suggestedQueueLeadMinutes": 4
-      }
+      },
+      "distanceKm": 1.3,
+      "walkMinutes": 36,
+      "taxiMinutes": 13,
+      "transitMinutes": 26,
+      "distanceLabel": "约1.3km · 到店约14分钟"
     },
     {
       "id": "r120",
@@ -96560,7 +97155,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 5
-      }
+      },
+      "distanceKm": 1.4,
+      "walkMinutes": 36,
+      "taxiMinutes": 10,
+      "transitMinutes": 20,
+      "distanceLabel": "约1.4km · 到店约14分钟"
     },
     {
       "id": "r121",
@@ -97239,7 +97839,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 13,
         "suggestedQueueLeadMinutes": 10
-      }
+      },
+      "distanceKm": 0.7,
+      "walkMinutes": 27,
+      "taxiMinutes": 9,
+      "transitMinutes": 19,
+      "distanceLabel": "约0.7km · 到店约8分钟"
     },
     {
       "id": "r122",
@@ -97918,7 +98523,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 14,
         "suggestedQueueLeadMinutes": 10
-      }
+      },
+      "distanceKm": 2.6,
+      "walkMinutes": 66,
+      "taxiMinutes": 16,
+      "transitMinutes": 35,
+      "distanceLabel": "约2.6km · 到店约24分钟"
     },
     {
       "id": "r123",
@@ -98595,7 +99205,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 6,
         "suggestedQueueLeadMinutes": 9
-      }
+      },
+      "distanceKm": 1.7,
+      "walkMinutes": 40,
+      "taxiMinutes": 14,
+      "transitMinutes": 22,
+      "distanceLabel": "约1.7km · 到店约15分钟"
     },
     {
       "id": "r124",
@@ -99288,7 +99903,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 6,
         "suggestedQueueLeadMinutes": 9
-      }
+      },
+      "distanceKm": 1.2,
+      "walkMinutes": 36,
+      "taxiMinutes": 13,
+      "transitMinutes": 21,
+      "distanceLabel": "约1.2km · 到店约13分钟"
     },
     {
       "id": "r125",
@@ -99997,7 +100617,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 9,
         "suggestedQueueLeadMinutes": 12
-      }
+      },
+      "distanceKm": 1.5,
+      "walkMinutes": 55,
+      "taxiMinutes": 15,
+      "transitMinutes": 24,
+      "distanceLabel": "约1.5km · 到店约16分钟"
     },
     {
       "id": "r126",
@@ -100716,7 +101341,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 12,
         "suggestedQueueLeadMinutes": 8
-      }
+      },
+      "distanceKm": 0.9,
+      "walkMinutes": 34,
+      "taxiMinutes": 9,
+      "transitMinutes": 21,
+      "distanceLabel": "约0.9km · 到店约10分钟"
     },
     {
       "id": "r127",
@@ -101415,7 +102045,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 20,
         "suggestedQueueLeadMinutes": 5
-      }
+      },
+      "distanceKm": 1.4,
+      "walkMinutes": 40,
+      "taxiMinutes": 10,
+      "transitMinutes": 25,
+      "distanceLabel": "约1.4km · 到店约14分钟"
     },
     {
       "id": "r128",
@@ -102074,7 +102709,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 15,
         "suggestedQueueLeadMinutes": 20
-      }
+      },
+      "distanceKm": 2.5,
+      "walkMinutes": 62,
+      "taxiMinutes": 20,
+      "transitMinutes": 34,
+      "distanceLabel": "约2.5km · 到店约23分钟"
     },
     {
       "id": "r129",
@@ -102735,7 +103375,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 10,
         "suggestedQueueLeadMinutes": 13
-      }
+      },
+      "distanceKm": 2.0,
+      "walkMinutes": 79,
+      "taxiMinutes": 18,
+      "transitMinutes": 30,
+      "distanceLabel": "约2.0km · 到店约23分钟"
     },
     {
       "id": "r130",
@@ -103392,7 +104037,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 7,
         "suggestedQueueLeadMinutes": 9
-      }
+      },
+      "distanceKm": 1.9,
+      "walkMinutes": 49,
+      "taxiMinutes": 19,
+      "transitMinutes": 26,
+      "distanceLabel": "约1.9km · 到店约19分钟"
     },
     {
       "id": "r131",
@@ -104071,7 +104721,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 15,
         "suggestedQueueLeadMinutes": 20
-      }
+      },
+      "distanceKm": 2.5,
+      "walkMinutes": 65,
+      "taxiMinutes": 19,
+      "transitMinutes": 32,
+      "distanceLabel": "约2.5km · 到店约22分钟"
     },
     {
       "id": "r132",
@@ -104732,7 +105387,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 7,
         "suggestedQueueLeadMinutes": 9
-      }
+      },
+      "distanceKm": 2.9,
+      "walkMinutes": 65,
+      "taxiMinutes": 19,
+      "transitMinutes": 40,
+      "distanceLabel": "约2.9km · 到店约24分钟"
     },
     {
       "id": "r133",
@@ -105397,7 +106057,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 2
-      }
+      },
+      "distanceKm": 1.5,
+      "walkMinutes": 43,
+      "taxiMinutes": 11,
+      "transitMinutes": 23,
+      "distanceLabel": "约1.5km · 到店约13分钟"
     },
     {
       "id": "r134",
@@ -106072,7 +106737,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 2
-      }
+      },
+      "distanceKm": 1.7,
+      "walkMinutes": 56,
+      "taxiMinutes": 12,
+      "transitMinutes": 29,
+      "distanceLabel": "约1.7km · 到店约17分钟"
     },
     {
       "id": "r135",
@@ -106753,7 +107423,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 2,
         "suggestedQueueLeadMinutes": 2
-      }
+      },
+      "distanceKm": 2.5,
+      "walkMinutes": 66,
+      "taxiMinutes": 19,
+      "transitMinutes": 37,
+      "distanceLabel": "约2.5km · 到店约25分钟"
     },
     {
       "id": "r136",
@@ -107434,7 +108109,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 1,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 1.0,
+      "walkMinutes": 28,
+      "taxiMinutes": 9,
+      "transitMinutes": 17,
+      "distanceLabel": "约1.0km · 到店约10分钟"
     },
     {
       "id": "r137",
@@ -108113,7 +108793,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 5
-      }
+      },
+      "distanceKm": 2.8,
+      "walkMinutes": 63,
+      "taxiMinutes": 22,
+      "transitMinutes": 40,
+      "distanceLabel": "约2.8km · 到店约25分钟"
     },
     {
       "id": "r138",
@@ -108794,7 +109479,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 9,
         "suggestedQueueLeadMinutes": 12
-      }
+      },
+      "distanceKm": 1.4,
+      "walkMinutes": 43,
+      "taxiMinutes": 13,
+      "transitMinutes": 18,
+      "distanceLabel": "约1.4km · 到店约13分钟"
     },
     {
       "id": "r139",
@@ -109473,7 +110163,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 8,
         "suggestedQueueLeadMinutes": 11
-      }
+      },
+      "distanceKm": 2.3,
+      "walkMinutes": 74,
+      "taxiMinutes": 20,
+      "transitMinutes": 33,
+      "distanceLabel": "约2.3km · 到店约22分钟"
     },
     {
       "id": "r140",
@@ -110166,7 +110861,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 12,
         "suggestedQueueLeadMinutes": 16
-      }
+      },
+      "distanceKm": 2.1,
+      "walkMinutes": 55,
+      "taxiMinutes": 15,
+      "transitMinutes": 31,
+      "distanceLabel": "约2.1km · 到店约19分钟"
     },
     {
       "id": "r141",
@@ -110883,7 +111583,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 10,
         "suggestedQueueLeadMinutes": 13
-      }
+      },
+      "distanceKm": 1.4,
+      "walkMinutes": 47,
+      "taxiMinutes": 14,
+      "transitMinutes": 28,
+      "distanceLabel": "约1.4km · 到店约15分钟"
     },
     {
       "id": "r142",
@@ -111606,7 +112311,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 10,
         "suggestedQueueLeadMinutes": 14
-      }
+      },
+      "distanceKm": 0.8,
+      "walkMinutes": 22,
+      "taxiMinutes": 10,
+      "transitMinutes": 14,
+      "distanceLabel": "约0.8km · 到店约8分钟"
     },
     {
       "id": "r143",
@@ -112267,7 +112977,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 6,
         "suggestedQueueLeadMinutes": 8
-      }
+      },
+      "distanceKm": 0.6,
+      "walkMinutes": 21,
+      "taxiMinutes": 10,
+      "transitMinutes": 14,
+      "distanceLabel": "约0.6km · 到店约7分钟"
     },
     {
       "id": "r144",
@@ -112944,7 +113659,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 7
-      }
+      },
+      "distanceKm": 1.4,
+      "walkMinutes": 53,
+      "taxiMinutes": 16,
+      "transitMinutes": 30,
+      "distanceLabel": "约1.4km · 到店约17分钟"
     },
     {
       "id": "r145",
@@ -113619,7 +114339,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 3
-      }
+      },
+      "distanceKm": 1.1,
+      "walkMinutes": 46,
+      "taxiMinutes": 11,
+      "transitMinutes": 20,
+      "distanceLabel": "约1.1km · 到店约14分钟"
     },
     {
       "id": "r146",
@@ -114284,7 +115009,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 7
-      }
+      },
+      "distanceKm": 1.2,
+      "walkMinutes": 39,
+      "taxiMinutes": 8,
+      "transitMinutes": 23,
+      "distanceLabel": "约1.2km · 到店约12分钟"
     },
     {
       "id": "r147",
@@ -114947,7 +115677,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 0,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 1.8,
+      "walkMinutes": 68,
+      "taxiMinutes": 14,
+      "transitMinutes": 26,
+      "distanceLabel": "约1.8km · 到店约20分钟"
     },
     {
       "id": "r148",
@@ -115622,7 +116357,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 7,
         "suggestedQueueLeadMinutes": 9
-      }
+      },
+      "distanceKm": 1.0,
+      "walkMinutes": 42,
+      "taxiMinutes": 14,
+      "transitMinutes": 19,
+      "distanceLabel": "约1.0km · 到店约13分钟"
     },
     {
       "id": "r149",
@@ -116299,7 +117039,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 0,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 1.8,
+      "walkMinutes": 58,
+      "taxiMinutes": 16,
+      "transitMinutes": 28,
+      "distanceLabel": "约1.8km · 到店约19分钟"
     },
     {
       "id": "r150",
@@ -116980,7 +117725,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 0,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 0.6,
+      "walkMinutes": 20,
+      "taxiMinutes": 7,
+      "transitMinutes": 14,
+      "distanceLabel": "约0.6km · 到店约7分钟"
     },
     {
       "id": "r151",
@@ -117651,7 +118401,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 0,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 1.4,
+      "walkMinutes": 33,
+      "taxiMinutes": 13,
+      "transitMinutes": 19,
+      "distanceLabel": "约1.4km · 到店约12分钟"
     },
     {
       "id": "r152",
@@ -118326,7 +119081,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 3
-      }
+      },
+      "distanceKm": 1.7,
+      "walkMinutes": 51,
+      "taxiMinutes": 12,
+      "transitMinutes": 27,
+      "distanceLabel": "约1.7km · 到店约16分钟"
     },
     {
       "id": "r153",
@@ -119011,7 +119771,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 15,
         "suggestedQueueLeadMinutes": 20
-      }
+      },
+      "distanceKm": 1.6,
+      "walkMinutes": 59,
+      "taxiMinutes": 15,
+      "transitMinutes": 29,
+      "distanceLabel": "约1.6km · 到店约18分钟"
     },
     {
       "id": "r154",
@@ -119716,7 +120481,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 15,
         "suggestedQueueLeadMinutes": 20
-      }
+      },
+      "distanceKm": 1.9,
+      "walkMinutes": 57,
+      "taxiMinutes": 17,
+      "transitMinutes": 31,
+      "distanceLabel": "约1.9km · 到店约18分钟"
     },
     {
       "id": "r155",
@@ -120403,7 +121173,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 15,
         "suggestedQueueLeadMinutes": 20
-      }
+      },
+      "distanceKm": 1.7,
+      "walkMinutes": 44,
+      "taxiMinutes": 13,
+      "transitMinutes": 25,
+      "distanceLabel": "约1.7km · 到店约16分钟"
     },
     {
       "id": "r156",
@@ -121104,7 +121879,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 18,
         "suggestedQueueLeadMinutes": 22
-      }
+      },
+      "distanceKm": 2.3,
+      "walkMinutes": 81,
+      "taxiMinutes": 16,
+      "transitMinutes": 39,
+      "distanceLabel": "约2.3km · 到店约25分钟"
     },
     {
       "id": "r157",
@@ -121811,7 +122591,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 24,
         "suggestedQueueLeadMinutes": 30
-      }
+      },
+      "distanceKm": 2.2,
+      "walkMinutes": 75,
+      "taxiMinutes": 19,
+      "transitMinutes": 36,
+      "distanceLabel": "约2.2km · 到店约22分钟"
     },
     {
       "id": "r158",
@@ -122478,7 +123263,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 3
-      }
+      },
+      "distanceKm": 0.9,
+      "walkMinutes": 25,
+      "taxiMinutes": 7,
+      "transitMinutes": 15,
+      "distanceLabel": "约0.9km · 到店约8分钟"
     },
     {
       "id": "r159",
@@ -123163,7 +123953,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 2,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 1.1,
+      "walkMinutes": 30,
+      "taxiMinutes": 11,
+      "transitMinutes": 20,
+      "distanceLabel": "约1.1km · 到店约9分钟"
     },
     {
       "id": "r160",
@@ -123862,7 +124657,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 2,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 0.9,
+      "walkMinutes": 32,
+      "taxiMinutes": 8,
+      "transitMinutes": 18,
+      "distanceLabel": "约0.9km · 到店约10分钟"
     },
     {
       "id": "r161",
@@ -124545,7 +125345,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 5
-      }
+      },
+      "distanceKm": 0.9,
+      "walkMinutes": 24,
+      "taxiMinutes": 10,
+      "transitMinutes": 12,
+      "distanceLabel": "约0.9km · 到店约8分钟"
     },
     {
       "id": "r162",
@@ -125224,7 +126029,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 0,
         "suggestedQueueLeadMinutes": 0
-      }
+      },
+      "distanceKm": 0.7,
+      "walkMinutes": 30,
+      "taxiMinutes": 10,
+      "transitMinutes": 13,
+      "distanceLabel": "约0.7km · 到店约9分钟"
     },
     {
       "id": "r163",
@@ -125873,7 +126683,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 2,
         "suggestedQueueLeadMinutes": 2
-      }
+      },
+      "distanceKm": 0.2,
+      "walkMinutes": 6,
+      "taxiMinutes": 4,
+      "transitMinutes": 9,
+      "distanceLabel": "约0.2km · 到店约2分钟"
     },
     {
       "id": "r164",
@@ -126548,7 +127363,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 0,
         "suggestedQueueLeadMinutes": 0
-      }
+      },
+      "distanceKm": 0.4,
+      "walkMinutes": 11,
+      "taxiMinutes": 6,
+      "transitMinutes": 9,
+      "distanceLabel": "约0.4km · 到店约4分钟"
     },
     {
       "id": "r165",
@@ -127227,7 +128047,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 0,
         "suggestedQueueLeadMinutes": 0
-      }
+      },
+      "distanceKm": 0.2,
+      "walkMinutes": 6,
+      "taxiMinutes": 4,
+      "transitMinutes": 6,
+      "distanceLabel": "约0.2km · 到店约2分钟"
     },
     {
       "id": "r166",
@@ -127882,7 +128707,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 2,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 0.8,
+      "walkMinutes": 20,
+      "taxiMinutes": 8,
+      "transitMinutes": 14,
+      "distanceLabel": "约0.8km · 到店约8分钟"
     },
     {
       "id": "r167",
@@ -128529,7 +129359,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 3
-      }
+      },
+      "distanceKm": 0.5,
+      "walkMinutes": 14,
+      "taxiMinutes": 8,
+      "transitMinutes": 11,
+      "distanceLabel": "约0.5km · 到店约5分钟"
     },
     {
       "id": "r168",
@@ -129208,7 +130043,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 0,
         "suggestedQueueLeadMinutes": 0
-      }
+      },
+      "distanceKm": 4.2,
+      "walkMinutes": 142,
+      "taxiMinutes": 28,
+      "transitMinutes": 48,
+      "distanceLabel": "约4.2km · 到店约41分钟"
     },
     {
       "id": "r169",
@@ -129907,7 +130747,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 2,
         "suggestedQueueLeadMinutes": 2
-      }
+      },
+      "distanceKm": 3.8,
+      "walkMinutes": 97,
+      "taxiMinutes": 26,
+      "transitMinutes": 45,
+      "distanceLabel": "约3.8km · 到店约33分钟"
     },
     {
       "id": "r170",
@@ -130582,7 +131427,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 1,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 3.3,
+      "walkMinutes": 82,
+      "taxiMinutes": 19,
+      "transitMinutes": 37,
+      "distanceLabel": "约3.3km · 到店约30分钟"
     },
     {
       "id": "r171",
@@ -131249,7 +132099,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 2
-      }
+      },
+      "distanceKm": 3.5,
+      "walkMinutes": 108,
+      "taxiMinutes": 33,
+      "transitMinutes": 50,
+      "distanceLabel": "约3.5km · 到店约40分钟"
     },
     {
       "id": "r172",
@@ -131948,7 +132803,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 5
-      }
+      },
+      "distanceKm": 3.2,
+      "walkMinutes": 134,
+      "taxiMinutes": 24,
+      "transitMinutes": 48,
+      "distanceLabel": "约3.2km · 到店约40分钟"
     },
     {
       "id": "r173",
@@ -132625,7 +133485,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 11,
         "suggestedQueueLeadMinutes": 14
-      }
+      },
+      "distanceKm": 1.5,
+      "walkMinutes": 35,
+      "taxiMinutes": 11,
+      "transitMinutes": 20,
+      "distanceLabel": "约1.5km · 到店约14分钟"
     },
     {
       "id": "r174",
@@ -133312,7 +134177,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 7,
         "suggestedQueueLeadMinutes": 10
-      }
+      },
+      "distanceKm": 1.6,
+      "walkMinutes": 45,
+      "taxiMinutes": 16,
+      "transitMinutes": 30,
+      "distanceLabel": "约1.6km · 到店约18分钟"
     },
     {
       "id": "r175",
@@ -134023,7 +134893,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 10,
         "suggestedQueueLeadMinutes": 14
-      }
+      },
+      "distanceKm": 1.2,
+      "walkMinutes": 33,
+      "taxiMinutes": 9,
+      "transitMinutes": 19,
+      "distanceLabel": "约1.2km · 到店约11分钟"
     },
     {
       "id": "r176",
@@ -134718,7 +135593,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 9,
         "suggestedQueueLeadMinutes": 11
-      }
+      },
+      "distanceKm": 0.7,
+      "walkMinutes": 20,
+      "taxiMinutes": 7,
+      "transitMinutes": 12,
+      "distanceLabel": "约0.7km · 到店约6分钟"
     },
     {
       "id": "r177",
@@ -135453,7 +136333,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 7
-      }
+      },
+      "distanceKm": 1.4,
+      "walkMinutes": 40,
+      "taxiMinutes": 13,
+      "transitMinutes": 23,
+      "distanceLabel": "约1.4km · 到店约14分钟"
     },
     {
       "id": "r178",
@@ -136139,7 +137024,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 15,
         "suggestedQueueLeadMinutes": 20
-      }
+      },
+      "distanceKm": 2.1,
+      "walkMinutes": 77,
+      "taxiMinutes": 15,
+      "transitMinutes": 38,
+      "distanceLabel": "约2.1km · 到店约25分钟"
     },
     {
       "id": "r179",
@@ -136827,7 +137717,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 15,
         "suggestedQueueLeadMinutes": 20
-      }
+      },
+      "distanceKm": 2.4,
+      "walkMinutes": 90,
+      "taxiMinutes": 20,
+      "transitMinutes": 37,
+      "distanceLabel": "约2.4km · 到店约26分钟"
     },
     {
       "id": "r180",
@@ -137495,7 +138390,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 9,
         "suggestedQueueLeadMinutes": 12
-      }
+      },
+      "distanceKm": 3.0,
+      "walkMinutes": 93,
+      "taxiMinutes": 23,
+      "transitMinutes": 42,
+      "distanceLabel": "约3.0km · 到店约28分钟"
     },
     {
       "id": "r181",
@@ -138159,7 +139059,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 15,
         "suggestedQueueLeadMinutes": 20
-      }
+      },
+      "distanceKm": 1.4,
+      "walkMinutes": 38,
+      "taxiMinutes": 11,
+      "transitMinutes": 20,
+      "distanceLabel": "约1.4km · 到店约14分钟"
     },
     {
       "id": "r182",
@@ -138825,7 +139730,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 9,
         "suggestedQueueLeadMinutes": 12
-      }
+      },
+      "distanceKm": 1.5,
+      "walkMinutes": 47,
+      "taxiMinutes": 11,
+      "transitMinutes": 25,
+      "distanceLabel": "约1.5km · 到店约15分钟"
     },
     {
       "id": "r183",
@@ -139505,7 +140415,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 1,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 1.0,
+      "walkMinutes": 23,
+      "taxiMinutes": 8,
+      "transitMinutes": 18,
+      "distanceLabel": "约1.0km · 到店约9分钟"
     },
     {
       "id": "r184",
@@ -140155,7 +141070,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 1,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 0.3,
+      "walkMinutes": 9,
+      "taxiMinutes": 4,
+      "transitMinutes": 9,
+      "distanceLabel": "约0.3km · 到店约3分钟"
     },
     {
       "id": "r185",
@@ -140807,7 +141727,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 3,
         "suggestedQueueLeadMinutes": 2
-      }
+      },
+      "distanceKm": 0.9,
+      "walkMinutes": 26,
+      "taxiMinutes": 10,
+      "transitMinutes": 15,
+      "distanceLabel": "约0.9km · 到店约8分钟"
     },
     {
       "id": "r186",
@@ -141469,7 +142394,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 0,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 1.1,
+      "walkMinutes": 29,
+      "taxiMinutes": 10,
+      "transitMinutes": 18,
+      "distanceLabel": "约1.1km · 到店约11分钟"
     },
     {
       "id": "r187",
@@ -142115,7 +143045,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 2,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 0.3,
+      "walkMinutes": 9,
+      "taxiMinutes": 6,
+      "transitMinutes": 12,
+      "distanceLabel": "约0.3km · 到店约3分钟"
     },
     {
       "id": "r188",
@@ -142762,7 +143697,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 9,
         "suggestedQueueLeadMinutes": 11
-      }
+      },
+      "distanceKm": 2.5,
+      "walkMinutes": 68,
+      "taxiMinutes": 17,
+      "transitMinutes": 39,
+      "distanceLabel": "约2.5km · 到店约22分钟"
     },
     {
       "id": "r189",
@@ -143407,7 +144347,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 5
-      }
+      },
+      "distanceKm": 1.8,
+      "walkMinutes": 53,
+      "taxiMinutes": 17,
+      "transitMinutes": 26,
+      "distanceLabel": "约1.8km · 到店约20分钟"
     },
     {
       "id": "r190",
@@ -144052,7 +144997,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 7
-      }
+      },
+      "distanceKm": 2.4,
+      "walkMinutes": 64,
+      "taxiMinutes": 15,
+      "transitMinutes": 30,
+      "distanceLabel": "约2.4km · 到店约21分钟"
     },
     {
       "id": "r191",
@@ -144695,7 +145645,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 7,
         "suggestedQueueLeadMinutes": 9
-      }
+      },
+      "distanceKm": 1.6,
+      "walkMinutes": 40,
+      "taxiMinutes": 12,
+      "transitMinutes": 24,
+      "distanceLabel": "约1.6km · 到店约15分钟"
     },
     {
       "id": "r192",
@@ -145338,7 +146293,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 8,
         "suggestedQueueLeadMinutes": 10
-      }
+      },
+      "distanceKm": 2.1,
+      "walkMinutes": 58,
+      "taxiMinutes": 12,
+      "transitMinutes": 26,
+      "distanceLabel": "约2.1km · 到店约19分钟"
     },
     {
       "id": "r193",
@@ -145980,7 +146940,12 @@
         "reservationSupported": false,
         "offPeakWaitMinutes": 3,
         "suggestedQueueLeadMinutes": 2
-      }
+      },
+      "distanceKm": 1.7,
+      "walkMinutes": 44,
+      "taxiMinutes": 14,
+      "transitMinutes": 23,
+      "distanceLabel": "约1.7km · 到店约16分钟"
     },
     {
       "id": "r194",
@@ -146620,7 +147585,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 7
-      }
+      },
+      "distanceKm": 0.9,
+      "walkMinutes": 20,
+      "taxiMinutes": 7,
+      "transitMinutes": 16,
+      "distanceLabel": "约0.9km · 到店约8分钟"
     },
     {
       "id": "r195",
@@ -147266,7 +148236,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 7
-      }
+      },
+      "distanceKm": 0.7,
+      "walkMinutes": 17,
+      "taxiMinutes": 8,
+      "transitMinutes": 11,
+      "distanceLabel": "约0.7km · 到店约7分钟"
     },
     {
       "id": "r196",
@@ -147906,7 +148881,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 1,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 2.0,
+      "walkMinutes": 60,
+      "taxiMinutes": 16,
+      "transitMinutes": 29,
+      "distanceLabel": "约2.0km · 到店约23分钟"
     },
     {
       "id": "r197",
@@ -148546,7 +149526,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 5,
         "suggestedQueueLeadMinutes": 3
-      }
+      },
+      "distanceKm": 1.9,
+      "walkMinutes": 63,
+      "taxiMinutes": 19,
+      "transitMinutes": 38,
+      "distanceLabel": "约1.9km · 到店约22分钟"
     },
     {
       "id": "r198",
@@ -149239,7 +150224,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 18,
         "suggestedQueueLeadMinutes": 22
-      }
+      },
+      "distanceKm": 1.3,
+      "walkMinutes": 53,
+      "taxiMinutes": 10,
+      "transitMinutes": 30,
+      "distanceLabel": "约1.3km · 到店约16分钟"
     },
     {
       "id": "r199",
@@ -149928,7 +150918,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 16,
         "suggestedQueueLeadMinutes": 21
-      }
+      },
+      "distanceKm": 2.5,
+      "walkMinutes": 73,
+      "taxiMinutes": 20,
+      "transitMinutes": 28,
+      "distanceLabel": "约2.5km · 到店约24分钟"
     },
     {
       "id": "r200",
@@ -150625,7 +151620,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 15,
         "suggestedQueueLeadMinutes": 20
-      }
+      },
+      "distanceKm": 1.9,
+      "walkMinutes": 66,
+      "taxiMinutes": 18,
+      "transitMinutes": 32,
+      "distanceLabel": "约1.9km · 到店约20分钟"
     },
     {
       "id": "r201",
@@ -151324,7 +152324,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 19,
         "suggestedQueueLeadMinutes": 24
-      }
+      },
+      "distanceKm": 2.4,
+      "walkMinutes": 57,
+      "taxiMinutes": 17,
+      "transitMinutes": 29,
+      "distanceLabel": "约2.4km · 到店约21分钟"
     },
     {
       "id": "r202",
@@ -152019,7 +153024,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 18,
         "suggestedQueueLeadMinutes": 23
-      }
+      },
+      "distanceKm": 2.2,
+      "walkMinutes": 67,
+      "taxiMinutes": 16,
+      "transitMinutes": 30,
+      "distanceLabel": "约2.2km · 到店约24分钟"
     },
     {
       "id": "r203",
@@ -152717,7 +153727,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 1,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 3.1,
+      "walkMinutes": 76,
+      "taxiMinutes": 23,
+      "transitMinutes": 42,
+      "distanceLabel": "约3.1km · 到店约27分钟"
     },
     {
       "id": "r204",
@@ -153397,7 +154412,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 4,
         "suggestedQueueLeadMinutes": 6
-      }
+      },
+      "distanceKm": 2.4,
+      "walkMinutes": 75,
+      "taxiMinutes": 23,
+      "transitMinutes": 41,
+      "distanceLabel": "约2.4km · 到店约28分钟"
     },
     {
       "id": "r205",
@@ -154095,7 +155115,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 0,
         "suggestedQueueLeadMinutes": 0
-      }
+      },
+      "distanceKm": 2.4,
+      "walkMinutes": 65,
+      "taxiMinutes": 20,
+      "transitMinutes": 34,
+      "distanceLabel": "约2.4km · 到店约22分钟"
     },
     {
       "id": "r206",
@@ -154767,7 +155792,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 3,
         "suggestedQueueLeadMinutes": 2
-      }
+      },
+      "distanceKm": 2.2,
+      "walkMinutes": 65,
+      "taxiMinutes": 19,
+      "transitMinutes": 31,
+      "distanceLabel": "约2.2km · 到店约21分钟"
     },
     {
       "id": "r207",
@@ -155443,7 +156473,12 @@
         "reservationSupported": true,
         "offPeakWaitMinutes": 2,
         "suggestedQueueLeadMinutes": 1
-      }
+      },
+      "distanceKm": 1.9,
+      "walkMinutes": 67,
+      "taxiMinutes": 16,
+      "transitMinutes": 29,
+      "distanceLabel": "约1.9km · 到店约23分钟"
     },
     {
       "id": "r208",
@@ -155991,7 +157026,12 @@
       "influencerHypeRisk": "low",
       "consistencyRisk": "low",
       "serviceRisk": "medium",
-      "noiseRisk": "medium"
+      "noiseRisk": "medium",
+      "distanceKm": 0.9,
+      "walkMinutes": 29,
+      "taxiMinutes": 9,
+      "transitMinutes": 17,
+      "distanceLabel": "约0.9km · 到店约10分钟"
     },
     {
       "id": "r209",
@@ -156541,7 +157581,12 @@
       "influencerHypeRisk": "low",
       "consistencyRisk": "low",
       "serviceRisk": "medium",
-      "noiseRisk": "medium"
+      "noiseRisk": "medium",
+      "distanceKm": 2.3,
+      "walkMinutes": 62,
+      "taxiMinutes": 16,
+      "transitMinutes": 32,
+      "distanceLabel": "约2.3km · 到店约20分钟"
     },
     {
       "id": "r210",
@@ -157087,7 +158132,12 @@
       "influencerHypeRisk": "low",
       "consistencyRisk": "low",
       "serviceRisk": "medium",
-      "noiseRisk": "medium"
+      "noiseRisk": "medium",
+      "distanceKm": 4.2,
+      "walkMinutes": 106,
+      "taxiMinutes": 30,
+      "transitMinutes": 47,
+      "distanceLabel": "约4.2km · 到店约36分钟"
     },
     {
       "id": "r211",
@@ -157639,7 +158689,12 @@
       "influencerHypeRisk": "low",
       "consistencyRisk": "low",
       "serviceRisk": "medium",
-      "noiseRisk": "medium"
+      "noiseRisk": "medium",
+      "distanceKm": 2.0,
+      "walkMinutes": 58,
+      "taxiMinutes": 16,
+      "transitMinutes": 33,
+      "distanceLabel": "约2.0km · 到店约23分钟"
     },
     {
       "id": "r212",
@@ -158185,7 +159240,12 @@
       "influencerHypeRisk": "low",
       "consistencyRisk": "low",
       "serviceRisk": "medium",
-      "noiseRisk": "medium"
+      "noiseRisk": "medium",
+      "distanceKm": 3.1,
+      "walkMinutes": 82,
+      "taxiMinutes": 21,
+      "transitMinutes": 43,
+      "distanceLabel": "约3.1km · 到店约31分钟"
     },
     {
       "id": "r213",
@@ -158735,7 +159795,12 @@
       "influencerHypeRisk": "low",
       "consistencyRisk": "low",
       "serviceRisk": "medium",
-      "noiseRisk": "medium"
+      "noiseRisk": "medium",
+      "distanceKm": 2.0,
+      "walkMinutes": 66,
+      "taxiMinutes": 16,
+      "transitMinutes": 32,
+      "distanceLabel": "约2.0km · 到店约23分钟"
     },
     {
       "id": "r214",
@@ -159283,7 +160348,12 @@
       "influencerHypeRisk": "low",
       "consistencyRisk": "low",
       "serviceRisk": "medium",
-      "noiseRisk": "medium"
+      "noiseRisk": "medium",
+      "distanceKm": 2.1,
+      "walkMinutes": 59,
+      "taxiMinutes": 12,
+      "transitMinutes": 29,
+      "distanceLabel": "约2.1km · 到店约19分钟"
     },
     {
       "id": "r215",
@@ -159831,7 +160901,12 @@
       "influencerHypeRisk": "low",
       "consistencyRisk": "low",
       "serviceRisk": "medium",
-      "noiseRisk": "medium"
+      "noiseRisk": "medium",
+      "distanceKm": 1.3,
+      "walkMinutes": 37,
+      "taxiMinutes": 13,
+      "transitMinutes": 19,
+      "distanceLabel": "约1.3km · 到店约12分钟"
     },
     {
       "id": "r216",
@@ -160381,7 +161456,12 @@
       "influencerHypeRisk": "low",
       "consistencyRisk": "low",
       "serviceRisk": "medium",
-      "noiseRisk": "medium"
+      "noiseRisk": "medium",
+      "distanceKm": 0.7,
+      "walkMinutes": 22,
+      "taxiMinutes": 10,
+      "transitMinutes": 15,
+      "distanceLabel": "约0.7km · 到店约8分钟"
     },
     {
       "id": "r217",
@@ -160931,7 +162011,12 @@
       "influencerHypeRisk": "low",
       "consistencyRisk": "low",
       "serviceRisk": "medium",
-      "noiseRisk": "medium"
+      "noiseRisk": "medium",
+      "distanceKm": 1.8,
+      "walkMinutes": 42,
+      "taxiMinutes": 13,
+      "transitMinutes": 27,
+      "distanceLabel": "约1.8km · 到店约15分钟"
     },
     {
       "id": "r218",
@@ -161481,7 +162566,12 @@
       "influencerHypeRisk": "low",
       "consistencyRisk": "low",
       "serviceRisk": "medium",
-      "noiseRisk": "medium"
+      "noiseRisk": "medium",
+      "distanceKm": 4.0,
+      "walkMinutes": 113,
+      "taxiMinutes": 28,
+      "transitMinutes": 51,
+      "distanceLabel": "约4.0km · 到店约35分钟"
     },
     {
       "id": "r219",
@@ -162029,7 +163119,12 @@
       "influencerHypeRisk": "low",
       "consistencyRisk": "low",
       "serviceRisk": "medium",
-      "noiseRisk": "medium"
+      "noiseRisk": "medium",
+      "distanceKm": 2.1,
+      "walkMinutes": 62,
+      "taxiMinutes": 14,
+      "transitMinutes": 37,
+      "distanceLabel": "约2.1km · 到店约22分钟"
     },
     {
       "id": "r220",
@@ -162581,7 +163676,12 @@
       "influencerHypeRisk": "low",
       "consistencyRisk": "low",
       "serviceRisk": "medium",
-      "noiseRisk": "medium"
+      "noiseRisk": "medium",
+      "distanceKm": 2.5,
+      "walkMinutes": 73,
+      "taxiMinutes": 19,
+      "transitMinutes": 36,
+      "distanceLabel": "约2.5km · 到店约28分钟"
     },
     {
       "id": "r221",
@@ -163129,7 +164229,12 @@
       "influencerHypeRisk": "low",
       "consistencyRisk": "low",
       "serviceRisk": "medium",
-      "noiseRisk": "medium"
+      "noiseRisk": "medium",
+      "distanceKm": 3.7,
+      "walkMinutes": 111,
+      "taxiMinutes": 19,
+      "transitMinutes": 49,
+      "distanceLabel": "约3.7km · 到店约33分钟"
     },
     {
       "id": "r222",
@@ -163675,7 +164780,12 @@
       "influencerHypeRisk": "none",
       "consistencyRisk": "low",
       "serviceRisk": "low",
-      "noiseRisk": "low"
+      "noiseRisk": "low",
+      "distanceKm": 1.1,
+      "walkMinutes": 31,
+      "taxiMinutes": 13,
+      "transitMinutes": 20,
+      "distanceLabel": "约1.1km · 到店约12分钟"
     },
     {
       "id": "r223",
@@ -164223,7 +165333,12 @@
       "influencerHypeRisk": "none",
       "consistencyRisk": "low",
       "serviceRisk": "low",
-      "noiseRisk": "low"
+      "noiseRisk": "low",
+      "distanceKm": 1.8,
+      "walkMinutes": 52,
+      "taxiMinutes": 15,
+      "transitMinutes": 26,
+      "distanceLabel": "约1.8km · 到店约18分钟"
     },
     {
       "id": "r224",
@@ -164771,7 +165886,12 @@
       "influencerHypeRisk": "none",
       "consistencyRisk": "low",
       "serviceRisk": "low",
-      "noiseRisk": "low"
+      "noiseRisk": "low",
+      "distanceKm": 3.8,
+      "walkMinutes": 103,
+      "taxiMinutes": 26,
+      "transitMinutes": 54,
+      "distanceLabel": "约3.8km · 到店约35分钟"
     },
     {
       "id": "r225",
@@ -165323,7 +166443,12 @@
       "influencerHypeRisk": "none",
       "consistencyRisk": "low",
       "serviceRisk": "low",
-      "noiseRisk": "low"
+      "noiseRisk": "low",
+      "distanceKm": 3.3,
+      "walkMinutes": 83,
+      "taxiMinutes": 27,
+      "transitMinutes": 40,
+      "distanceLabel": "约3.3km · 到店约29分钟"
     },
     {
       "id": "r226",
@@ -165871,7 +166996,12 @@
       "influencerHypeRisk": "none",
       "consistencyRisk": "low",
       "serviceRisk": "low",
-      "noiseRisk": "low"
+      "noiseRisk": "low",
+      "distanceKm": 3.4,
+      "walkMinutes": 108,
+      "taxiMinutes": 32,
+      "transitMinutes": 54,
+      "distanceLabel": "约3.4km · 到店约36分钟"
     },
     {
       "id": "r227",
@@ -166417,7 +167547,12 @@
       "influencerHypeRisk": "none",
       "consistencyRisk": "low",
       "serviceRisk": "low",
-      "noiseRisk": "low"
+      "noiseRisk": "low",
+      "distanceKm": 1.8,
+      "walkMinutes": 62,
+      "taxiMinutes": 18,
+      "transitMinutes": 28,
+      "distanceLabel": "约1.8km · 到店约20分钟"
     },
     {
       "id": "r228",
@@ -166967,7 +168102,12 @@
       "influencerHypeRisk": "none",
       "consistencyRisk": "low",
       "serviceRisk": "low",
-      "noiseRisk": "low"
+      "noiseRisk": "low",
+      "distanceKm": 3.1,
+      "walkMinutes": 75,
+      "taxiMinutes": 22,
+      "transitMinutes": 42,
+      "distanceLabel": "约3.1km · 到店约27分钟"
     },
     {
       "id": "r229",
@@ -167515,7 +168655,12 @@
       "influencerHypeRisk": "none",
       "consistencyRisk": "low",
       "serviceRisk": "low",
-      "noiseRisk": "low"
+      "noiseRisk": "low",
+      "distanceKm": 2.3,
+      "walkMinutes": 82,
+      "taxiMinutes": 16,
+      "transitMinutes": 31,
+      "distanceLabel": "约2.3km · 到店约24分钟"
     },
     {
       "id": "r230",
@@ -168061,7 +169206,12 @@
       "influencerHypeRisk": "none",
       "consistencyRisk": "low",
       "serviceRisk": "low",
-      "noiseRisk": "low"
+      "noiseRisk": "low",
+      "distanceKm": 2.1,
+      "walkMinutes": 78,
+      "taxiMinutes": 19,
+      "transitMinutes": 34,
+      "distanceLabel": "约2.1km · 到店约26分钟"
     },
     {
       "id": "r231",
@@ -168611,7 +169761,12 @@
       "influencerHypeRisk": "low",
       "consistencyRisk": "low",
       "serviceRisk": "medium",
-      "noiseRisk": "medium"
+      "noiseRisk": "medium",
+      "distanceKm": 1.2,
+      "walkMinutes": 33,
+      "taxiMinutes": 11,
+      "transitMinutes": 15,
+      "distanceLabel": "约1.2km · 到店约10分钟"
     },
     {
       "id": "r232",
@@ -169159,7 +170314,12 @@
       "influencerHypeRisk": "medium",
       "consistencyRisk": "low",
       "serviceRisk": "medium",
-      "noiseRisk": "medium"
+      "noiseRisk": "medium",
+      "distanceKm": 2.9,
+      "walkMinutes": 83,
+      "taxiMinutes": 18,
+      "transitMinutes": 34,
+      "distanceLabel": "约2.9km · 到店约26分钟"
     },
     {
       "id": "r233",
@@ -169707,7 +170867,12 @@
       "influencerHypeRisk": "low",
       "consistencyRisk": "low",
       "serviceRisk": "medium",
-      "noiseRisk": "medium"
+      "noiseRisk": "medium",
+      "distanceKm": 2.4,
+      "walkMinutes": 79,
+      "taxiMinutes": 25,
+      "transitMinutes": 45,
+      "distanceLabel": "约2.4km · 到店约29分钟"
     },
     {
       "id": "r234",
@@ -170255,7 +171420,12 @@
       "influencerHypeRisk": "low",
       "consistencyRisk": "medium",
       "serviceRisk": "medium",
-      "noiseRisk": "medium"
+      "noiseRisk": "medium",
+      "distanceKm": 1.1,
+      "walkMinutes": 36,
+      "taxiMinutes": 9,
+      "transitMinutes": 22,
+      "distanceLabel": "约1.1km · 到店约13分钟"
     },
     {
       "id": "r235",
@@ -170805,7 +171975,12 @@
       "influencerHypeRisk": "low",
       "consistencyRisk": "low",
       "serviceRisk": "medium",
-      "noiseRisk": "medium"
+      "noiseRisk": "medium",
+      "distanceKm": 3.0,
+      "walkMinutes": 80,
+      "taxiMinutes": 27,
+      "transitMinutes": 36,
+      "distanceLabel": "约3.0km · 到店约31分钟"
     }
   ],
   "meta": {

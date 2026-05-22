@@ -3,226 +3,354 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>饭局决策 Copilot</title>
+    <title>饭局决策 Copilot — AI 帮你拍板</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    olive: { 50:'#F6F8F0', 100:'#EEF1E4', 200:'#D4DBC4', 300:'#B8C4A0', 400:'#9AAD7E', 500:'#6F7D4F', 600:'#5E6C42', 700:'#4E5B36', 800:'#3D4A2A', 900:'#2C3620' },
+                    cream: { 50:'#FFFDF7', 100:'#FBF8F1', 200:'#F7F3EA', 300:'#F2EEE3', 400:'#E7DED0', 500:'#D4C9B8' },
+                    tomato: { 400:'#D94A38', 500:'#CE4A31', 600:'#B33D26' },
+                    ink:   { 700:'#3D3528', 800:'#2F2A22', 900:'#1A1610' },
+                },
+                fontFamily: {
+                    sans: ['-apple-system','BlinkMacSystemFont','"Segoe UI"','"PingFang SC"','"Microsoft YaHei"','sans-serif'],
+                    serif: ['"Noto Serif SC"','"STSong"','serif'],
+                },
+            }
+        }
+    }
+    </script>
     <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
+<body class="bg-cream-200 text-ink-700 font-sans antialiased min-h-screen">
 
-<!-- Hero -->
-<header class="hero">
-    <div class="hero-inner">
-        <h1 class="hero-title">饭局决策 Copilot</h1>
-        <p class="hero-sub">不帮你选店，帮你拍板</p>
-        <p class="hero-note">基于合成数据，仅用于产品逻辑验证，不代表真实消费建议</p>
+<!-- ===== 品牌标题锚点 ===== -->
+<header class="pt-10 pb-6 px-6 text-center">
+    <div class="max-w-7xl mx-auto">
+        <span class="inline-block px-4 py-1 bg-olive-100 text-olive-700 text-[10px] font-bold tracking-[3px] uppercase rounded-full mb-4">AI Decision Copilot</span>
+        <h1 class="text-4xl lg:text-[44px] font-black text-[#1A3A2B] tracking-tight leading-tight">饭局决策 Copilot</h1>
+        <p class="mt-2 text-base font-bold text-[#3D4A2A] tracking-wide">别只看评分，先让 AI 帮你拍板这顿饭</p>
+        <p class="mt-1.5 text-sm text-cream-500 max-w-lg mx-auto leading-relaxed">去哪家、等不等、点什么、有无 Plan B —— 一次拍板，不再纠结</p>
+        <div class="mt-5 mx-auto w-16 h-[2px] bg-gradient-to-r from-transparent via-olive-500 to-transparent rounded-full"></div>
     </div>
 </header>
 
-<main class="main">
+<!-- ===== 主舞台：居中稳定双栏 ===== -->
+<main class="max-w-7xl mx-auto px-4 sm:px-6 pb-12 grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-8 items-start">
 
-<!-- 输入区 -->
-<section class="card input-card">
-    <h2 class="card-title">这顿饭什么情况？</h2>
-    <textarea id="userInput" rows="2" placeholder="比如：约会，不想排队，环境安静点"></textarea>
-    <div class="example-row">
-        <span class="example-label">试试看：</span>
-        <button class="pill pill-ghost" data-input="想吃湘菜，多贵都行，好吃就行。">硬约束：湘菜</button>
-        <button class="pill pill-ghost" data-input="人均100以上，想吃好一点。">预算语义：100以上</button>
-        <button class="pill pill-ghost" data-input="四个人，一个不吃辣，一个想拍照，一个预算100，大家都不想排队。">多人约束</button>
-        <button class="pill pill-ghost" data-input="周末想找一家特别好吃的店，贵点没关系，可以提前安排。">等待策略</button>
-        <button class="pill pill-ghost" data-input="一个人吃，多贵都没关系，好吃就行，不排队。">一人食拍板</button>
-    </div>
-    <div class="tags-area" id="tagGroupsContainer"></div>
-    <div class="btn-row">
-        <button id="decideBtn" class="btn-primary" onclick="handleDecide()">帮我拍板</button>
-        <button class="btn-secondary" onclick="clearAll()">清空</button>
-    </div>
-</section>
+    <!-- ========== 左侧：饭局画像舱 — 第一步入口 ========== -->
+    <aside class="lg:sticky lg:top-6 space-y-4">
 
-<!-- Loading -->
-<div id="loading" class="loading" style="display:none">
-    <div class="spinner"></div>
-    <p>正在帮你分析…</p>
-</div>
-
-<!-- 结果区 -->
-<div id="results" style="display:none">
-
-    <!-- 帮你拍板 -->
-    <section class="card card-decision">
-        <h2 class="card-title">🎯 帮你拍板</h2>
-        <div id="finalDecision"></div>
-    </section>
-
-    <section class="card card-action" id="constraintSatisfactionSection" style="display:none">
-        <h2 class="card-title">约束是否守住</h2>
-        <div id="constraintSatisfaction"></div>
-    </section>
-
-    <!-- AI 理解了什么 -->
-    <section class="card">
-        <h2 class="card-title">🧠 AI 理解了什么</h2>
-        <div id="mealIntent" class="intent-grid"></div>
-        <div id="aiUnderstandingBadge" class="ai-badge" style="display:none"></div>
-    </section>
-
-    <!-- 值不值得等 -->
-    <section class="card" id="waitWorthSection" style="display:none">
-        <h2 class="card-title">⏳ 值不值得等</h2>
-        <div id="waitWorthAdvice"></div>
-    </section>
-
-    <!-- 为什么选它 -->
-    <section class="card">
-        <h2 class="card-title">🔍 为什么选它</h2>
-        <div id="evidenceCards"></div>
-    </section>
-
-    <!-- 点什么不踩雷 -->
-    <section class="card">
-        <h2 class="card-title">🍽️ 点什么不踩雷</h2>
-        <div id="dishAdvice"></div>
-    </section>
-
-    <!-- 不行就换这家 -->
-    <section class="card card-alt" id="planBSection" style="display:none">
-        <h2 class="card-title">🔄 不行就换这家</h2>
-        <div id="planB"></div>
-    </section>
-
-    <!-- 今晚路线 -->
-    <section class="card card-alt" id="decisionRouteSection" style="display:none">
-        <h2 class="card-title">🗺️ 今晚路线</h2>
-        <div id="decisionRoute"></div>
-    </section>
-
-    <!-- 接下来怎么做 -->
-    <section class="card" id="actionTimelineSection" style="display:none">
-        <h2 class="card-title">📋 接下来怎么做</h2>
-        <div id="actionTimeline"></div>
-    </section>
-
-    <!-- 饭局决策榜 / 平台榜对比 -->
-    <section class="card">
-        <h2 class="card-title">饭局决策榜</h2>
-        <div id="decisionRanking"></div>
-        <div class="scoped-platform-panel">
-            <h3 class="collapsible ranking-collapse-title" onclick="toggleSection('platformCompareBody')">为什么不是评分最高？ <span class="toggle-icon">▶</span></h3>
-            <div id="platformCompareBody" class="collapsible-body" style="display:none">
-                <div id="rankingContrast" class="ranking-contrast"></div>
-                <div id="platformRanking"></div>
+        <!-- 输入区 -->
+        <div class="bg-cream-50 rounded-2xl border border-cream-400/80 p-5 shadow-sm">
+            <div class="flex items-center gap-2 mb-2.5">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#1A3A2B] text-white text-xs font-black">1</span>
+                <h2 class="text-base font-black text-ink-900 tracking-tight">这顿饭什么情况？</h2>
+            </div>
+            <textarea id="userInput" rows="3" class="w-full px-4 py-3 border-2 border-cream-400 rounded-xl text-sm leading-relaxed bg-white focus:outline-none focus:border-olive-500 focus:ring-2 focus:ring-olive-500/20 resize-y transition" placeholder="三个人吃，一个人想出片，其他人要求味道好，能接受排队半小时以内，预算150内"></textarea>
+            <div class="flex gap-3 mt-3">
+                <button id="decideBtn" class="flex-1 py-3 px-6 bg-[#1A3A2B] hover:bg-[#2C4E3A] active:scale-[0.97] text-white font-extrabold text-sm rounded-xl tracking-wide transition-all duration-200 shadow-md hover:shadow-lg" onclick="handleDecide()">🧭 让 Copilot 拍板</button>
+                <button class="py-3 px-5 border-2 border-cream-400 text-cream-500 hover:text-olive-700 hover:border-olive-500 font-semibold text-sm rounded-xl transition-all" onclick="clearAll()">清空</button>
             </div>
         </div>
-    </section>
 
-    <!-- 如果偏好变了（默认折叠） -->
-    <section class="card card-accent">
-        <h2 class="card-title collapsible" onclick="toggleSection('counterfactualBody')">🔀 如果偏好变了 <span class="toggle-icon">▶</span></h2>
-        <div id="counterfactualBody" class="collapsible-body" style="display:none">
-            <div id="counterfactualExplanations"></div>
-        </div>
-    </section>
-
-    <!-- 多人怎么折中 -->
-    <section class="card" id="groupCompromiseSection" style="display:none">
-        <h2 class="card-title">🤝 多人怎么折中</h2>
-        <div id="groupCompromise"></div>
-    </section>
-
-    <!-- 大家各自让了什么 -->
-    <section class="card" id="groupFairnessSection" style="display:none">
-        <h2 class="card-title">⚖️ 大家各自让了什么</h2>
-        <div id="groupFairnessLedger"></div>
-    </section>
-
-    <!-- 高级解释（默认折叠） -->
-    <section class="card">
-        <h2 class="card-title collapsible" onclick="toggleSection('advancedBody')">⚙️ 高级解释 <span class="toggle-icon">▶</span></h2>
-        <div id="advancedBody" class="collapsible-body" style="display:none">
-            <div id="weightProfile" class="sub-section"></div>
-            <div id="decisionReview" class="sub-section"></div>
-            <div id="agentTraceSection" class="sub-section">
-                <h4>Agent 执行过程</h4>
-                <div id="agentTrace"></div>
+        <!-- 🎬 快速试一个典型饭局 -->
+        <div class="space-y-2">
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-olive-500 text-white text-xs font-black">2</span>
+                <span class="text-xs font-bold text-olive-600 tracking-wide">快速试一个典型饭局</span>
             </div>
-            <div id="llmStatus" class="sub-section"></div>
-            <div class="sub-section">
-                <h4>原始 JSON</h4>
-                <pre id="rawJson" class="raw-json"></pre>
+            <button class="demo-dock-card" data-input="今晚浪漫约会，人均150以内，环境要安静，不想排队太久，味道绝不能翻车，绝不要预制菜网红店" onclick="fireDemo(this)">
+                <div class="flex items-center gap-2 mb-1"><span class="text-lg">🥂</span><span class="text-sm font-extrabold text-ink-900">高分避坑</span></div>
+                <p class="text-xs text-cream-500 leading-relaxed">评分很高，但可能排队久、不适合本场</p>
+            </button>
+            <button class="demo-dock-card" data-input="四个人聚餐，小红不吃辣，小明要控预算100，我想拍照出片，且都不想排队超过30分钟" onclick="fireDemo(this)">
+                <div class="flex items-center gap-2 mb-1"><span class="text-lg">👨‍👩‍👧</span><span class="text-sm font-extrabold text-ink-900">家庭聚餐</span></div>
+                <p class="text-xs text-cream-500 leading-relaxed">别太辣、别太吵、预算稳定</p>
+            </button>
+            <button class="demo-dock-card" data-input="我只关心味道，是苍蝇馆子也行，服务环境差点无所谓，但绝不要预制菜，只要口味最地道、最稳的宝藏店" onclick="fireDemo(this)">
+                <div class="flex items-center gap-2 mb-1"><span class="text-lg">⏱️</span><span class="text-sm font-extrabold text-ink-900">赶时间吃饭</span></div>
+                <p class="text-xs text-cream-500 leading-relaxed">少走路、少排队、能快点吃上</p>
+            </button>
+        </div>
+
+        <!-- 📌 饭局多约束画像看板 -->
+        <div id="profilePanel" class="bg-cream-50 rounded-2xl border border-cream-400/80 p-4 shadow-sm" style="display:none">
+            <div class="text-xs font-bold text-olive-700 tracking-wide mb-2">📌 AI 提取的饭局画像</div>
+            <div id="profileBadges" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- 💾 我的饭局偏好（折叠） -->
+        <div class="bg-cream-50 rounded-2xl border border-cream-400/80 p-4 shadow-sm">
+            <button class="feedback-fold-toggle" id="profileCardToggle" onclick="toggleProfileCard()">
+                <span class="fold-icon">▶</span> 🎯 我的饭局偏好
+            </button>
+            <div class="feedback-fold-body" id="profileCardBody" style="display:none">
+                <div id="profileCardContent"></div>
+                <div class="feedback-profile-actions">
+                    <button class="feedback-toggle-btn profile-toggle-on" id="profileToggleBtn" onclick="toggleProfileEnabled()">✅ 使用本地偏好</button>
+                    <button class="feedback-clear-btn" onclick="clearFeedbackProfile()">🗑️ 清空本地偏好</button>
+                </div>
             </div>
         </div>
-    </section>
 
-    <!-- 计划有变？我重新帮你判断 -->
-    <section class="card card-replan" id="replanSection" style="display:none">
-        <h2 class="card-title">🔄 计划有变？我重新帮你判断</h2>
-        <p class="replan-hint">排队变久、预算变化、朋友临时加需求，都可以补一句，系统会重新生成饭局画像并给出新的拍板建议。</p>
-        <textarea id="changeInput" rows="2" placeholder="比如：到了发现要排50分钟 / 如果预算提高到200呢 / 多了一个不吃辣的人"></textarea>
-        <div class="replan-example-row">
-            <span class="example-label">试试看：</span>
-            <button class="pill pill-replan" data-change="排队要50分钟">⏳ 排队要50分钟</button>
-            <button class="pill pill-replan" data-change="多了一个不吃辣的人">🌶️ 多了一个不吃辣的人</button>
-            <button class="pill pill-replan" data-change="这家满了">这家满了</button>
-            <button class="pill pill-replan" data-change="我明确想吃湘菜">我明确想吃湘菜</button>
-            <button class="pill pill-replan" data-change="预算改成100以内">预算改成100以内</button>
+        <!-- 📋 最近拍板记录（折叠） -->
+        <div class="bg-cream-50 rounded-2xl border border-cream-400/80 p-4 shadow-sm">
+            <button class="feedback-fold-toggle" id="historyCardToggle" onclick="toggleHistoryCard()">
+                <span class="fold-icon">▶</span> 📋 最近拍板记录
+            </button>
+            <div class="feedback-fold-body" id="historyCardBody" style="display:none">
+                <div id="historyCardContent"></div>
+            </div>
         </div>
-        <div class="btn-row">
-            <button id="replanBtn" class="btn-replan" onclick="handleReplan()">重新判断</button>
-            <button class="btn-secondary" onclick="clearReplan()">清空</button>
+
+        <!-- 出发方式 -->
+        <details class="bg-cream-50 rounded-2xl border border-cream-400/80 p-4 shadow-sm">
+            <summary class="text-xs font-bold text-cream-500 cursor-pointer hover:text-olive-700 transition">出发方式</summary>
+            <div class="mt-3 space-y-2">
+                <div>
+                    <div class="text-xs font-semibold text-cream-500 mb-1">模拟当前位置</div>
+                    <div class="flex flex-wrap gap-1.5" id="locationPills">
+                        <button class="pill-travel active" data-location="current" onclick="selectLocation(this)">📍 当前</button>
+                        <button class="pill-travel" data-location="school" onclick="selectLocation(this)">🏫 学校</button>
+                        <button class="pill-travel" data-location="office" onclick="selectLocation(this)">🏢 公司</button>
+                        <button class="pill-travel" data-location="mall" onclick="selectLocation(this)">🛍️ 商圈</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="text-xs font-semibold text-cream-500 mb-1">交通方式</div>
+                    <div class="flex flex-wrap gap-1.5" id="transportPills">
+                        <button class="pill-travel active" data-transport="mixed" onclick="selectTransport(this)">🚶 综合</button>
+                        <button class="pill-travel" data-transport="walk" onclick="selectTransport(this)">🚶 步行</button>
+                        <button class="pill-travel" data-transport="taxi" onclick="selectTransport(this)">🚕 打车</button>
+                        <button class="pill-travel" data-transport="transit" onclick="selectTransport(this)">🚇 地铁</button>
+                    </div>
+                </div>
+                <p class="text-[10px] text-cream-500 italic leading-snug">模拟距离和到店时间，用于验证决策链路，不代表真实路线。</p>
+            </div>
+        </details>
+
+        <!-- 🔄 计划突发变动舱（Replan） -->
+        <div id="replanCard" class="bg-cream-50 rounded-2xl border-2 border-olive-200 p-5 shadow-sm transition-all" style="display:none">
+            <div class="flex items-center gap-2 mb-1">
+                <span class="text-base">⚡</span>
+                <h3 class="text-sm font-black text-ink-900">计划突发变动舱</h3>
+            </div>
+            <p class="text-xs text-cream-500 mb-3 leading-relaxed">到店发现排队、朋友临时加人、预算变了——重新拍板！</p>
+            <!-- 快捷突发变动 Chip -->
+            <div class="flex flex-wrap gap-1.5 mb-2">
+                <button class="pill-replan" data-change="突然多了一个不吃辣的朋友" onclick="fireReplanChip(this)">🌶️ 多了忌口</button>
+                <button class="pill-replan" data-change="排队时间又变长了，要排50分钟" onclick="fireReplanChip(this)">⏳ 排队变长</button>
+                <button class="pill-replan" data-change="这家满了，换个推荐" onclick="fireReplanChip(this)">🚫 这家满了</button>
+                <button class="pill-replan" data-change="预算改成100以内" onclick="fireReplanChip(this)">💰 预算100内</button>
+            </div>
+            <textarea id="changeInput" rows="2" class="w-full px-3 py-2 border-2 border-cream-400 rounded-xl text-sm bg-white focus:outline-none focus:border-olive-500 focus:ring-2 focus:ring-olive-500/20 resize-y transition" placeholder="或手动输入变化，如：到店发现要排一小时"></textarea>
+            <div class="flex gap-2 mt-3">
+                <button id="replanBtn" class="py-2 px-4 bg-tomato-500 hover:bg-tomato-600 active:scale-[0.97] text-white font-extrabold text-xs rounded-lg tracking-wide transition-all" onclick="handleReplan()">⚡ 重新拍板</button>
+                <button class="py-2 px-4 border border-cream-400 text-cream-500 hover:text-olive-700 font-semibold text-xs rounded-lg transition" onclick="clearReplan()">清空</button>
+            </div>
+            <div id="replanLoading" class="loading-state loading-sm" style="display:none">
+                <div class="loading-dots"><span></span><span></span><span></span></div>
+                <p class="text-xs text-cream-500">正在重新拍板…</p>
+            </div>
         </div>
-        <!-- Loading for replan -->
-        <div id="replanLoading" class="replan-loading" style="display:none">
-            <div class="spinner"></div>
-            <p>正在重新分析…</p>
+
+        <!-- 高级筛选 -->
+        <details class="bg-cream-50 rounded-2xl border border-cream-400/80 p-4">
+            <summary class="text-xs font-bold text-cream-500 cursor-pointer hover:text-olive-700 transition">高级筛选</summary>
+            <div class="mt-2" id="tagGroupsContainer"></div>
+        </details>
+
+    </aside>
+
+    <!-- ========== 右侧：AI 决策主舞台 ========== -->
+    <section class="w-full min-w-0 space-y-8">
+
+        <!-- ✦ 初始空状态：实体高级产品承诺卡片 -->
+        <div id="emptyState" class="empty-state-poster transition-all duration-500 ease-in-out opacity-100 scale-100">
+            <div class="promise-card">
+                <!-- 顶部状态徽章 -->
+                <div class="promise-badge">
+                    <span class="promise-badge-dot"></span>
+                    AI 决策引擎已就绪
+                </div>
+
+                <!-- 核心产品承诺 -->
+                <h2 class="promise-title">输入一句饭局需求，<br>Copilot 帮你直接拍板。</h2>
+                <p class="promise-subtitle">不只看评分，而是综合等待、距离、预算、口味和同行人约束，<br class="hidden sm:inline">判断这顿饭到底适不适合。</p>
+
+                <!-- 五步能力承诺 -->
+                <div class="promise-steps">
+                    <div class="promise-step">
+                        <span class="promise-step-num">①</span>
+                        <div class="promise-step-body">
+                            <div class="promise-step-label">拍板去哪家</div>
+                            <div class="promise-step-hint">综合考虑约束，斩钉截铁推荐</div>
+                        </div>
+                    </div>
+                    <div class="promise-step">
+                        <span class="promise-step-num">②</span>
+                        <div class="promise-step-body">
+                            <div class="promise-step-label">解释为何不选平台第一</div>
+                            <div class="promise-step-hint">评分高≠这顿饭最适合你</div>
+                        </div>
+                    </div>
+                    <div class="promise-step">
+                        <span class="promise-step-num">③</span>
+                        <div class="promise-step-body">
+                            <div class="promise-step-label">判断值不值得等</div>
+                            <div class="promise-step-hint">给出等待上限和行动建议</div>
+                        </div>
+                    </div>
+                    <div class="promise-step">
+                        <span class="promise-step-num">④</span>
+                        <div class="promise-step-body">
+                            <div class="promise-step-label">给出点菜建议</div>
+                            <div class="promise-step-hint">放心点 vs 慎重点 + 预算组合</div>
+                        </div>
+                    </div>
+                    <div class="promise-step">
+                        <span class="promise-step-num">⑤</span>
+                        <div class="promise-step-body">
+                            <div class="promise-step-label">准备现场爆满 Plan B</div>
+                            <div class="promise-step-hint">触发条件 + 保底承诺 + 切换时机</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-        <!-- 重新判断结果 -->
+
+        <!-- 加载态 -->
+        <div id="loading" class="text-center py-16 text-olive-500" style="display:none">
+            <div class="loading-dots"><span></span><span></span><span></span></div>
+            <p class="text-sm mt-3">正在理解你的饭局需求…</p>
+        </div>
+
+        <!-- 错误态 -->
+        <div id="errorCard" class="bg-red-50 border border-red-200 rounded-2xl p-6 text-center text-red-700" style="display:none">
+            <div class="text-3xl mb-2">⚠️</div>
+            <h4 class="font-bold mb-1">连不上后端</h4>
+            <p class="text-sm text-ink-700/60 mb-3">请先启动后端服务：</p>
+            <code class="block bg-ink-900 text-cream-200 p-3 rounded-lg text-xs text-left">python -m uvicorn app:app --reload --host 0.0.0.0 --port 8001</code>
+            <p class="mt-2 text-xs" id="errorMsg"></p>
+        </div>
+
+        <!-- ===== 决策白皮书 ===== -->
+        <div id="results" class="report-canvas" style="display:none">
+
+            <!-- 🎯 楼层 1：本次拍板 — Decisive Header -->
+            <section class="report-floor animate-in">
+                <div id="verdictCard" class="verdict-card">
+                    <div class="verdict-badge" id="verdictBadge">🎯 Copilot 拍板</div>
+                    <div id="verdictContent"></div>
+                </div>
+            </section>
+
+            <!-- ⚖️ 楼层 2：为什么不选平台第一 -->
+            <section id="contrastCard" class="report-floor animate-in animate-delay-1" style="display:none">
+                <div class="floor-header">
+                    <h2 class="floor-title">⚖️ 为什么不选平台第一？</h2>
+                    <p class="floor-subtitle">平台评分代表"大众平均体验"，决策榜看"本场约束是否匹配"——评分高 ≠ 这顿饭最适合你。</p>
+                </div>
+                <div class="contrast-grid">
+                    <div id="contrastPlatform" class="contrast-col contrast-platform"></div>
+                    <div class="contrast-vs"><div class="contrast-vs-text">VS</div></div>
+                    <div id="contrastCopilot" class="contrast-col contrast-copilot"></div>
+                </div>
+                <div class="contrast-footer">平台分高 ≠ 这顿饭最适合；本次排序优先考虑你的饭局画像和现实约束，而非大众平均体验。</div>
+                <!-- 折叠区：完整 Top5 重排证据 -->
+                <div class="contrast-expand-section">
+                    <button class="contrast-expand-toggle" id="contrastExpandToggle" onclick="toggleContrastExpand()">
+                        <span class="fold-icon">▶</span> 展开完整 Top5 重排证据
+                    </button>
+                    <div class="contrast-expand-body" id="contrastExpandBody" style="display:none">
+                        <div class="contrast-expand-header">
+                            <div class="contrast-expand-title">完整 Top5 重排证据</div>
+                            <div class="contrast-expand-subtitle">左边是平台评分榜，右边是本次决策榜。系统根据等待、距离、预算、口味偏好和同行人需求重新排序。</div>
+                        </div>
+                        <div id="contrastExpandSummary"></div>
+                        <div class="contrast-dual-col" id="contrastDualCol">
+                            <div class="contrast-dual-left" id="contrastPlatformTop5"></div>
+                            <div class="contrast-dual-right" id="contrastDecisionTop5"></div>
+                        </div>
+                        <div class="contrast-expand-note">完整榜单用于解释重排逻辑，最终拍板仍以主决策卡片为准。</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 🔀 楼层 3：行动执行链路 -->
+            <section id="flowCard" class="report-floor animate-in animate-delay-2" style="display:none">
+                <div class="floor-header">
+                    <h2 class="floor-title">🔀 行动执行链路</h2>
+                    <p class="floor-subtitle">从出发到 Plan B，AI 都帮你预设好了。</p>
+                </div>
+                <div id="flowContent"></div>
+            </section>
+
+            <!-- 🧾 楼层 4：就餐建议小票 -->
+            <section id="dishCard" class="report-floor animate-in animate-delay-3" style="display:none">
+                <div class="floor-header">
+                    <h2 class="floor-title">🧾 就餐建议小票</h2>
+                </div>
+                <div id="dishContent"></div>
+            </section>
+
+            <!-- 🗳️ 楼层 4.5：用餐后反馈 -->
+            <section class="report-floor" id="feedbackFloor">
+                <div id="feedbackSection" class="feedback-section"></div>
+            </section>
+
+            <!-- 🔍 楼层 5：高级解释（折叠） -->
+            <section id="evidenceSection" class="report-floor" style="display:none">
+                <button class="fold-toggle" id="evidenceToggle" onclick="toggleEvidence()">
+                    <span class="fold-icon">▶</span> 🔍 AI 决策审计铁证（点击展开）
+                </button>
+                <div class="fold-body" id="evidenceBody" style="display:none">
+                    <div id="rankingContrast"></div>
+                    <div class="dual-ranking">
+                        <div class="ranking-col" id="decisionRanking"></div>
+                        <div class="ranking-col" id="platformRanking"></div>
+                    </div>
+                    <div id="constraintSatisfaction" style="display:none"></div>
+                    <div id="mealIntentSummary"></div>
+                </div>
+            </section>
+
+            <!-- 🔬 评委模式（折叠） -->
+            <section class="report-floor">
+                <button class="fold-toggle" id="judgeToggle" onclick="toggleJudgeMode()">
+                    <span class="fold-icon">▶</span> 评委模式
+                </button>
+                <div class="fold-body" id="judgeBody" style="display:none">
+                    <div id="judgeContent"></div>
+                    <div style="padding:12px 18px;background:rgba(111,125,79,0.05);border:1px solid rgba(111,125,79,0.12);border-radius:12px;margin-top:16px">
+                        <div style="font-size:.88em;font-weight:800;color:var(--ink-green);margin-bottom:6px">🤖 AI 在本产品中的作用</div>
+                        <p style="font-size:.9em;color:var(--text-muted);line-height:1.7">AI 负责理解自然语言饭局需求、抽取约束、生成解释和行动建议；结构化评分负责保证排序稳定，避免纯 LLM 随机拍脑袋。</p>
+                    </div>
+                    <div class="raw-json-wrap">
+                        <div class="raw-json-label">原始 JSON</div>
+                        <pre id="rawJson" class="raw-json"></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 数据声明 -->
+            <footer class="disclaimer-footer">
+                <p id="dataDisclaimer">当前 Demo 使用虚构合成餐厅数据；距离和到店时间为模拟值，用于验证产品逻辑，不代表真实路线或真实商家位置。</p>
+            </footer>
+
+        </div><!-- /results -->
+
+        <!-- Replan 结果独立区 -->
         <div id="replanResults" style="display:none">
-            <h3 class="replan-results-title">重新判断结果</h3>
-            <div class="replan-summary" id="replanSummary"></div>
-            <div class="replan-detail-sections">
-                <div class="replan-detail-card" id="replanNewDecision" style="display:none">
-                    <h4>🎯 新的拍板建议</h4>
-                    <div id="replanFinalDecision"></div>
-                </div>
-                <div class="replan-detail-card" id="replanNewPlanB" style="display:none">
-                    <h4>🔄 新的 Plan B</h4>
-                    <div id="replanPlanB"></div>
-                </div>
-                <div class="replan-detail-card" id="replanNewWait" style="display:none">
-                    <h4>⏳ 新的等位建议</h4>
-                    <div id="replanWaitAdvice"></div>
-                </div>
-                <div class="replan-detail-card" id="replanNewDish" style="display:none">
-                    <h4>🍽️ 新的点菜建议</h4>
-                    <div id="replanDishAdvice"></div>
-                </div>
-                <div class="replan-detail-card" id="replanIntentDelta" style="display:none">
-                    <h4 class="collapsible" onclick="toggleSection('replanIntentDeltaBody')">🧠 系统理解的变化 <span class="toggle-icon">▶</span></h4>
-                    <div id="replanIntentDeltaBody" class="collapsible-body" style="display:none">
-                        <div id="replanDeltaContent"></div>
-                    </div>
-                </div>
-                <div class="replan-detail-card" id="replanNewRanking" style="display:none">
-                    <h4 class="collapsible" onclick="toggleSection('replanNewRankingBody')">📊 新的饭局决策榜 <span class="toggle-icon">▶</span></h4>
-                    <div id="replanNewRankingBody" class="collapsible-body" style="display:none">
-                        <div id="replanDecisionRanking"></div>
-                    </div>
-                </div>
-                <div class="replan-detail-card" id="replanRawJsonSection" style="display:none">
-                    <h4 class="collapsible" onclick="toggleSection('replanRawJsonBody')">⚙️ 原始 JSON <span class="toggle-icon">▶</span></h4>
-                    <div id="replanRawJsonBody" class="collapsible-body" style="display:none">
-                        <pre id="replanRawJson" class="raw-json"></pre>
-                    </div>
-                </div>
-            </div>
+            <div id="replanResultCard"></div>
         </div>
+
     </section>
 
-    <!-- 数据合规 -->
-    <footer class="disclaimer-footer">
-        <p id="dataDisclaimer"></p>
-    </footer>
-
-</div>
 </main>
 
 <script src="/static/app.js"></script>

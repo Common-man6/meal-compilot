@@ -59,3 +59,21 @@ def test_decide_with_walking_limit_returns_or_explains_distance_scope():
     if isinstance(top_distance, (int, float)) and top_distance > 10:
         satisfaction = data.get("constraintSatisfaction", {})
         assert satisfaction.get("warnings") or satisfaction.get("violated")
+
+
+def test_worth_waiting_does_not_create_distance_limit():
+    """'值得等'不应触发距离约束——它是等待相关语义，不是距离相关。"""
+    intent = parse_meal_intent("值得等的好吃的店。", [])
+
+    assert "distance_limit" not in _hard_types(intent)
+    assert intent.get("distanceConcerned") is not True
+    assert intent.get("distanceToleranceMinutes") is None
+
+
+def test_worth_going_far_does_create_distance_tolerance():
+    """'值得跑远'应设置较高的距离容忍但不设为 distanceConcerned。"""
+    intent = parse_meal_intent("值得跑远去吃的好店。", [])
+
+    assert intent.get("distanceToleranceMinutes") is not None
+    assert intent.get("distanceToleranceMinutes", 0) >= 30
+    assert intent.get("distanceConcerned") is False

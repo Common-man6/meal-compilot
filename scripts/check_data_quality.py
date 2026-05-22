@@ -65,6 +65,7 @@ DISH_CUISINE_KEYWORDS = {
 KEY_FIELDS = [
     "id", "restaurantId", "name", "restaurantName", "cuisine", "avgPrice",
     "platformRating", "platformScore", "distanceMinutes", "area", "businessArea",
+    "distanceKm", "walkMinutes", "taxiMinutes", "transitMinutes", "distanceLabel",
     "tasteScore", "ingredientScore", "environmentScore", "serviceScore",
     "valueScore", "photoSocialScore", "photoScore", "consistencyScore",
     "queueInfo", "influencerHypeRisk", "fakeReviewRisk", "preparedFoodRisk",
@@ -324,6 +325,22 @@ def analyze(restaurants: List[Dict[str, Any]]) -> Dict[str, Any]:
             range_issues.append(f"{rid}.platformRating={r.get('platformRating')}")
         if not (0 <= r.get("distanceMinutes", 0) <= 90):
             range_issues.append(f"{rid}.distanceMinutes={r.get('distanceMinutes')}")
+        # 可选衍生距离字段检查
+        dk = r.get("distanceKm")
+        if dk is not None and not (0.1 <= dk <= 15):
+            range_issues.append(f"{rid}.distanceKm={dk}")
+        wm = r.get("walkMinutes")
+        if wm is not None and not (1 <= wm <= 200):
+            range_issues.append(f"{rid}.walkMinutes={wm}")
+        tm = r.get("taxiMinutes")
+        if tm is not None and not (1 <= tm <= 90):
+            range_issues.append(f"{rid}.taxiMinutes={tm}")
+        trm = r.get("transitMinutes")
+        if trm is not None and not (1 <= trm <= 120):
+            range_issues.append(f"{rid}.transitMinutes={trm}")
+        dl = r.get("distanceLabel", "")
+        if dl and not isinstance(dl, str):
+            range_issues.append(f"{rid}.distanceLabel type={type(dl)}")
         wait = r.get("queueInfo", {}).get("estimatedWaitMinutes", 0)
         if not (0 <= wait <= 180):
             range_issues.append(f"{rid}.estimatedWaitMinutes={wait}")

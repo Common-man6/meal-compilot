@@ -150,7 +150,7 @@ CUISINE_MAP: dict[str, str] = {
 LOCAL_KEYWORDS: list[str] = ["本地人", "常去", "小馆", "老店", "老字号", "巷子", "宝藏", "本地", "地道的"]
 
 # 值得跑远关键词
-WORTH_DISTANCE_KEYWORDS: list[str] = ["值得", "值得跑", "值得去", "值得远"]
+WORTH_DISTANCE_KEYWORDS: list[str] = ["值得跑", "值得去", "值得远", "值得专门去", "值得跑远"]
 
 # 附近/距离关键词
 NEARBY_KEYWORDS: list[str] = ["附近", "离我近", "别太远", "近一点", "附近优先", "不要太远", "不想走远", "离得近"]
@@ -251,6 +251,159 @@ def _parse_walking_distance_minutes(raw_user_input: str | None) -> Optional[int]
     return None
 
 
+_CN_NUMBERS: dict[str, int] = {
+    "一": 1,
+    "两": 2,
+    "二": 2,
+    "三": 3,
+    "四": 4,
+    "五": 5,
+    "六": 6,
+    "七": 7,
+    "八": 8,
+    "九": 9,
+    "十": 10,
+}
+
+
+def _parse_count_token(token: str | None) -> Optional[int]:
+    if not token:
+        return None
+    token = token.strip()
+    if token.isdigit():
+        return int(token)
+    return _parse_small_cn_number(token) or _CN_NUMBERS.get(token)
+
+
+def _extract_total_party_size(raw_user_input: str | None) -> Optional[int]:
+    """Extract the whole-party size before looking at subgroup mentions."""
+    compact = re.sub(r"\s+", "", raw_user_input or "")
+    if not compact:
+        return None
+    count_token = r"(\d{1,2}|[一两二三四五六七八九十])"
+    total_patterns = [
+        rf"{count_token}(?:个)?(?:人|位)(?:吃|聚餐|一起|同行|用餐|吃饭)",
+        rf"{count_token}(?:个)?(?:人|位)(?:都|大家|全部|一起)",
+        rf"(?:我们|咱们|一共|总共|总计|这次){count_token}(?:个)?(?:人|位)",
+    ]
+    for pattern in total_patterns:
+        match = re.search(pattern, compact)
+        if match:
+            return _parse_count_token(match.group(1))
+
+    # Fallback: use the first count only if it is not clearly a subgroup clause.
+    match = re.search(rf"{count_token}(?:个)?(?:人|位)", compact)
+    if match:
+        after = compact[match.end(): match.end() + 4]
+        before = compact[max(0, match.start() - 3): match.start()]
+        subgroup_after = ("想", "要", "要求", "不吃", "不能", "负责", "爱", "喜欢")
+        subgroup_before = ("另", "其中", "有", "剩下", "其他")
+        if not after.startswith(subgroup_after) and not any(before.endswith(item) for item in subgroup_before):
+            return _parse_count_token(match.group(1))
+    return None
+
+
+def _extract_wait_tolerance_minutes(raw_user_input: str | None) -> Optional[int]:
+    """Extract common wait tolerance such as '排队半小时以内' or '最多等20分钟'."""
+    compact = re.sub(r"\s+", "", raw_user_input or "")
+    if not compact:
+        return None
+    if re.search(r"(?:排队|等|等位)?半(?:个)?小时(?:以内|内|左右)?", compact):
+        return 30
+    count_token = r"(\d{1,3}|[一两二三四五六七八九十]{1,3})"
+    patterns = [
+        rf"(?:能接受|可以接受|接受|最多|不超过|别超过|控制在)?(?:排队|等位|等)?{count_token}分钟(?:以内|内|左右)?",
+        rf"(?:超过){count_token}分钟(?:就换|就不等|不等)",
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, compact)
+        if match:
+            value = _parse_count_token(match.group(1))
+            if value is not None and 0 <= value <= 300:
+                return value
+    return None
+
+
+def _preferences_from_text(text: str) -> tuple[dict, dict]:
+    """Return subgroup-level preferences and constraints from a short clause."""
+    preferences: dict = {}
+    constraints: dict = {}
+    aspects: list[str] = []
+
+    photo_negative = _contains_any(text, ["不考虑拍照", "拍照不重要", "不在乎拍照", "出片不重要"])
+    if not photo_negative and _contains_any(text, ["拍照", "出片", "打卡"]):
+        preferences["photoNeed"] = "important"
+        _append_unique(aspects, "photo")
+
+    if _contains_any(text, ["味道好", "味道要好", "好吃", "美味", "口味好", "不能难吃"]):
+        _append_unique(aspects, "taste")
+
+    if _contains_any(text, ["环境好", "安静", "氛围"]):
+        _append_unique(aspects, "environment")
+
+    if _contains_any(text, ["性价比", "便宜", "划算", "别太贵"]):
+        _append_unique(aspects, "value")
+
+    if aspects:
+        preferences["priorityAspects"] = aspects
+
+    diet_constraints: list[str] = []
+    if _is_hard_no_spicy_text(text):
+        _append_unique(diet_constraints, "no_spicy")
+    if _contains_any(text, ["吃素", "素食"]):
+        _append_unique(diet_constraints, "vegetarian")
+    if _contains_any(text, ["海鲜过敏"]):
+        _append_unique(diet_constraints, "allergy_seafood")
+    if diet_constraints:
+        constraints["dietConstraints"] = diet_constraints
+
+    return preferences, constraints
+
+
+def _parse_group_preferences(raw_user_input: str | None, party_size: int | None = None) -> list[dict]:
+    """Extract subgroup preferences without letting subgroup counts overwrite partySize."""
+    compact = re.sub(r"\s+", "", raw_user_input or "")
+    if not compact:
+        return []
+
+    results: list[dict] = []
+
+    def add_group(count: Optional[int], text: str) -> None:
+        preferences, constraints = _preferences_from_text(text)
+        if not preferences and not constraints:
+            return
+        group = {"count": count, "preferences": preferences, "constraints": constraints}
+        if group not in results:
+            results.append(group)
+
+    count_token = r"(\d{1,2}|[一两二三四五六七八九十])"
+    for match in re.finditer(rf"{count_token}(?:个)?人(?:想|要|要求|喜欢|希望)([^，。；;、]+)", compact):
+        add_group(_parse_count_token(match.group(1)), match.group(2))
+
+    for match in re.finditer(r"有人(?:想|要|要求|喜欢|希望)([^，。；;、]+)", compact):
+        add_group(None, match.group(1))
+
+    if "其他人" in compact:
+        for match in re.finditer(r"其他人(?:想|要|要求|喜欢|希望)([^，。；;、]+)", compact):
+            explicit_count = sum(group["count"] or 0 for group in results)
+            remaining = None
+            if party_size and explicit_count < party_size:
+                remaining = party_size - explicit_count
+            add_group(remaining, match.group(1))
+
+    person_patterns = [
+        (r"不吃辣的人", "不吃辣"),
+        (r"想拍照的人", "拍照"),
+        (r"想出片的人", "出片"),
+        (r"吃素的人", "吃素"),
+    ]
+    for pattern, meaning in person_patterns:
+        if re.search(pattern, compact):
+            add_group(None, meaning)
+
+    return results
+
+
 def _is_optional_cuisine_context(text: str, kw: str) -> bool:
     optional_phrases = [
         f"不是非要{kw}", f"不一定要{kw}", f"不强求{kw}",
@@ -314,7 +467,7 @@ def infer_timing_intent_from_text(raw_user_input: str | None) -> dict:
     eat_now_terms = ["现在就吃", "马上吃", "立刻吃", "快点吃上", "赶紧吃", "饿了", "现在吃", "马上去"]
     later_today_terms = ["今晚", "今天晚上", "下班后", "晚点", "一会儿", "等会儿", "稍后"]
     planned_terms = ["周末", "提前安排", "约个时间", "约时间", "下次去", "计划一下", "提前规划", "改天去"]
-    flexible_terms = ["先看看", "收藏", "有空去", "不急", "值得去", "找一家值得", "以后去"]
+    flexible_terms = ["先看看", "收藏", "有空去", "不急", "值得去", "找一家值得", "以后去", "不着急", "值得等", "不着急等"]
     mitigation_terms = ["提前安排", "提前取号", "可以取号", "先取号", "预约", "可以预约", "错峰", "避开高峰"]
     no_wait_terms = ["不排队", "不想等", "不想排队", "别等太久", "不想排队等太久", "不用等"]
 
@@ -502,8 +655,10 @@ def normalize_semantic_consistency(meal_intent: dict, raw_user_input: str | None
     budget_range.setdefault("max", intent.get("budgetMax"))
     intent["budgetRange"] = budget_range
 
-    if intent.get("scene") == "solo":
+    if intent.get("scene") == "solo" and not intent.get("groupPreferences") and (intent.get("partySize") in (None, 2)):
         intent["partySize"] = 1
+    elif intent.get("scene") == "solo" and intent.get("partySize", 1) > 1:
+        intent["scene"] = "friends" if intent.get("partySize", 0) >= 3 else "casual"
 
     intent["cuisinePreference"] = _normalize_cuisine_preferences(intent.get("cuisinePreference") or [])
     if raw_user_input:
@@ -603,7 +758,7 @@ def normalize_semantic_consistency(meal_intent: dict, raw_user_input: str | None
     patient_wait = (
         isinstance(wait_tolerance, (int, float))
         and wait_tolerance > 20
-        and _contains_any(raw, ["可以等", "可以多等", "多等", "愿意等", "能等", "等位可以等"])
+        and _contains_any(raw, ["可以等", "可以多等", "多等", "愿意等", "能等", "等位可以等", "能接受", "可以接受", "接受排队"])
         and not _contains_any(raw, ["不想等", "别等", "不排队", "不想排队", "别排队"])
     )
     if patient_wait:
@@ -822,6 +977,10 @@ def validate_meal_intent(intent: dict, raw_user_input: str | None = None) -> dic
     validated.setdefault("needsPackageAdvice", False)
     validated.setdefault("wantsLocal", False)
     validated.setdefault("locationPreference", None)
+    if not isinstance(validated.get("groupPreferences"), list):
+        validated["groupPreferences"] = []
+    if not isinstance(validated.get("commonConstraints"), dict):
+        validated["commonConstraints"] = {}
     if not isinstance(validated.get("transportPreference"), dict):
         validated["transportPreference"] = {
             "transportConvenient": False,
@@ -1034,21 +1193,9 @@ def _parse_from_natural_language(user_input: str) -> dict:
     semantic_warnings = budget_semantics.get("semanticWarnings", [])
 
     # ---- 3. 人数推断 ----
-    party_size = 2
-    chinese_num_map = {"一": 1, "两": 2, "二": 2, "三": 3, "四": 4, "五": 5,
-                       "六": 6, "七": 7, "八": 8, "九": 9, "十": 10}
-    num_match = re.search(r"(\d+)\s*个人|(\d+)\s*人", input_lower)
-    if num_match:
-        for i in range(1, 3):
-            val = num_match.group(i)
-            if val:
-                party_size = int(val)
-                break
-    else:
-        cn_match = re.search(r"([一两二三四五六七八九十])\s*个?人", user_input)
-        if cn_match:
-            cn_char = cn_match.group(1)
-            party_size = chinese_num_map.get(cn_char, 2)
+    # 总人数优先：先提取“三个人吃/四人聚餐”这类全局人数，再解析“一个人想出片”子群体。
+    party_size = _extract_total_party_size(user_input) or 2
+    group_preferences = _parse_group_preferences(user_input, party_size)
     if party_size == 2:
         if scene == "solo":
             party_size = 1
@@ -1081,6 +1228,16 @@ def _parse_from_natural_language(user_input: str) -> dict:
     elif _contains_any(input_lower, medium_taste_phrases):
         taste_priority_level = "medium"
         _append_unique(priority_aspects, "taste")
+
+    for group in group_preferences:
+        prefs = group.get("preferences") or {}
+        subgroup_aspects = prefs.get("priorityAspects") or []
+        for aspect in subgroup_aspects:
+            _append_unique(priority_aspects, aspect)
+        if prefs.get("photoNeed") in ("important", "must"):
+            _append_unique(priority_aspects, "photo")
+        if "taste" in subgroup_aspects and taste_priority_level == "unknown":
+            taste_priority_level = "high"
 
     # 场景默认优先（仅当自然语言没有明确优先维度时）
     if not priority_aspects and user_input.strip():
@@ -1119,7 +1276,7 @@ def _parse_from_natural_language(user_input: str) -> dict:
 
     # ---- 7. 等位容忍 ----
     # 核心变更：用户未提等位时 waitToleranceMinutes = None（而非默认30）
-    wait_tolerance_minutes = None
+    wait_tolerance_minutes = _extract_wait_tolerance_minutes(user_input)
     no_queue_phrases = ["不排队", "不用排队", "不要排队", "不想排队", "别排队", "不等位", "别等位"]
     low_wait_phrases = ["不想等太久", "等太久不行", "别等太久", "少等"]
     relaxed_wait_phrases = ["可以等一会儿", "能等一会儿", "愿意等一会儿"]
@@ -1141,6 +1298,10 @@ def _parse_from_natural_language(user_input: str) -> dict:
         avoid_risks = [r for r in avoid_risks if r != "long_queue"]
     if wait_tolerance_minutes is None and ("可以等" in input_lower or "排队也行" in input_lower):
         wait_tolerance_minutes = 60
+    # "值得等" explicitly means patient/high wait tolerance
+    if re.search(r"值得(?:等|排队|等位)", input_lower):
+        wait_tolerance_minutes = 60
+        avoid_risks = [r for r in avoid_risks if r != "long_queue"]
     if "快一点" in input_lower or "快点" in input_lower or "赶时间" in input_lower:
         wait_tolerance_minutes = 10
 
@@ -1225,7 +1386,10 @@ def _parse_from_natural_language(user_input: str) -> dict:
         distance_tolerance_minutes = 45
         distance_concerned = False
         location_preference = "no_preference"
-    if any(kw in input_lower for kw in WORTH_DISTANCE_KEYWORDS):
+    # "值得等" means patient waiting, not distance tolerance.
+    # Only match distance keywords if NOT followed by 等/排队/等位.
+    worth_distance_hit = any(kw in input_lower for kw in WORTH_DISTANCE_KEYWORDS)
+    if worth_distance_hit and not re.search(r"值得(?:等|排队|等位)", input_lower):
         distance_tolerance_minutes = 40
         distance_concerned = False
 
@@ -1239,6 +1403,10 @@ def _parse_from_natural_language(user_input: str) -> dict:
     photo_negative = _contains_any(input_lower, ["不考虑拍照", "拍照不重要", "不在乎拍照", "出片不重要"])
     if not photo_negative and ("拍照" in input_lower or "出片" in input_lower or "打卡" in input_lower):
         photo_need = "important"
+        _append_unique(priority_aspects, "photo")
+    if not photo_negative and any((group.get("preferences") or {}).get("photoNeed") in ("important", "must") for group in group_preferences):
+        photo_need = "important"
+        _append_unique(priority_aspects, "photo")
     if photo_need == "none" and scene == "date":
         photo_need = "nice_to_have"
 
@@ -1274,6 +1442,10 @@ def _parse_from_natural_language(user_input: str) -> dict:
     if _has_spicy_conflict(input_lower):
         spicy_tolerance = "mild"
         semantic_warnings.append("你同时表达了不想吃辣和重辣偏好，系统会优先避免过辣，同时保留口味/菜系偏好。")
+    for group in group_preferences:
+        constraints = group.get("constraints") or {}
+        for constraint in constraints.get("dietConstraints") or []:
+            _append_unique(diet_constraints, constraint)
 
     # ---- 12. 菜系偏好 ----
     cuisine_preference: list[str] = []
@@ -1322,6 +1494,9 @@ def _parse_from_natural_language(user_input: str) -> dict:
         needs_plan_b = True
 
     needs_dish_advice = True
+    common_constraints = {}
+    if wait_tolerance_minutes is not None:
+        common_constraints["waitToleranceMinutes"] = wait_tolerance_minutes
 
     return {
         "scene": scene,
@@ -1333,6 +1508,8 @@ def _parse_from_natural_language(user_input: str) -> dict:
         "priceSensitivity": price_sensitivity,
         "budgetIntent": budget_intent,
         "partySize": party_size,
+        "groupPreferences": group_preferences,
+        "commonConstraints": common_constraints,
         "cuisinePreference": cuisine_preference,
         "cuisineOptional": cuisine_optional,
         "dietConstraints": diet_constraints,
@@ -1500,6 +1677,16 @@ def build_meal_intent_display(meal_intent: dict) -> dict:
     else:
         taste_label = "味道不是唯一重点"
 
+    photo_need = meal_intent.get("photoNeed", "none")
+    if photo_need == "must":
+        photo_label = "必须拍照出片"
+    elif photo_need == "important" or "photo" in meal_intent.get("priorityAspects", []):
+        photo_label = "拍照出片重要"
+    elif photo_need == "nice_to_have":
+        photo_label = "拍照是加分项"
+    else:
+        photo_label = "未强调拍照"
+
     wait_tolerance = meal_intent.get("waitToleranceMinutes")
     if "long_queue" in meal_intent.get("avoidRisks", []) and wait_tolerance is not None and wait_tolerance <= 15:
         wait_label = "不想等太久"
@@ -1511,6 +1698,10 @@ def build_meal_intent_display(meal_intent: dict) -> dict:
     parts = [f"这次更像是一顿{scene_label}"]
     if taste_level in ("dominant", "high"):
         parts.append("味道优先")
+    elif "taste" in meal_intent.get("priorityAspects", []):
+        parts.append("味道有要求")
+    if photo_need in ("important", "must") or "photo" in meal_intent.get("priorityAspects", []):
+        parts.append("拍照出片是重要偏好")
     if budget_intent in ("no_limit", "flexible") or price_sensitivity == "low":
         parts.append("价格不是主要限制")
     elif budget_label not in ("未明确预算", ""):
@@ -1545,6 +1736,7 @@ def build_meal_intent_display(meal_intent: dict) -> dict:
         "sceneLabel": scene_label,
         "budgetLabel": budget_label,
         "tasteLabel": taste_label,
+        "photoLabel": photo_label,
         "waitLabel": wait_label,
         "moodLabel": mood_label,
         "timingLabel": timing_label,

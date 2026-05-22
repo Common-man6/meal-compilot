@@ -185,3 +185,64 @@ def test_decide_exposes_timing_fields_and_keeps_old_contract():
     assert "真实取号" not in text
     assert "真实预约" not in text
     assert "真实预测" not in text
+
+
+# ============================================================
+# P2: "值得等"时间灵活性解析
+# ============================================================
+
+def test_worth_waiting_sets_high_wait_tolerance():
+    """'值得等'应设置较高的等待容忍度，而非触发距离上限。"""
+    intent = parse_meal_intent("找一家值得等的店，好吃就行。")
+
+    # 应有较高等待容忍
+    assert intent["waitToleranceMinutes"] is None or intent["waitToleranceMinutes"] >= 30
+    # 不应触发不想排队的规避
+    assert "long_queue" not in intent.get("avoidRisks", [])
+
+
+def test_worth_waiting_queue_sets_patient_tolerance():
+    """'值得排队'应设置高等待容忍并移除 long_queue 规避。"""
+    intent = parse_meal_intent("有一家值得排队的店，推荐一下。")
+
+    assert intent["waitToleranceMinutes"] is None or intent["waitToleranceMinutes"] >= 30
+    assert "long_queue" not in intent.get("avoidRisks", [])
+
+
+def test_worth_waiting_does_not_set_distance_constraint():
+    """'值得等'不应触发距离约束或 distanceConcerned。"""
+    intent = parse_meal_intent("值得等的好吃的店。")
+
+    assert intent.get("distanceConcerned") is not True
+    assert intent.get("distanceToleranceMinutes") is None
+
+
+def test_worth_going_sets_distance_tolerance_but_not_wait():
+    """'值得去/值得跑'应设置距离容忍，但不影响等待。"""
+    intent = parse_meal_intent("值得跑远去吃的好店。")
+
+    # 应设置较高的距离容忍
+    assert intent.get("distanceToleranceMinutes") is not None
+    assert intent.get("distanceToleranceMinutes", 0) >= 30
+    assert intent.get("distanceConcerned") is False
+
+
+def test_worth_waiting_timing_is_flexible():
+    """'值得等'应推断为 flexible 时间意图和 high 灵活度。"""
+    intent = parse_meal_intent("值得等的一家店，不着急。")
+
+    assert intent["diningTimingIntent"] in {"flexible", "planned", "unknown"}
+    if intent["diningTimingIntent"] == "flexible":
+        assert intent["timeFlexibility"] == "high"
+        assert intent["queueMitigationAccepted"] is True
+
+
+def test_worth_waiting_feasibility_is_not_infeasible():
+    """'值得等'场景下，中等等待时间餐厅不应被判定为 infeasible。"""
+    restaurant = _restaurant("taste_demand", wait=40, taste=4.8, consistency=4.6)
+    intent = parse_meal_intent("值得等的好吃的店，不着急。")
+    intent["constraintProfile"] = build_constraint_profile(intent)
+
+    feasibility = evaluate_candidate_feasibility(restaurant, intent)
+
+    assert feasibility["status"] != "infeasible"

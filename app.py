@@ -55,6 +55,7 @@ DATA_DISCLAIMER = (
 # ============================================================
 RESTAURANT_SUMMARY_FIELDS = [
     "id", "name", "cuisine", "area", "avgPrice", "distanceMinutes",
+    "distanceKm", "walkMinutes", "taxiMinutes", "transitMinutes", "distanceLabel",
     "platformRating", "reviewCount", "tags",
     "tasteScore", "ingredientScore", "consistencyScore",
     "environmentScore", "serviceScore", "valueScore", "photoSocialScore",
