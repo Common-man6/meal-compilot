@@ -827,6 +827,20 @@ function renderVerdictCard(vm) {
         </div>`;
     }
 
+    const quickFacts = [
+        vm.waitMax != null ? { label: '最多等', value: `${vm.waitMax} 分钟` } : null,
+        vm.planBName ? { label: 'Plan B', value: vm.planBName } : null,
+        vm.dishHighlights.length > 0 ? { label: '点菜入口', value: `${vm.dishHighlights.length} 道稳妥菜` } : null,
+        vm.badges.length > 0 ? { label: '约束摘要', value: vm.badges.slice(0, 3).join(' / ') } : null
+    ].filter(Boolean);
+    if (quickFacts.length > 0) {
+        h += `<div class="verdict-quick-grid">${quickFacts.map(f => `
+            <div class="verdict-quick-item">
+                <div class="verdict-quick-label">${f.label}</div>
+                <div class="verdict-quick-value">${f.value}</div>
+            </div>`).join('')}</div>`;
+    }
+
     // ✅ 关键理由 — 2-3条，更人话
     if (vm.whyBullets.length > 0) {
         h += `<div class="verdict-section"><div class="verdict-section-title">✅ 关键理由</div><ul class="verdict-bullet-list">${vm.whyBullets.slice(0,3).map(w=>`<li>${w}</li>`).join('')}</ul></div>`;

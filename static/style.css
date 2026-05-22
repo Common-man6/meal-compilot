@@ -119,6 +119,18 @@ body {
     color: var(--text-muted);
 }
 
+/* 赛前收束：左侧非核心控制弱化，避免首屏像调试面板 */
+.optional-side-panel {
+    opacity: .82;
+    transition: opacity .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.optional-side-panel:hover,
+.optional-side-panel[open] {
+    opacity: 1;
+    border-color: rgba(111, 125, 79, 0.28);
+    box-shadow: var(--shadow-xs);
+}
+
 /* ============================================================
    画像 Badge 样式
    ============================================================ */
@@ -442,6 +454,35 @@ body {
     font-size: .9em;
     color: var(--text-muted);
     line-height: 1.6;
+}
+
+.verdict-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0 16px;
+}
+.verdict-quick-item {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 253, 247, 0.82);
+    border: 1px solid rgba(26, 58, 43, 0.08);
+    box-shadow: var(--shadow-xs);
+    min-width: 0;
+}
+.verdict-quick-label {
+    font-size: .72em;
+    color: var(--text-faint);
+    font-weight: 800;
+    letter-spacing: .04em;
+    margin-bottom: 3px;
+}
+.verdict-quick-value {
+    font-size: .92em;
+    color: var(--ink-green);
+    font-weight: 900;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
 }
 
 /* 主卡内各区块 */
@@ -1637,11 +1678,13 @@ body {
     .contrast-vs { padding: 8px 0; }
     .contrast-vs-text { width: 36px; height: 36px; font-size: .8em; }
     .contrast-dual-col { grid-template-columns: 1fr; }
+    .verdict-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .report-canvas { padding: 4px 20px 24px; }
     .receipt { transform: none; }
 }
 @media (max-width: 640px) {
     .verdict-headline { font-size: 1.8em; }
+    .verdict-quick-grid { grid-template-columns: 1fr; }
     .dual-ranking { grid-template-columns: 1fr; }
     .receipt { padding: 16px 14px; }
     .replan-pick-compare { flex-direction: column; gap: 8px; align-items: flex-start; }

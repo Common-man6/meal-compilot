@@ -25,6 +25,10 @@ env/
 # Pytest
 .pytest_cache/
 
+# Runtime logs
+*.log
+uvicorn*.log
+
 # OS
 .DS_Store
 Thumbs.db
