@@ -2280,6 +2280,18 @@ def _slim_replan_result(result: dict) -> dict:
     for item in slimmed.get("downgradedHighScoreShops", []) or []:
         if isinstance(item.get("restaurant"), dict):
             item["restaurant"] = _slim_restaurant(item["restaurant"])
+    # topRecommendation — 合并餐厅摘要字段（距离、价格等），确保前端不需要从 decisionRanking 兜底
+    top_rec = slimmed.get("topRecommendation")
+    if isinstance(top_rec, dict) and top_rec.get("restaurantId"):
+        top_rec_rest_id = top_rec.get("restaurantId") or ""
+        for item in slimmed.get("decisionRanking", []) or []:
+            rest = item.get("restaurant") or {}
+            if rest.get("id") == top_rec_rest_id:
+                slim_rest = _slim_restaurant(rest)
+                enriched = dict(slim_rest)
+                enriched.update(top_rec)
+                slimmed["topRecommendation"] = enriched
+                break
     plan_b = slimmed.get("planB")
     if isinstance(plan_b, dict) and isinstance(plan_b.get("restaurant"), dict):
         plan_b["restaurant"] = _slim_restaurant(plan_b["restaurant"])

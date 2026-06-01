@@ -10,9 +10,9 @@
         theme: {
             extend: {
                 colors: {
-                    olive: { 50:'#F6F8F0', 100:'#EEF1E4', 200:'#D4DBC4', 300:'#B8C4A0', 400:'#9AAD7E', 500:'#6F7D4F', 600:'#5E6C42', 700:'#4E5B36', 800:'#3D4A2A', 900:'#2C3620' },
-                    cream: { 50:'#FFFDF7', 100:'#FBF8F1', 200:'#F7F3EA', 300:'#F2EEE3', 400:'#E7DED0', 500:'#D4C9B8' },
-                    tomato: { 400:'#D94A38', 500:'#CE4A31', 600:'#B33D26' },
+                    olive: { 50:'#FFFAF0', 100:'#FFF3E0', 200:'#F5EDE0', 300:'#E8DCC8', 400:'#C4A66A', 500:'#C4862A', 600:'#A06B18', 700:'#7D5310', 800:'#5E3E0A', 900:'#3A2606' },
+                    cream: { 50:'#FFFCF7', 100:'#FFF8ED', 200:'#FBF5EB', 300:'#F5EDE0', 400:'#E8DCC8', 500:'#D4C4A8' },
+                    tomato: { 400:'#E06B52', 500:'#D4573A', 600:'#B84430' },
                     ink:   { 700:'#3D3528', 800:'#2F2A22', 900:'#1A1610' },
                 },
                 fontFamily: {
@@ -25,16 +25,16 @@
     </script>
     <link rel="stylesheet" href="/static/style.css">
 </head>
-<body class="bg-cream-200 text-ink-700 font-sans antialiased min-h-screen">
+<body class="bg-cream-200 text-ink-700 font-sans antialiased min-h-screen" style="background:linear-gradient(170deg,#FFFAF2 0%,#FBF5EB 40%,#F8EFE2 100%);background-attachment:fixed;">
 
 <!-- ===== 品牌标题锚点 ===== -->
 <header class="pt-10 pb-6 px-6 text-center">
     <div class="max-w-7xl mx-auto">
-        <span class="inline-block px-4 py-1 bg-olive-100 text-olive-700 text-[10px] font-bold tracking-[3px] uppercase rounded-full mb-4">AI Decision Copilot</span>
-        <h1 class="text-4xl lg:text-[44px] font-black text-[#1A3A2B] tracking-tight leading-tight">饭局决策 Copilot</h1>
-        <p class="mt-2 text-base font-bold text-[#3D4A2A] tracking-wide">别只看评分，先让 AI 帮你拍板这顿饭</p>
+        <span class="inline-block px-4 py-1 bg-olive-100 text-olive-600 text-[10px] font-bold tracking-[3px] uppercase rounded-full mb-4">AI Decision Copilot</span>
+        <h1 class="text-4xl lg:text-[44px] font-black text-olive-700 tracking-tight leading-tight">饭局决策 Copilot</h1>
+        <p class="mt-2 text-base font-bold text-olive-600 tracking-wide">别只看评分，先让 AI 帮你拍板这顿饭</p>
         <p class="mt-1.5 text-sm text-cream-500 max-w-lg mx-auto leading-relaxed">去哪家、等不等、点什么、有无 Plan B —— 一次拍板，不再纠结</p>
-        <div class="mt-5 mx-auto w-16 h-[2px] bg-gradient-to-r from-transparent via-olive-500 to-transparent rounded-full"></div>
+        <div class="mt-5 mx-auto w-20 h-[2px] bg-gradient-to-r from-transparent via-olive-400 to-transparent rounded-full"></div>
     </div>
 </header>
 
@@ -45,14 +45,14 @@
     <aside class="lg:sticky lg:top-6 space-y-4">
 
         <!-- 输入区 -->
-        <div class="bg-cream-50 rounded-2xl border border-cream-400/80 p-5 shadow-sm">
+        <div class="bg-cream-50 rounded-2xl border border-cream-400/80 p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
             <div class="flex items-center gap-2 mb-2.5">
-                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#1A3A2B] text-white text-xs font-black">1</span>
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-olive-600 text-white text-xs font-black">1</span>
                 <h2 class="text-base font-black text-ink-900 tracking-tight">这顿饭什么情况？</h2>
             </div>
-            <textarea id="userInput" rows="3" class="w-full px-4 py-3 border-2 border-cream-400 rounded-xl text-sm leading-relaxed bg-white focus:outline-none focus:border-olive-500 focus:ring-2 focus:ring-olive-500/20 resize-y transition" placeholder="三个人吃，一个人想出片，其他人要求味道好，能接受排队半小时以内，预算150内"></textarea>
+            <textarea id="userInput" rows="3" class="w-full px-4 py-3 border-2 border-cream-400 rounded-xl text-sm leading-relaxed bg-white focus:outline-none focus:border-olive-500 focus:ring-2 focus:ring-olive-400/25 resize-y transition placeholder:text-cream-400" placeholder="三个人吃，一个人想出片，其他人要求味道好，能接受排队半小时以内，预算150内"></textarea>
             <div class="flex gap-3 mt-3">
-                <button id="decideBtn" class="flex-1 py-3 px-6 bg-[#1A3A2B] hover:bg-[#2C4E3A] active:scale-[0.97] text-white font-extrabold text-sm rounded-xl tracking-wide transition-all duration-200 shadow-md hover:shadow-lg" onclick="handleDecide()">🧭 让 Copilot 拍板</button>
+                <button id="decideBtn" class="flex-1 py-3 px-6 bg-olive-700 hover:bg-olive-600 active:scale-[0.97] text-white font-extrabold text-sm rounded-xl tracking-wide transition-all duration-200 shadow-md hover:shadow-lg" onclick="handleDecide()">🧭 让 Copilot 拍板</button>
                 <button class="py-3 px-5 border-2 border-cream-400 text-cream-500 hover:text-olive-700 hover:border-olive-500 font-semibold text-sm rounded-xl transition-all" onclick="clearAll()">清空</button>
             </div>
         </div>
@@ -61,7 +61,7 @@
         <div class="space-y-2">
             <div class="flex items-center gap-2">
                 <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-olive-500 text-white text-xs font-black">2</span>
-                <span class="text-xs font-bold text-olive-600 tracking-wide">快速试一个典型饭局</span>
+                <span class="text-xs font-bold text-olive-500 tracking-wide">快速试一个典型饭局</span>
             </div>
             <button class="demo-dock-card" data-input="今晚浪漫约会，人均150以内，环境要安静，不想排队太久，味道绝不能翻车，绝不要预制菜网红店" onclick="fireDemo(this)">
                 <div class="flex items-center gap-2 mb-1"><span class="text-lg">🥂</span><span class="text-sm font-extrabold text-ink-900">高分避坑</span></div>
@@ -133,13 +133,13 @@
             </div>
         </details>
 
-        <!-- 🔄 计划突发变动舱（Replan） -->
-        <div id="replanCard" class="bg-cream-50 rounded-2xl border-2 border-olive-200 p-5 shadow-sm transition-all" style="display:none">
-            <div class="flex items-center gap-2 mb-1">
+        <!-- 🔄 计划有变？重新拍板 -->
+        <div id="replanCard" class="replan-flow-card bg-cream-50 rounded-2xl border-2 border-olive-200 p-5 shadow-sm transition-all" style="display:none">
+            <div class="replan-flow-header">
                 <span class="text-base">⚡</span>
-                <h3 class="text-sm font-black text-ink-900">计划突发变动舱</h3>
+                <h3 class="text-sm font-black text-ink-900">计划有变？</h3>
             </div>
-            <p class="text-xs text-cream-500 mb-3 leading-relaxed">到店发现排队、朋友临时加人、预算变了——重新拍板！</p>
+            <p class="text-xs text-cream-500 mb-3 leading-relaxed">到店发现排队、朋友临时加人、预算变化，都可以重新拍板。</p>
             <!-- 快捷突发变动 Chip -->
             <div class="flex flex-wrap gap-1.5 mb-2">
                 <button class="pill-replan" data-change="突然多了一个不吃辣的朋友" onclick="fireReplanChip(this)">🌶️ 多了忌口</button>
@@ -147,7 +147,7 @@
                 <button class="pill-replan" data-change="这家满了，换个推荐" onclick="fireReplanChip(this)">🚫 这家满了</button>
                 <button class="pill-replan" data-change="预算改成100以内" onclick="fireReplanChip(this)">💰 预算100内</button>
             </div>
-            <textarea id="changeInput" rows="2" class="w-full px-3 py-2 border-2 border-cream-400 rounded-xl text-sm bg-white focus:outline-none focus:border-olive-500 focus:ring-2 focus:ring-olive-500/20 resize-y transition" placeholder="或手动输入变化，如：到店发现要排一小时"></textarea>
+            <textarea id="changeInput" rows="2" class="w-full px-3 py-2 border-2 border-cream-400 rounded-xl text-sm bg-white focus:outline-none focus:border-olive-500 focus:ring-2 focus:ring-olive-500/20 resize-y transition" placeholder="例如：到店发现要排队一小时，不想排"></textarea>
             <div class="flex gap-2 mt-3">
                 <button id="replanBtn" class="py-2 px-4 bg-tomato-500 hover:bg-tomato-600 active:scale-[0.97] text-white font-extrabold text-xs rounded-lg tracking-wide transition-all" onclick="handleReplan()">⚡ 重新拍板</button>
                 <button class="py-2 px-4 border border-cream-400 text-cream-500 hover:text-olive-700 font-semibold text-xs rounded-lg transition" onclick="clearReplan()">清空</button>
@@ -155,6 +155,11 @@
             <div id="replanLoading" class="loading-state loading-sm" style="display:none">
                 <div class="loading-dots"><span></span><span></span><span></span></div>
                 <p class="text-xs text-cream-500">正在重新拍板…</p>
+            </div>
+            <!-- Replan 结果在同一模块内展示 -->
+            <div id="replanResults" class="replan-results-area" style="display:none">
+                <div class="replan-results-divider"></div>
+                <div id="replanResultCard"></div>
             </div>
         </div>
 
@@ -339,15 +344,10 @@
 
             <!-- 数据声明 -->
             <footer class="disclaimer-footer">
-                <p id="dataDisclaimer">当前 Demo 使用虚构合成餐厅数据；距离和到店时间为模拟值，用于验证产品逻辑，不代表真实路线或真实商家位置。</p>
+                <p id="dataDisclaimer">⚠️ Demo 使用虚构合成餐厅数据，仅用于验证 AI 决策链路，不代表真实商家、真实排队或真实消费建议。</p>
             </footer>
 
         </div><!-- /results -->
-
-        <!-- Replan 结果独立区 -->
-        <div id="replanResults" style="display:none">
-            <div id="replanResultCard"></div>
-        </div>
 
     </section>
 

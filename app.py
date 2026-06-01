@@ -105,8 +105,22 @@ def _slim_api_response(raw: dict) -> dict:
         _slim_ranking_item(item) for item in raw.get("decisionRanking", [])
     ]
 
-    # 5. topRecommendation — 原样返回（不含大体积 restaurant 对象）
-    result["topRecommendation"] = raw.get("topRecommendation", {})
+    # 5. topRecommendation — 合并餐厅摘要字段（距离、价格等），确保前端不需要从 decisionRanking 兜底
+    top_rec = raw.get("topRecommendation") or {}
+    top_rec_rest_id = top_rec.get("restaurantId") or ""
+    # 从 decisionRanking[0].restaurant 或 allScored 中补全摘要字段
+    if top_rec_rest_id:
+        # 优先从 decisionRanking 找对应餐厅的完整摘要
+        for item in raw.get("decisionRanking", []):
+            rest = item.get("restaurant") or {}
+            if rest.get("id") == top_rec_rest_id:
+                slim_rest = _slim_restaurant(rest)
+                # 保留 topRecommendation 已有的字段（如 recommendationReasons），用摘要字段补全缺失的
+                enriched = dict(slim_rest)
+                enriched.update(top_rec)
+                top_rec = enriched
+                break
+    result["topRecommendation"] = top_rec
 
     # 6. downgradedHighScoreShops — 精简 restaurant
     result["downgradedHighScoreShops"] = [

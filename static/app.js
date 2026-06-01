@@ -425,7 +425,7 @@ function buildDecisionViewModel(response) {
     const highScoreNotTop = !isSameTop && platformTop.id && pickName !== platformTop.name;
     const rankChangeBullets = buildRankChangeBullets(r).map(sanitizeText);
 
-    const topRest = decisionTop;
+    const topRest = (r.topRecommendation && (r.topRecommendation.distanceMinutes != null || r.topRecommendation.distanceKm != null)) ? r.topRecommendation : decisionTop;
     const distanceMinutes = topRest.distanceMinutes != null ? topRest.distanceMinutes : null;
     const distanceLabel = topRest.distanceLabel || '';
     const distanceKm = topRest.distanceKm != null ? topRest.distanceKm : null;
@@ -631,6 +631,8 @@ async function handleDecide() {
     fadeOutPoster(); safeStyle('errorCard','display','none');
     safeStyle('loading','display','block'); safeStyle('results','display','none'); safeDisabled('decideBtn',true);
     safeStyle('replanResults','display','none');
+    // 🎬 步骤 Loading 动效
+    startDecisionProgress();
     let data=null,errType=null,errMsg='';
     const locationLabels = {current:'模拟当前位置',school:'学校附近',office:'公司附近',mall:'商圈附近'};
     const transportLabels = {mixed:'',walk:'优先步行',taxi:'优先打车',transit:'优先地铁'};
@@ -653,7 +655,7 @@ async function handleDecide() {
         data=await r.json();
         data = sanitizeData(data);
     }catch(e){if(!errType){errType='network';errMsg='无法连接后端服务';}showErrorCard(errMsg);}
-    finally{safeStyle('loading','display','none');safeDisabled('decideBtn',false);}
+    finally{safeStyle('loading','display','none');safeDisabled('decideBtn',false);stopDecisionProgress();}
     if(!data)return;
     lastDecideState={userInput,selectedTags:[...selectedTags],mealIntent:data.mealIntent||null,decisionStyle:data.decisionStyleApplied?.style||null,decisionResult:data};
     // 💾 保存到决策历史
@@ -691,7 +693,7 @@ function clearAll() {
 function showInlineError(msg) {
     const el=$('userInput');if(!el)return;const old=el.parentNode.querySelector('.inline-error');if(old)old.remove();
     const d=document.createElement('div');d.className='inline-error';
-    d.style.cssText='color:#CE4A31;font-size:.84em;margin-top:6px;padding:6px 10px;background:#FDF2F0;border-radius:8px;';
+    d.style.cssText='color:#D4573A;font-size:.84em;margin-top:6px;padding:6px 10px;background:#FDF0EC;border-radius:8px;';
     d.textContent=msg;el.parentNode.insertBefore(d,el.nextSibling);setTimeout(()=>d.remove(),3000);
 }
 function showErrorCard(msg) {
@@ -741,6 +743,13 @@ function renderResults(data) {
 
     const vc = $('verdictCard'); if(vc) vc.classList.remove('replan-collapsed');
 
+    // 🎬 结果卡片浮现动画 — 重新触发
+    document.querySelectorAll('.report-floor').forEach((floor, i) => {
+        floor.style.animation = 'none';
+        floor.offsetHeight; // force reflow
+        floor.style.animation = `floorReveal .5s cubic-bezier(0,0,0.2,1) ${i * 0.1}s both`;
+    });
+
     renderVerdictCard(vm);
     renderContrastCard(vm);
     renderFlowCard(vm);
@@ -765,9 +774,9 @@ function renderProfilePanel(vm) {
     if(!panel||!el) return;
     if(vm.profileBadges.length === 0) { panel.style.display='none'; return; }
     panel.style.display = '';
-    const typeColors = { danger:'badge-danger', warn:'badge-warn', good:'badge-good', info:'badge-info', neutral:'badge-neutral' };
-    el.innerHTML = vm.profileBadges.map(b =>
-        `<span class="profile-badge ${typeColors[b.type]||'badge-neutral'}">${b.icon} ${b.label}</span>`
+    const typeColors = { danger:'badge-danger', warn:'badge-warn', good:'badge-good', info:'badge-info', neutral:'badge-neutral', hard:'badge-hard' };
+    el.innerHTML = vm.profileBadges.map((b, i) =>
+        `<span class="profile-badge ${typeColors[b.type]||'badge-neutral'}" style="animation-delay:${i * 60}ms">${b.icon} ${b.label}</span>`
     ).join('');
 }
 
@@ -857,6 +866,8 @@ function renderVerdictCard(vm) {
             ? `如果现场排队超过 ${vm.waitMax} 分钟，切换到「${vm.planBName}」`
             : `如果首选不合适，切换到「${vm.planBName}」`;
         h += `<div class="verdict-section" style="background:rgba(184,137,91,0.05);border-color:rgba(184,137,91,0.12)"><div class="verdict-section-title" style="color:var(--accent-deep)">🛡️ Plan B</div><div style="font-size:.94em;color:var(--text);line-height:1.6">${planBHint}</div></div>`;
+    } else {
+        h += `<div class="verdict-section" style="background:rgba(111,125,79,0.04);border-color:rgba(111,125,79,0.1)"><div class="verdict-section-title" style="color:var(--text-muted)">🛡️ Plan B</div><div style="font-size:.9em;color:var(--text-muted);line-height:1.6">暂无稳定备选，建议放宽一个软偏好，例如距离、等待或环境要求。</div></div>`;
     }
 
     el.innerHTML = h;
@@ -1605,6 +1616,11 @@ function renderReplanResults(data) {
         h += `<details class="replan-delta-fold"><summary class="replan-delta-toggle">🧬 需求变化明细</summary><div class="replan-delta-body">${deltaH}</div></details>`;
     }
 
+    // 兜底：没有新推荐时给出建议
+    if(!newName && !afterPick.restaurantName && !rankingChanged){
+        h += `<div class="replan-no-result">暂无稳定备选，建议放宽一个软偏好，例如距离、等待或环境要求。</div>`;
+    }
+
     el.innerHTML = h;
 
     // 🎬 新首选闪烁置顶
@@ -1616,5 +1632,54 @@ function renderReplanResults(data) {
         }
     }
 
-    const rr=$('replanResults');if(rr)rr.scrollIntoView({behavior:'smooth',block:'start'});
+    const replanEl=$('replanCard');if(replanEl)replanEl.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ============================================================
+// 🎬 步骤 Loading 动效 — 轻量 4 步决策进度
+// ============================================================
+const DECISION_STEPS = [
+    { icon: '🔍', text: '理解需求' },
+    { icon: '🎯', text: '识别约束' },
+    { icon: '🔀', text: '重排候选' },
+    { icon: '📋', text: '生成 Plan B' },
+];
+let _progressTimer = null;
+let _progressStep = 0;
+
+function startDecisionProgress() {
+    stopDecisionProgress();
+    _progressStep = 0;
+    const loadingEl = $('loading');
+    if (!loadingEl) return;
+
+    // 替换 loading 内容为步骤进度
+    loadingEl.innerHTML = `
+        <div class="decision-progress">
+            ${DECISION_STEPS.map((s, i) => `
+                <div class="decision-progress-step${i === 0 ? ' active' : ''}" id="progressStep${i}">
+                    <div class="decision-progress-dot">${s.icon}</div>
+                    <div class="decision-progress-text">${s.text}</div>
+                </div>
+            `).join('')}
+        </div>
+    `;
+
+    // 每步约 800ms 依次亮起
+    _progressTimer = setInterval(() => {
+        if (_progressStep >= DECISION_STEPS.length - 1) {
+            stopDecisionProgress();
+            return;
+        }
+        const prev = $(`progressStep${_progressStep}`);
+        if (prev) { prev.classList.remove('active'); prev.classList.add('done'); }
+        _progressStep++;
+        const curr = $(`progressStep${_progressStep}`);
+        if (curr) curr.classList.add('active');
+    }, 800);
+}
+
+function stopDecisionProgress() {
+    if (_progressTimer) { clearInterval(_progressTimer); _progressTimer = null; }
+    _progressStep = 0;
 }

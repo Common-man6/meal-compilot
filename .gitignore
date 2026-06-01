@@ -20,7 +20,7 @@ env/
 
 # Environment variables — 绝不提交真实 key
 .env
-*.env
+# 注意：.env.example 应被提交，*.env 规则会意外忽略它，所以只忽略根目录 .env
 
 # Pytest
 .pytest_cache/
