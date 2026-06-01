@@ -20,6 +20,8 @@
 
 部署在云服务器上的完整演示，可直接体验前端页面和决策流程。
 
+> 当前公网 Demo 为**安全演示模式**：默认使用规则解析 + 约束引擎 + 可解释评分链路运行，不暴露真实 LLM API Key。项目代码支持通过 `.env` 接入 OpenAI-compatible LLM 服务作为自然语言理解增强，但 LLM 不直接决定最终排名。
+
 ## CatPaw 使用说明
 
 本项目在开发和调试过程中使用 **CatPaw**（AI 编程助手）辅助完成，具体参与如下：
@@ -91,7 +93,7 @@ CatPaw 不是自动完成全部项目——产品定位、决策算法设计、�
 Backend:  Python + FastAPI
 Frontend: HTML + Tailwind CSS + Vanilla JS
 Data:     合成餐厅数据（约 235 家虚构餐厅）
-LLM:      主要用于自然语言饭局需求理解，可选参与解释润色（可关闭，纯规则模式也可运行）
+LLM:      可选增强自然语言饭局需求理解；公网 Demo 默认安全规则模式，避免暴露 API Key
 Deploy:   云服务器部署
 ```
 
@@ -102,7 +104,7 @@ Deploy:   云服务器部署
 → 最终拍板 → 等待建议 / 点菜建议 / Plan B / 证据卡片
 ```
 
-LLM 不直接拍脑袋推荐餐厅。最终 ranking 由 `constraintProfile`、候选可行性检查、等待/预算/距离/偏好等结构化信号和 scorer 共同完成；平台评分榜代表大众平均体验，决策榜代表本次饭局约束下的综合适配。
+LLM 不直接拍脑袋推荐餐厅。无论是否启用 LLM，最终 ranking 都由 `constraintProfile`、候选可行性检查、等待/预算/距离/偏好等结构化信号和 scorer 共同完成；平台评分榜代表大众平均体验，决策榜代表本次饭局约束下的综合适配。
 
 ## 本地运行
 
@@ -182,6 +184,7 @@ python -m uvicorn app:app --host 0.0.0.0 --port 8001
 - **不要提交 `.env` 文件**，使用 `.env.example` 作为配置模板
 - **不要提交真实 API Key**
 - `LLM_ENABLE=false` 时系统完全使用规则模式，不需要任何 API Key
+- 公网 Demo 可保持 `LLM_ENABLE=false` 的安全规则模式；如需展示 LLM 增强，可在服务器私有 `.env` 中配置 `LLM_ENABLE=true`、`LLM_MODE=intent_only` 和对应模型服务 Key
 
 ## 文档导航
 
