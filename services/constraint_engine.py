@@ -162,7 +162,7 @@ def build_constraint_profile(meal_intent: dict) -> dict:
         add(hard, "wait_limit", wait_tolerance, reason=f"用户等待容忍较低，建议控制在 {wait_tolerance} 分钟以内")
 
     distance_tolerance = intent.get("distanceToleranceMinutes")
-    if distance_tolerance is not None:
+    if distance_tolerance is not None and intent.get("distanceConcerned") is True:
         add(hard, "distance_limit", distance_tolerance, severity="strong", reason=f"用户给出距离/到店时间上限 {distance_tolerance} 分钟")
 
     if intent.get("childFriendlyRequired") or "kid" in diet_constraints or "child_friendly" in (intent.get("explicitConstraints") or []):

@@ -47,6 +47,7 @@ def test_evidence_cards_all_lists():
         "dishEvidence",
         "waitingEvidence",
         "budgetEvidence",
+        "reviewEvidence",
     ]
     for key in list_keys:
         assert key in ec, f"evidenceCards missing key: {key}"
@@ -77,6 +78,17 @@ def test_empty_arrays_when_no_data():
     ec = result["evidenceCards"]
     for key in ["recommendationEvidence", "riskEvidence", "dishEvidence", "waitingEvidence", "budgetEvidence"]:
         assert isinstance(ec[key], list), f"{key} should be list even when empty"
+
+
+def test_review_evidence_is_explanation_only():
+    result = _run_decide("只看味道，服务差一点可以接受")
+    review_evidence = result["evidenceCards"].get("reviewEvidence", [])
+    assert isinstance(review_evidence, list)
+    if review_evidence:
+        first = review_evidence[0]
+        assert first.get("source") == "synthetic_review"
+        assert first.get("rankingBoundary") == "explanation_only_not_used_for_score"
+        assert first.get("evidenceText")
 
 
 def test_dish_evidence_has_content_when_dishes_exist():

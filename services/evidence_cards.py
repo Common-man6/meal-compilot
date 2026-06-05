@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
+from .evidence_retriever import retrieve_evidence_reviews
 from .reason_filter import is_price_insensitive_intent, select_relevant_reasons
 
 
@@ -26,6 +27,7 @@ def generate_evidence_cards(
     decision_review: dict,
     wait_worth_advice: dict,
     wait_strategy_advice: Optional[dict] = None,
+    query: str = "",
 ) -> dict:
     """
     生成证据卡片。
@@ -56,7 +58,74 @@ def generate_evidence_cards(
         "budgetEvidence": _build_budget_evidence(
             meal_intent, top_recommendation, dish_advice, decision_ranking
         ),
+        "reviewEvidence": _build_review_evidence(
+            top_recommendation, meal_intent, decision_ranking, query=query
+        ),
     }
+
+
+def _build_review_evidence(
+    top_recommendation: dict,
+    meal_intent: dict,
+    decision_ranking: list[dict],
+    query: str = "",
+) -> list[dict]:
+    """Retrieve synthetic review snippets for explanation grounding only."""
+    top_id = top_recommendation.get("restaurantId", "")
+    top_restaurant: Optional[dict] = None
+    for item in decision_ranking:
+        rest = item.get("restaurant", {})
+        if rest.get("id") == top_id:
+            top_restaurant = rest
+            break
+
+    if top_restaurant is None and decision_ranking:
+        top_restaurant = decision_ranking[0].get("restaurant", {})
+
+    if not top_restaurant:
+        return []
+
+    evidence = retrieve_evidence_reviews(
+        top_restaurant,
+        meal_intent,
+        query=query,
+        limit=5,
+        method="bm25",
+    )
+    return _filter_review_evidence_by_intent(evidence, meal_intent)
+
+
+def _filter_review_evidence_by_intent(evidence: list[dict], meal_intent: dict) -> list[dict]:
+    """Keep retrieved reviews aligned with the user's stated priorities."""
+    if not evidence:
+        return []
+
+    filtered = list(evidence)
+    if is_price_insensitive_intent(meal_intent):
+        price_terms = ("性价比", "价格", "贵", "便宜", "划算", "预算", "price", "value")
+
+        def not_price_focused(item: dict) -> bool:
+            text = str(item.get("evidenceText", ""))
+            aspects = {str(x) for x in item.get("aspects", [])}
+            if "price" in aspects or "value" in aspects:
+                return False
+            return not any(term in text for term in price_terms)
+
+        filtered = [item for item in filtered if not_price_focused(item)]
+
+    if meal_intent.get("photoNeed") in (None, "", "none", "not_needed"):
+        photo_terms = ("拍照", "出片", "打卡", "好看", "photo")
+
+        def not_photo_focused(item: dict) -> bool:
+            text = str(item.get("evidenceText", ""))
+            aspects = {str(x) for x in item.get("aspects", [])}
+            if "photo" in aspects:
+                return False
+            return not any(term in text for term in photo_terms)
+
+        filtered = [item for item in filtered if not_photo_focused(item)]
+
+    return filtered[:5]
 
 
 # ============================================================

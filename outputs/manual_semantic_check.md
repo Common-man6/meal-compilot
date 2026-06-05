@@ -60,7 +60,7 @@
     "出品稳定",
     "适合提前规划"
   ],
-  "oneLiner": "稳定性评分 4.5，符合您\"稳定性\"的需求，推荐选择"
+  "oneLiner": "食材评分 4.9，符合您\"食材\"的需求，推荐选择"
 }
 ```
 
@@ -106,7 +106,7 @@
   "avoidRisks": [],
   "waitToleranceMinutes": null,
   "diningTimingIntent": "unknown",
-  "needsPlanB": true,
+  "needsPlanB": false,
   "semanticWarnings": []
 }
 ```
@@ -436,8 +436,8 @@
   "dietConstraints": [],
   "spicyTolerance": "unknown",
   "avoidRisks": [
-    "inconsistent",
-    "long_queue"
+    "long_queue",
+    "inconsistent"
   ],
   "waitToleranceMinutes": 10,
   "diningTimingIntent": "eat_now",
@@ -456,7 +456,7 @@
   "tags": [
     "本地人常去"
   ],
-  "oneLiner": "稳定性评分 4.5，符合您\"稳定性\"的需求，推荐选择"
+  "oneLiner": "食材评分 4.8，符合您\"食材\"的需求，推荐选择"
 }
 ```
 
@@ -517,7 +517,9 @@
   "cuisineOptional": [],
   "dietConstraints": [],
   "spicyTolerance": "unknown",
-  "avoidRisks": [],
+  "avoidRisks": [
+    "inconsistent"
+  ],
   "waitToleranceMinutes": null,
   "diningTimingIntent": "planned",
   "needsPlanB": true,
@@ -529,17 +531,13 @@
 
 ```json
 {
-  "restaurantId": "r217",
-  "restaurantName": "辣府小炒",
-  "cuisine": "川菜",
+  "restaurantId": "r97",
+  "restaurantName": "江南轩",
+  "cuisine": "中餐-江浙菜",
   "tags": [
-    "川菜",
-    "合成数据",
-    "味道优先",
-    "出品稳定",
-    "适合提前规划"
+    "本地人常去"
   ],
-  "oneLiner": "口味评分 4.9，符合您\"口味\"的需求，推荐选择"
+  "oneLiner": "食材评分 4.8，符合您\"食材\"的需求，推荐选择"
 }
 ```
 
@@ -604,7 +602,7 @@
     "出品稳定",
     "适合提前规划"
   ],
-  "oneLiner": "口味评分 4.9，符合您\"口味\"的需求，推荐选择"
+  "oneLiner": "食材评分 4.9，符合您\"食材\"的需求，推荐选择"
 }
 ```
 
@@ -665,7 +663,7 @@
   "tags": [
     "本地人常去"
   ],
-  "oneLiner": "口味评分 4.9，符合您\"口味\"的需求，推荐选择"
+  "oneLiner": "食材评分 4.8，符合您\"食材\"的需求，推荐选择"
 }
 ```
 

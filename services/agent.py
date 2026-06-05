@@ -686,12 +686,13 @@ class MealDecisionAgent:
             decision_review=decision_review,
             wait_worth_advice=wait_worth_advice,
             wait_strategy_advice=wait_strategy_advice,
+            query=user_input,
         )
         dur_ec = int((time.time() - t0) * 1000)
         ctx.add_trace("evidence_cards", "证据卡片生成完成",
                       used_tool="EvidenceCardsTool",
                       input_summary=f"top={top_recommendation.get('restaurantName', '')}",
-                      output_summary=f"rec={len(evidence_cards.get('recommendationEvidence', []))}, risk={len(evidence_cards.get('riskEvidence', []))}",
+                      output_summary=f"rec={len(evidence_cards.get('recommendationEvidence', []))}, risk={len(evidence_cards.get('riskEvidence', []))}, reviews={len(evidence_cards.get('reviewEvidence', []))}",
                       duration_ms=dur_ec)
 
         # ============================================================

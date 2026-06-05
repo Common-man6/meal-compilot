@@ -239,8 +239,11 @@ def _parse_walking_distance_minutes(raw_user_input: str | None) -> Optional[int]
     compact = re.sub(r"\s+", "", raw_user_input or "")
     patterns = [
         r"(?:走路|步行)([一二两三四五六七八九十\d]{1,3})分钟(?:以内|内|之内|左右)?",
+        r"([一二两三四五六七八九十\d]{1,3})分钟(?:以内|内|之内|左右)?(?:走路|步行)(?:能到|到|可到)?",
         r"(?:走路|步行)(?:别超过|不超过|最多)([一二两三四五六七八九十\d]{1,3})分钟",
         r"(?:离我近点|近点|不想走太远).*?([一二两三四五六七八九十\d]{1,3})分钟(?:以内|内|之内)?",
+        r"(?:到店|路程|距离).*?([一二两三四五六七八九十\d]{1,3})分钟(?:以内|内|之内|左右)?",
+        r"([一二两三四五六七八九十\d]{1,3})分钟(?:以内|内|之内|左右)?(?:到店|能到)",
     ]
     for pattern in patterns:
         match = re.search(pattern, compact)
@@ -308,9 +311,16 @@ def _extract_wait_tolerance_minutes(raw_user_input: str | None) -> Optional[int]
     compact = re.sub(r"\s+", "", raw_user_input or "")
     if not compact:
         return None
+    count_token = r"(\d{1,3}|[一两二三四五六七八九十]{1,3})"
+    distance_time_patterns = [
+        rf"(?:走路|步行).*?{count_token}分钟",
+        rf"{count_token}分钟(?:以内|内|左右)?(?:走路|步行|到店|能到)",
+        rf"(?:到店|路程|距离).*?{count_token}分钟",
+    ]
+    if any(re.search(pattern, compact) for pattern in distance_time_patterns):
+        return None
     if re.search(r"(?:排队|等|等位)?半(?:个)?小时(?:以内|内|左右)?", compact):
         return 30
-    count_token = r"(\d{1,3}|[一两二三四五六七八九十]{1,3})"
     patterns = [
         rf"(?:能接受|可以接受|接受|最多|不超过|别超过|控制在)?(?:排队|等位|等)?{count_token}分钟(?:以内|内|左右)?",
         rf"(?:超过){count_token}分钟(?:就换|就不等|不等)",
@@ -1392,6 +1402,9 @@ def _parse_from_natural_language(user_input: str) -> dict:
     if worth_distance_hit and not re.search(r"值得(?:等|排队|等位)", input_lower):
         distance_tolerance_minutes = 40
         distance_concerned = False
+        _append_unique(priority_aspects, "taste")
+        if taste_priority_level == "unknown":
+            taste_priority_level = "high"
 
     # ---- 9. 拍照需求 ----
     timing_fields = infer_timing_intent_from_text(user_input)

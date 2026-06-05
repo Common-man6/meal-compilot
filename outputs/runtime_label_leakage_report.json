@@ -1,0 +1,24 @@
+{
+  "boundary": {
+    "scanned_runtime_paths": [
+      "app.py",
+      "services",
+      "static"
+    ],
+    "hidden_fields": [
+      "groundTruth",
+      "ground_truth",
+      "hiddenLabel",
+      "hidden_label",
+      "shopType",
+      "shop_type",
+      "trueQuality",
+      "true_quality"
+    ],
+    "scanner_type": "text_direct_field_read_scan"
+  },
+  "status": "PASS",
+  "high_risk_count": 0,
+  "finding_count": 0,
+  "findings": []
+}

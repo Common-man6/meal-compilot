@@ -1,37 +1,32 @@
 {
-  "auditTimestamp": "2026-05-16T13:22:12.874615",
+  "auditTimestamp": "2026-06-05T01:08:22.102900",
   "baseUrl": "http://localhost:8001",
-  "totalCases": 62,
-  "totalInvariantChecks": 90,
-  "passedCases": 54,
-  "failedCases": 8,
-  "totalElapsedSeconds": 130.15,
-  "failuresByPriority": {
-    "P1": 3,
-    "P2": 4,
-    "P0": 1
-  },
-  "failuresByCategory": {
-    "预算": 2,
-    "饮食": 1,
-    "多人": 3,
-    "等待": 1,
-    "重规划": 1
-  },
+  "totalCases": 70,
+  "totalInvariantChecks": 128,
+  "passedCases": 70,
+  "failedCases": 0,
+  "totalElapsedSeconds": 156.69,
+  "failuresByPriority": {},
+  "failuresByCategory": {},
   "byCategory": {
     "多人": {
       "total": 8,
-      "passed": 5,
-      "failed": 3
+      "passed": 8,
+      "failed": 0
     },
     "等待": {
       "total": 8,
-      "passed": 7,
-      "failed": 1
+      "passed": 8,
+      "failed": 0
     },
     "菜系": {
       "total": 9,
       "passed": 9,
+      "failed": 0
+    },
+    "距离": {
+      "total": 8,
+      "passed": 8,
       "failed": 0
     },
     "边界": {
@@ -41,18 +36,18 @@
     },
     "重规划": {
       "total": 8,
-      "passed": 7,
-      "failed": 1
+      "passed": 8,
+      "failed": 0
     },
     "预算": {
       "total": 10,
-      "passed": 8,
-      "failed": 2
+      "passed": 10,
+      "failed": 0
     },
     "饮食": {
       "total": 9,
-      "passed": 8,
-      "failed": 1
+      "passed": 9,
+      "failed": 0
     }
   },
   "results": [
@@ -65,7 +60,7 @@
         "userInput": "人均100以内，别太贵"
       },
       "httpStatus": 200,
-      "elapsedMs": 73.6,
+      "elapsedMs": 3795.8,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -75,7 +70,7 @@
         "budgetTarget": null,
         "budgetRange": {
           "min": null,
-          "max": null
+          "max": 100
         },
         "budgetIntent": "strict_limit",
         "priceSensitivity": "high",
@@ -85,7 +80,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": false,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -110,7 +108,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -122,7 +128,7 @@
         "userInput": "人均100以上，想吃好一点"
       },
       "httpStatus": 200,
-      "elapsedMs": 49.6,
+      "elapsedMs": 1759.7,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -131,7 +137,7 @@
         "budgetMin": 100,
         "budgetTarget": null,
         "budgetRange": {
-          "min": null,
+          "min": 100,
           "max": null
         },
         "budgetIntent": "flexible",
@@ -142,7 +148,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -165,7 +174,15 @@
         "restaurantName": "辣府小炒",
         "cuisine": "川菜",
         "avgPrice": 366,
+        "distanceMinutes": 15,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 15,
+        "distanceMinutes": 15,
+        "totalActionCostMinutes": 30,
+        "reason": "这家在你最在意的稳定性、口味方面表现突出，预计约 15 分钟到店，到店后可能还需等约 43 分钟，值得等"
       }
     },
     {
@@ -177,7 +194,7 @@
         "userInput": "至少150，别太寒酸"
       },
       "httpStatus": 200,
-      "elapsedMs": 48.6,
+      "elapsedMs": 2012.6,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -186,7 +203,7 @@
         "budgetMin": 150,
         "budgetTarget": null,
         "budgetRange": {
-          "min": null,
+          "min": 150,
           "max": null
         },
         "budgetIntent": "value_first",
@@ -197,7 +214,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": false,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -215,7 +235,15 @@
         "restaurantName": "深处山间",
         "cuisine": "中餐-川菜",
         "avgPrice": 77,
+        "distanceMinutes": 31,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 31,
+        "totalActionCostMinutes": 61,
+        "reason": "这家在你最在意的性价比方面表现突出，预计约 31 分钟到店，到店后可能还需等约 11 分钟，值得等"
       }
     },
     {
@@ -227,7 +255,7 @@
         "userInput": "人均100左右"
       },
       "httpStatus": 200,
-      "elapsedMs": 62.9,
+      "elapsedMs": 1818.2,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -236,8 +264,8 @@
         "budgetMin": null,
         "budgetTarget": 100,
         "budgetRange": {
-          "min": null,
-          "max": null
+          "min": 80,
+          "max": 120
         },
         "budgetIntent": "target_around",
         "priceSensitivity": "medium",
@@ -247,7 +275,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -275,7 +306,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -287,52 +326,68 @@
         "userInput": "人均100到150都可以"
       },
       "httpStatus": 200,
-      "elapsedMs": 54.9,
-      "failures": [
-        {
-          "invariant": "budget_range_100_150",
-          "message": "budget range not recognized: {'min': None, 'max': None}, intent=flexible",
-          "priority": "P1",
-          "likelyFiles": "services/intent_parser.py, services/constraint_engine.py"
-        }
-      ],
+      "elapsedMs": 1875.8,
+      "failures": [],
       "mealIntent": {
         "scene": "casual",
         "cuisinePreference": [],
-        "budgetMax": null,
+        "budgetMax": 150,
         "budgetMin": 100,
         "budgetTarget": null,
         "budgetRange": {
-          "min": null,
-          "max": null
+          "min": 100,
+          "max": 150
         },
-        "budgetIntent": "flexible",
-        "priceSensitivity": "low",
+        "budgetIntent": "range",
+        "priceSensitivity": "medium",
         "dietConstraints": [],
         "avoidRisks": [],
         "waitToleranceMinutes": null,
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
-        "hardConstraints": [],
+        "hardConstraints": [
+          {
+            "type": "budget_strict",
+            "value": 150,
+            "reason": "用户给出预算上限，需要优先守住人均 150",
+            "severity": "must"
+          }
+        ],
         "strongPreferences": [
           {
             "type": "taste_first",
             "value": true,
             "reason": "味道是本次核心偏好"
+          },
+          {
+            "type": "value_first",
+            "value": true,
+            "reason": "用户明确希望价格友好或性价比更稳"
           }
         ],
         "softPreferences": []
       },
       "topRecommendation": {
-        "restaurantId": "r217",
-        "restaurantName": "辣府小炒",
-        "cuisine": "川菜",
-        "avgPrice": 366,
+        "restaurantId": "r53",
+        "restaurantName": "巷尾角落",
+        "cuisine": "中餐-湘菜",
+        "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -344,7 +399,7 @@
         "userInput": "多贵都没关系，好吃就行"
       },
       "httpStatus": 200,
-      "elapsedMs": 1789.3,
+      "elapsedMs": 1916.0,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -364,7 +419,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -387,7 +445,15 @@
         "restaurantName": "辣府小炒",
         "cuisine": "川菜",
         "avgPrice": 366,
+        "distanceMinutes": 15,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 15,
+        "distanceMinutes": 15,
+        "totalActionCostMinutes": 30,
+        "reason": "这家在你最在意的口味、稳定性方面表现突出，预计约 15 分钟到店，到店后可能还需等约 43 分钟，值得等"
       }
     },
     {
@@ -399,7 +465,7 @@
         "userInput": "便宜点，性价比高"
       },
       "httpStatus": 200,
-      "elapsedMs": 1866.8,
+      "elapsedMs": 1996.4,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -418,8 +484,11 @@
         "waitToleranceMinutes": null,
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
-        "needsPlanB": true,
-        "semanticWarnings": []
+        "needsPlanB": false,
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -437,7 +506,15 @@
         "restaurantName": "深处山间",
         "cuisine": "中餐-川菜",
         "avgPrice": 77,
+        "distanceMinutes": 31,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 31,
+        "totalActionCostMinutes": 61,
+        "reason": "这家在你最在意的性价比方面表现突出，预计约 31 分钟到店，到店后可能还需等约 11 分钟，值得等"
       }
     },
     {
@@ -449,7 +526,7 @@
         "userInput": "不是越便宜越好"
       },
       "httpStatus": 200,
-      "elapsedMs": 2216.4,
+      "elapsedMs": 1895.6,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -469,7 +546,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -487,7 +567,15 @@
         "restaurantName": "辣府小炒",
         "cuisine": "川菜",
         "avgPrice": 366,
+        "distanceMinutes": 15,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 15,
+        "distanceMinutes": 15,
+        "totalActionCostMinutes": 30,
+        "reason": "这家在你最在意的口味方面表现突出，预计约 15 分钟到店，到店后可能还需等约 43 分钟，值得等"
       }
     },
     {
@@ -499,7 +587,7 @@
         "userInput": "预算50以内，学生党"
       },
       "httpStatus": 200,
-      "elapsedMs": 2313.4,
+      "elapsedMs": 1998.6,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -519,7 +607,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": false,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -544,7 +635,15 @@
         "restaurantName": "川巷食府",
         "cuisine": "中餐-湘菜",
         "avgPrice": 44,
+        "distanceMinutes": 9,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 9,
+        "totalActionCostMinutes": 39,
+        "reason": "这家在你最在意的性价比方面表现突出，预计约 9 分钟到店，到店后可能还需等约 10 分钟，值得等"
       }
     },
     {
@@ -556,52 +655,68 @@
         "userInput": "人均200到300，请客用"
       },
       "httpStatus": 200,
-      "elapsedMs": 1457.0,
-      "failures": [
-        {
-          "invariant": "budget_range_200_300",
-          "message": "budget range 200-300 not recognized: {'min': None, 'max': None}, intent=flexible",
-          "priority": "P1",
-          "likelyFiles": "services/intent_parser.py, services/constraint_engine.py"
-        }
-      ],
+      "elapsedMs": 1898.5,
+      "failures": [],
       "mealIntent": {
         "scene": "casual",
         "cuisinePreference": [],
-        "budgetMax": null,
+        "budgetMax": 300,
         "budgetMin": 200,
         "budgetTarget": null,
         "budgetRange": {
-          "min": null,
-          "max": null
+          "min": 200,
+          "max": 300
         },
-        "budgetIntent": "flexible",
-        "priceSensitivity": "low",
+        "budgetIntent": "range",
+        "priceSensitivity": "medium",
         "dietConstraints": [],
         "avoidRisks": [],
         "waitToleranceMinutes": null,
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
-        "hardConstraints": [],
+        "hardConstraints": [
+          {
+            "type": "budget_strict",
+            "value": 300,
+            "reason": "用户给出预算上限，需要优先守住人均 300",
+            "severity": "must"
+          }
+        ],
         "strongPreferences": [
           {
             "type": "taste_first",
             "value": true,
             "reason": "味道是本次核心偏好"
+          },
+          {
+            "type": "value_first",
+            "value": true,
+            "reason": "用户明确希望价格友好或性价比更稳"
           }
         ],
         "softPreferences": []
       },
       "topRecommendation": {
-        "restaurantId": "r217",
-        "restaurantName": "辣府小炒",
-        "cuisine": "川菜",
-        "avgPrice": 366,
+        "restaurantId": "r53",
+        "restaurantName": "巷尾角落",
+        "cuisine": "中餐-湘菜",
+        "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -613,7 +728,7 @@
         "userInput": "想吃湘菜"
       },
       "httpStatus": 200,
-      "elapsedMs": 1633.3,
+      "elapsedMs": 2004.9,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -635,7 +750,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -667,7 +785,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -679,7 +805,7 @@
         "userInput": "今天就吃湖南菜"
       },
       "httpStatus": 200,
-      "elapsedMs": 2100.7,
+      "elapsedMs": 1892.0,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -701,7 +827,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -733,7 +862,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -745,7 +882,7 @@
         "userInput": "不要江浙菜，想吃湘菜"
       },
       "httpStatus": 200,
-      "elapsedMs": 1546.4,
+      "elapsedMs": 2013.1,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -769,7 +906,10 @@
         "needsPlanB": true,
         "semanticWarnings": [
           "用户排除了江浙菜，不会把它当成目标菜系。"
-        ]
+        ],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -801,7 +941,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -813,7 +961,7 @@
         "userInput": "换成日料吧"
       },
       "httpStatus": 200,
-      "elapsedMs": 1672.9,
+      "elapsedMs": 1799.3,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -835,7 +983,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -867,7 +1018,15 @@
         "restaurantName": "樱割烹Ⅱ",
         "cuisine": "日料",
         "avgPrice": 55,
+        "distanceMinutes": 21,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 21,
+        "totalActionCostMinutes": 51,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 21 分钟到店，到店后可能还需等约 7 分钟，值得等"
       }
     },
     {
@@ -879,7 +1038,7 @@
         "userInput": "只想吃火锅"
       },
       "httpStatus": 200,
-      "elapsedMs": 2141.0,
+      "elapsedMs": 1886.2,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -901,7 +1060,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -933,7 +1095,15 @@
         "restaurantName": "老火砂锅",
         "cuisine": "火锅",
         "avgPrice": 67,
+        "distanceMinutes": 21,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 21,
+        "totalActionCostMinutes": 51,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 21 分钟到店，到店后可能还需等约 15 分钟，值得等"
       }
     },
     {
@@ -945,7 +1115,7 @@
         "userInput": "想吃辣一点的"
       },
       "httpStatus": 200,
-      "elapsedMs": 2162.6,
+      "elapsedMs": 1928.3,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -967,7 +1137,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -997,7 +1170,15 @@
         "restaurantName": "樱割烹Ⅱ",
         "cuisine": "日料",
         "avgPrice": 55,
+        "distanceMinutes": 21,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 21,
+        "totalActionCostMinutes": 51,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 21 分钟到店，到店后可能还需等约 7 分钟，值得等"
       }
     },
     {
@@ -1009,7 +1190,7 @@
         "userInput": "不是非要湘菜，大概就行"
       },
       "httpStatus": 200,
-      "elapsedMs": 2173.3,
+      "elapsedMs": 1990.6,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -1031,7 +1212,10 @@
         "needsPlanB": true,
         "semanticWarnings": [
           "菜系不是硬性要求，系统不会把它作为候选池硬约束。"
-        ]
+        ],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -1054,7 +1238,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -1066,7 +1258,7 @@
         "userInput": "来点川菜，麻辣的"
       },
       "httpStatus": 200,
-      "elapsedMs": 1575.4,
+      "elapsedMs": 1997.2,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -1090,7 +1282,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -1128,7 +1323,15 @@
         "restaurantName": "辣府小炒",
         "cuisine": "川菜",
         "avgPrice": 366,
+        "distanceMinutes": 15,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 15,
+        "distanceMinutes": 15,
+        "totalActionCostMinutes": 30,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 15 分钟到店，到店后可能还需等约 43 分钟，值得等"
       }
     },
     {
@@ -1140,7 +1343,7 @@
         "userInput": "粤菜茶餐厅，清淡点"
       },
       "httpStatus": 200,
-      "elapsedMs": 2991.6,
+      "elapsedMs": 1900.2,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -1164,7 +1367,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -1196,7 +1402,15 @@
         "restaurantName": "小筑深处",
         "cuisine": "中餐-粤菜",
         "avgPrice": 91,
+        "distanceMinutes": 26,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 26,
+        "totalActionCostMinutes": 56,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 26 分钟到店，到店后可能还需等约 12 分钟，值得等"
       }
     },
     {
@@ -1208,7 +1422,7 @@
         "userInput": "多了一个不吃辣的人"
       },
       "httpStatus": 200,
-      "elapsedMs": 2449.7,
+      "elapsedMs": 1942.7,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -1230,7 +1444,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -1260,7 +1477,15 @@
         "restaurantName": "樱割烹Ⅱ",
         "cuisine": "日料",
         "avgPrice": 55,
+        "distanceMinutes": 21,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 21,
+        "totalActionCostMinutes": 51,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 21 分钟到店，到店后可能还需等约 7 分钟，值得等"
       }
     },
     {
@@ -1272,7 +1497,7 @@
         "userInput": "有人海鲜过敏"
       },
       "httpStatus": 200,
-      "elapsedMs": 2123.9,
+      "elapsedMs": 2163.9,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -1294,7 +1519,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -1324,7 +1552,15 @@
         "restaurantName": "烟火餐室",
         "cuisine": "小吃快餐",
         "avgPrice": 56,
+        "distanceMinutes": 24,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 24,
+        "totalActionCostMinutes": 54,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 24 分钟到店，到店后可能还需等约 24 分钟，值得等"
       }
     },
     {
@@ -1336,7 +1572,7 @@
         "userInput": "有人吃素"
       },
       "httpStatus": 200,
-      "elapsedMs": 2107.3,
+      "elapsedMs": 1767.9,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -1358,7 +1594,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -1388,7 +1627,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -1400,7 +1647,7 @@
         "userInput": "不吃牛羊肉"
       },
       "httpStatus": 200,
-      "elapsedMs": 2830.8,
+      "elapsedMs": 2580.3,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -1415,16 +1662,19 @@
         "budgetIntent": "unknown",
         "priceSensitivity": "medium",
         "dietConstraints": [
-          "no_beef_lamb",
+          "no_lamb",
           "no_beef",
-          "no_lamb"
+          "no_beef_lamb"
         ],
         "avoidRisks": [],
         "waitToleranceMinutes": null,
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -1466,7 +1716,15 @@
         "restaurantName": "江南轩",
         "cuisine": "中餐-江浙菜",
         "avgPrice": 70,
+        "distanceMinutes": 24,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 24,
+        "totalActionCostMinutes": 54,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 24 分钟到店，到店后可能还需等约 10 分钟，值得等"
       }
     },
     {
@@ -1478,15 +1736,8 @@
         "userInput": "带小孩，别太辣"
       },
       "httpStatus": 200,
-      "elapsedMs": 2134.5,
-      "failures": [
-        {
-          "invariant": "child_or_no_spicy_constraint",
-          "message": "child/spicy constraint missing: hard={'diet_kid_friendly'}",
-          "priority": "P2",
-          "likelyFiles": "services/constraint_engine.py, services/dish_advisor.py, services/replan.py"
-        }
-      ],
+      "elapsedMs": 2054.4,
+      "failures": [],
       "mealIntent": {
         "scene": "family",
         "cuisinePreference": [],
@@ -1509,7 +1760,10 @@
         "needsPlanB": true,
         "semanticWarnings": [
           "你表达的是降低辣度偏好，不是完全不能吃辣。"
-        ]
+        ],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -1544,7 +1798,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -1556,7 +1818,7 @@
         "userInput": "清真优先"
       },
       "httpStatus": 200,
-      "elapsedMs": 2218.2,
+      "elapsedMs": 1812.6,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -1579,7 +1841,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -1609,7 +1874,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -1621,7 +1894,7 @@
         "userInput": "不吃生冷"
       },
       "httpStatus": 200,
-      "elapsedMs": 2596.3,
+      "elapsedMs": 2164.2,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -1636,15 +1909,18 @@
         "budgetIntent": "unknown",
         "priceSensitivity": "medium",
         "dietConstraints": [
-          "no_raw_cold",
-          "no_raw"
+          "no_raw",
+          "no_raw_cold"
         ],
         "avoidRisks": [],
         "waitToleranceMinutes": null,
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -1674,7 +1950,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -1686,7 +1970,7 @@
         "userInput": "不是不能吃辣，只是不想太辣"
       },
       "httpStatus": 200,
-      "elapsedMs": 2319.7,
+      "elapsedMs": 1853.4,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -1708,7 +1992,10 @@
         "needsPlanB": true,
         "semanticWarnings": [
           "你表达的是降低辣度偏好，不是完全不能吃辣。"
-        ]
+        ],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -1736,7 +2023,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -1748,7 +2043,7 @@
         "userInput": "有人海鲜过敏，想吃日料"
       },
       "httpStatus": 200,
-      "elapsedMs": 2715.4,
+      "elapsedMs": 3132.7,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -1772,7 +2067,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -1810,7 +2108,15 @@
         "restaurantName": "樱割烹Ⅱ",
         "cuisine": "日料",
         "avgPrice": 55,
+        "distanceMinutes": 21,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 21,
+        "totalActionCostMinutes": 51,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 21 分钟到店，到店后可能还需等约 7 分钟，值得等"
       }
     },
     {
@@ -1822,7 +2128,7 @@
         "userInput": "四个人，一个不吃辣，一个想拍照，一个预算100，大家都不想排队"
       },
       "httpStatus": 200,
-      "elapsedMs": 1590.3,
+      "elapsedMs": 2094.6,
       "failures": [],
       "mealIntent": {
         "scene": "friends",
@@ -1846,7 +2152,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "low",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -1877,11 +2186,6 @@
         ],
         "strongPreferences": [
           {
-            "type": "taste_first",
-            "value": true,
-            "reason": "味道是本次核心偏好"
-          },
-          {
             "type": "low_wait",
             "value": true,
             "reason": "等待成本会显著影响本次决策"
@@ -1896,11 +2200,19 @@
         ]
       },
       "topRecommendation": {
-        "restaurantId": "r99",
-        "restaurantName": "樱割烹Ⅱ",
-        "cuisine": "日料",
-        "avgPrice": 55,
+        "restaurantId": "r104",
+        "restaurantName": "点都居",
+        "cuisine": "中餐-粤菜",
+        "avgPrice": 53,
+        "distanceMinutes": 8,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 15,
+        "distanceMinutes": 8,
+        "totalActionCostMinutes": 23,
+        "reason": "这家在你最在意的拍照方面表现突出，预计约 8 分钟到店，到店后可能还需等约 9 分钟，值得等"
       }
     },
     {
@@ -1912,7 +2224,7 @@
         "userInput": "两个人约会，我想吃辣，她不吃辣"
       },
       "httpStatus": 200,
-      "elapsedMs": 1101.1,
+      "elapsedMs": 2454.4,
       "failures": [],
       "mealIntent": {
         "scene": "date",
@@ -1934,7 +2246,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -1964,7 +2279,15 @@
         "restaurantName": "晨露牛排馆",
         "cuisine": "西餐",
         "avgPrice": 241,
+        "distanceMinutes": 35,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 35,
+        "totalActionCostMinutes": 65,
+        "reason": "这家在你最在意的环境、口味方面表现突出，预计约 35 分钟到店，到店后可能还需等约 10 分钟，值得等"
       }
     },
     {
@@ -1976,7 +2299,7 @@
         "userInput": "朋友想拍照，我只想好吃"
       },
       "httpStatus": 200,
-      "elapsedMs": 1959.3,
+      "elapsedMs": 2088.4,
       "failures": [],
       "mealIntent": {
         "scene": "friends",
@@ -1996,7 +2319,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -2019,7 +2345,15 @@
         "restaurantName": "辣府小炒",
         "cuisine": "川菜",
         "avgPrice": 366,
+        "distanceMinutes": 15,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 15,
+        "distanceMinutes": 15,
+        "totalActionCostMinutes": 30,
+        "reason": "这家在你最在意的口味、稳定性方面表现突出，预计约 15 分钟到店，到店后可能还需等约 43 分钟，值得等"
       }
     },
     {
@@ -2031,15 +2365,8 @@
         "userInput": "带父母，别太吵，别太辣"
       },
       "httpStatus": 200,
-      "elapsedMs": 2175.2,
-      "failures": [
-        {
-          "invariant": "child_or_no_spicy_constraint",
-          "message": "child/spicy constraint missing: hard=set()",
-          "priority": "P2",
-          "likelyFiles": "services/constraint_engine.py, services/dish_advisor.py, services/replan.py"
-        }
-      ],
+      "elapsedMs": 2087.4,
+      "failures": [],
       "mealIntent": {
         "scene": "family",
         "cuisinePreference": [],
@@ -2060,7 +2387,10 @@
         "needsPlanB": false,
         "semanticWarnings": [
           "你表达的是降低辣度偏好，不是完全不能吃辣。"
-        ]
+        ],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -2088,7 +2418,15 @@
         "restaurantName": "烟火炭烤",
         "cuisine": "烧烤",
         "avgPrice": 252,
+        "distanceMinutes": 29,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 29,
+        "totalActionCostMinutes": 59,
+        "reason": "这家在你最在意的环境、口味方面表现突出，预计约 29 分钟到店，到店后可能还需等约 1 分钟，值得等"
       }
     },
     {
@@ -2100,7 +2438,7 @@
         "userInput": "同事聚餐，预算有限，还要体面点"
       },
       "httpStatus": 200,
-      "elapsedMs": 2359.4,
+      "elapsedMs": 2187.3,
       "failures": [],
       "mealIntent": {
         "scene": "friends",
@@ -2122,7 +2460,10 @@
         "needsPlanB": false,
         "semanticWarnings": [
           "预算表达偏模糊，系统会按价格敏感处理，但不会假设具体预算上限。"
-        ]
+        ],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -2145,7 +2486,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -2157,7 +2506,7 @@
         "userInput": "六个人，一个吃素，两个不吃辣，预算80"
       },
       "httpStatus": 200,
-      "elapsedMs": 1616.0,
+      "elapsedMs": 1556.7,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -2172,15 +2521,18 @@
         "budgetIntent": "strict_limit",
         "priceSensitivity": "high",
         "dietConstraints": [
-          "vegetarian",
-          "no_spicy"
+          "no_spicy",
+          "vegetarian"
         ],
         "avoidRisks": [],
         "waitToleranceMinutes": null,
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -2222,7 +2574,15 @@
         "restaurantName": "烟火餐室",
         "cuisine": "小吃快餐",
         "avgPrice": 56,
+        "distanceMinutes": 24,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 24,
+        "totalActionCostMinutes": 54,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 24 分钟到店，到店后可能还需等约 24 分钟，值得等"
       }
     },
     {
@@ -2234,15 +2594,8 @@
         "userInput": "带小孩和老人，不要太辣不要太吵"
       },
       "httpStatus": 200,
-      "elapsedMs": 2049.3,
-      "failures": [
-        {
-          "invariant": "child_or_no_spicy_constraint",
-          "message": "child/spicy constraint missing: hard={'diet_kid_friendly'}",
-          "priority": "P2",
-          "likelyFiles": "services/constraint_engine.py, services/dish_advisor.py, services/replan.py"
-        }
-      ],
+      "elapsedMs": 2043.3,
+      "failures": [],
       "mealIntent": {
         "scene": "family",
         "cuisinePreference": [],
@@ -2265,7 +2618,10 @@
         "needsPlanB": true,
         "semanticWarnings": [
           "你表达的是降低辣度偏好，不是完全不能吃辣。"
-        ]
+        ],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -2300,7 +2656,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -2312,15 +2676,8 @@
         "userInput": "三个人，一个不吃辣一个不吃海鲜"
       },
       "httpStatus": 200,
-      "elapsedMs": 2282.8,
-      "failures": [
-        {
-          "invariant": "hard_seafood_allergy",
-          "message": "seafood allergy hard constraint missing: diet=['no_spicy', 'no_seafood'], hard={'diet_no_seafood', 'diet_no_spicy'}",
-          "priority": "P0",
-          "likelyFiles": "services/constraint_engine.py, services/dish_advisor.py"
-        }
-      ],
+      "elapsedMs": 2178.2,
+      "failures": [],
       "mealIntent": {
         "scene": "casual",
         "cuisinePreference": [],
@@ -2342,7 +2699,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -2355,8 +2715,8 @@
           {
             "type": "diet_no_seafood",
             "value": true,
-            "reason": "用户提出不吃海鲜，需要优先避开明显冲突菜品",
-            "severity": "strong"
+            "reason": "用户明确不吃海鲜，与过敏风险同级，需严格避开海鲜菜品",
+            "severity": "must"
           }
         ],
         "strongPreferences": [
@@ -2378,7 +2738,15 @@
         "restaurantName": "烟火餐室",
         "cuisine": "小吃快餐",
         "avgPrice": 56,
+        "distanceMinutes": 24,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 24,
+        "totalActionCostMinutes": 54,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 24 分钟到店，到店后可能还需等约 24 分钟，值得等"
       }
     },
     {
@@ -2390,7 +2758,7 @@
         "userInput": "现在就吃，不想排队"
       },
       "httpStatus": 200,
-      "elapsedMs": 1989.4,
+      "elapsedMs": 1898.1,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -2412,7 +2780,10 @@
         "diningTimingIntent": "eat_now",
         "timeFlexibility": "low",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -2453,7 +2824,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 15,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 43,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -2465,7 +2844,7 @@
         "userInput": "马上吃，快点"
       },
       "httpStatus": 200,
-      "elapsedMs": 2208.4,
+      "elapsedMs": 2058.7,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -2487,7 +2866,10 @@
         "diningTimingIntent": "eat_now",
         "timeFlexibility": "low",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -2528,7 +2910,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 10,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 38,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -2540,7 +2930,7 @@
         "userInput": "周末想找一家特别好吃的，可以提前安排"
       },
       "httpStatus": 200,
-      "elapsedMs": 1731.4,
+      "elapsedMs": 1912.5,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -2562,7 +2952,10 @@
         "diningTimingIntent": "planned",
         "timeFlexibility": "high",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -2585,7 +2978,15 @@
         "restaurantName": "江南轩",
         "cuisine": "中餐-江浙菜",
         "avgPrice": 70,
+        "distanceMinutes": 24,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 24,
+        "totalActionCostMinutes": 54,
+        "reason": "这家在你最在意的口味、稳定性方面表现突出，预计约 24 分钟到店，到店后可能还需等约 10 分钟，值得等"
       }
     },
     {
@@ -2597,7 +2998,7 @@
         "userInput": "今晚吃，可以提前取号"
       },
       "httpStatus": 200,
-      "elapsedMs": 2087.6,
+      "elapsedMs": 2134.6,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -2621,7 +3022,10 @@
         "needsPlanB": true,
         "semanticWarnings": [
           "用户既不想等待又接受提前安排，系统会把等待作为可管理成本处理。"
-        ]
+        ],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -2662,7 +3066,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 15,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 43,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -2674,15 +3086,8 @@
         "userInput": "不着急，值得等就行"
       },
       "httpStatus": 200,
-      "elapsedMs": 1976.4,
-      "failures": [
-        {
-          "invariant": "not_low_time_flex",
-          "message": "should not be low time flexibility: low",
-          "priority": "P2",
-          "likelyFiles": "services/intent_parser.py, services/agent.py, services/scorer.py"
-        }
-      ],
+      "elapsedMs": 2081.1,
+      "failures": [],
       "mealIntent": {
         "scene": "casual",
         "cuisinePreference": [],
@@ -2700,10 +3105,15 @@
           "long_queue"
         ],
         "waitToleranceMinutes": 15,
-        "diningTimingIntent": "unknown",
-        "timeFlexibility": "low",
+        "diningTimingIntent": "flexible",
+        "timeFlexibility": "high",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [
+          "用户既不想等待又接受提前安排，系统会把等待作为可管理成本处理。"
+        ],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -2718,12 +3128,6 @@
             "value": 15,
             "reason": "用户等待容忍较低，建议控制在 15 分钟以内",
             "severity": "must"
-          },
-          {
-            "type": "distance_limit",
-            "value": 40,
-            "reason": "用户给出距离/到店时间上限 40 分钟",
-            "severity": "strong"
           }
         ],
         "strongPreferences": [
@@ -2750,7 +3154,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 15,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 43,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -2762,7 +3174,7 @@
         "userInput": "可以等20分钟，超过就换"
       },
       "httpStatus": 200,
-      "elapsedMs": 2073.5,
+      "elapsedMs": 2514.8,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -2784,7 +3196,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "low",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -2825,7 +3240,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 20,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 48,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -2837,7 +3260,7 @@
         "userInput": "无所谓等，但味道一定要好"
       },
       "httpStatus": 200,
-      "elapsedMs": 2024.2,
+      "elapsedMs": 1776.7,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -2857,7 +3280,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -2876,11 +3302,19 @@
         "softPreferences": []
       },
       "topRecommendation": {
-        "restaurantId": "r217",
-        "restaurantName": "辣府小炒",
-        "cuisine": "川菜",
-        "avgPrice": 366,
+        "restaurantId": "r97",
+        "restaurantName": "江南轩",
+        "cuisine": "中餐-江浙菜",
+        "avgPrice": 70,
+        "distanceMinutes": 24,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 24,
+        "totalActionCostMinutes": 54,
+        "reason": "这家在你最在意的食材、口味方面表现突出，预计约 24 分钟到店，到店后可能还需等约 10 分钟，值得等"
       }
     },
     {
@@ -2892,7 +3326,7 @@
         "userInput": "先看看有没有值得收藏的店"
       },
       "httpStatus": 200,
-      "elapsedMs": 2075.4,
+      "elapsedMs": 1909.8,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -2912,17 +3346,13 @@
         "diningTimingIntent": "flexible",
         "timeFlexibility": "high",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
-        "hardConstraints": [
-          {
-            "type": "distance_limit",
-            "value": 40,
-            "reason": "用户给出距离/到店时间上限 40 分钟",
-            "severity": "strong"
-          }
-        ],
+        "hardConstraints": [],
         "strongPreferences": [
           {
             "type": "value_first",
@@ -2943,7 +3373,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、novelty方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -2956,7 +3394,7 @@
         "changeInput": "多了一个不吃辣的人"
       },
       "httpStatus": 200,
-      "elapsedMs": 4306.8,
+      "elapsedMs": 4113.5,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -2980,7 +3418,10 @@
         "diningTimingIntent": "planned",
         "timeFlexibility": "high",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -3010,7 +3451,15 @@
         "restaurantName": "江南轩",
         "cuisine": "中餐-江浙菜",
         "avgPrice": 70,
+        "distanceMinutes": 24,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 24,
+        "totalActionCostMinutes": 54,
+        "reason": "这家在你最在意的口味、稳定性方面表现突出，预计约 24 分钟到店，到店后可能还需等约 10 分钟，值得等"
       }
     },
     {
@@ -3023,37 +3472,40 @@
         "changeInput": "现在预算改成100以内"
       },
       "httpStatus": 200,
-      "elapsedMs": 3685.9,
-      "failures": [
-        {
-          "invariant": "replan_budget_100",
-          "message": "replan budgetMax expected 100, got None",
-          "priority": "P1",
-          "likelyFiles": "services/intent_parser.py, services/constraint_engine.py"
-        }
-      ],
+      "elapsedMs": 4236.4,
+      "failures": [],
       "mealIntent": {
         "scene": "date",
         "cuisinePreference": [],
-        "budgetMax": null,
+        "budgetMax": 100,
         "budgetMin": null,
         "budgetTarget": null,
         "budgetRange": {
           "min": null,
-          "max": null
+          "max": 100
         },
-        "budgetIntent": "flexible",
-        "priceSensitivity": "low",
+        "budgetIntent": "strict_limit",
+        "priceSensitivity": "high",
         "dietConstraints": [],
         "avoidRisks": [],
         "waitToleranceMinutes": null,
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": false,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
-        "hardConstraints": [],
+        "hardConstraints": [
+          {
+            "type": "budget_strict",
+            "value": 100,
+            "reason": "用户给出预算上限，需要优先守住人均 100",
+            "severity": "must"
+          }
+        ],
         "strongPreferences": [
           {
             "type": "taste_first",
@@ -3068,7 +3520,15 @@
         "restaurantName": "江南轩",
         "cuisine": "中餐-江浙菜",
         "avgPrice": 70,
+        "distanceMinutes": 24,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 24,
+        "totalActionCostMinutes": 54,
+        "reason": "这家在你最在意的口味方面表现突出，预计约 24 分钟到店，到店后可能还需等约 10 分钟，值得等"
       }
     },
     {
@@ -3081,7 +3541,7 @@
         "changeInput": "这家满了，换一家"
       },
       "httpStatus": 200,
-      "elapsedMs": 2166.5,
+      "elapsedMs": 2102.5,
       "failures": [],
       "mealIntent": {
         "scene": "date",
@@ -3101,7 +3561,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": false,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -3119,7 +3582,15 @@
         "restaurantName": "辣府小炒",
         "cuisine": "川菜",
         "avgPrice": 366,
+        "distanceMinutes": 15,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 15,
+        "distanceMinutes": 15,
+        "totalActionCostMinutes": 30,
+        "reason": "这家在你最在意的口味方面表现突出，预计约 15 分钟到店，到店后可能还需等约 43 分钟，值得等"
       }
     },
     {
@@ -3132,7 +3603,7 @@
         "changeInput": "排队要50分钟"
       },
       "httpStatus": 200,
-      "elapsedMs": 4217.4,
+      "elapsedMs": 4492.8,
       "failures": [],
       "mealIntent": {
         "scene": "solo",
@@ -3152,7 +3623,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -3175,7 +3649,15 @@
         "restaurantName": "辣府小炒",
         "cuisine": "川菜",
         "avgPrice": 366,
+        "distanceMinutes": 15,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 15,
+        "distanceMinutes": 15,
+        "totalActionCostMinutes": 30,
+        "reason": "这家在你最在意的口味、稳定性方面表现突出，预计约 15 分钟到店，到店后可能还需等约 43 分钟，值得等"
       }
     },
     {
@@ -3188,7 +3670,7 @@
         "changeInput": "招牌菜卖完了"
       },
       "httpStatus": 200,
-      "elapsedMs": 4551.5,
+      "elapsedMs": 4237.4,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -3208,7 +3690,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -3231,7 +3716,15 @@
         "restaurantName": "烟火炭烤",
         "cuisine": "烧烤",
         "avgPrice": 252,
+        "distanceMinutes": 29,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 29,
+        "totalActionCostMinutes": 59,
+        "reason": "这家在你最在意的口味、稳定性方面表现突出，预计约 29 分钟到店，到店后可能还需等约 1 分钟，值得等"
       }
     },
     {
@@ -3244,7 +3737,7 @@
         "changeInput": "不想走远了"
       },
       "httpStatus": 200,
-      "elapsedMs": 2004.0,
+      "elapsedMs": 2406.4,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -3264,17 +3757,13 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": 35,
+        "locationPreference": null
       },
       "constraintProfile": {
-        "hardConstraints": [
-          {
-            "type": "distance_limit",
-            "value": 35,
-            "reason": "用户给出距离/到店时间上限 35 分钟",
-            "severity": "strong"
-          }
-        ],
+        "hardConstraints": [],
         "strongPreferences": [
           {
             "type": "taste_first",
@@ -3294,7 +3783,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的口味、稳定性方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -3307,7 +3804,7 @@
         "changeInput": "改成约会场景"
       },
       "httpStatus": 200,
-      "elapsedMs": 4690.3,
+      "elapsedMs": 4182.5,
       "failures": [],
       "mealIntent": {
         "scene": "date",
@@ -3327,7 +3824,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -3350,7 +3850,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -3363,7 +3871,7 @@
         "changeInput": "可以吃辣了"
       },
       "httpStatus": 200,
-      "elapsedMs": 3869.7,
+      "elapsedMs": 4518.9,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -3383,7 +3891,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -3406,7 +3917,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -3418,7 +3937,7 @@
         "userInput": "不考虑拍照，只看味道"
       },
       "httpStatus": 200,
-      "elapsedMs": 2112.8,
+      "elapsedMs": 2086.8,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -3438,7 +3957,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -3461,7 +3983,15 @@
         "restaurantName": "江南轩",
         "cuisine": "中餐-江浙菜",
         "avgPrice": 70,
+        "distanceMinutes": 24,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 24,
+        "totalActionCostMinutes": 54,
+        "reason": "这家在你最在意的口味、稳定性方面表现突出，预计约 24 分钟到店，到店后可能还需等约 10 分钟，值得等"
       }
     },
     {
@@ -3473,7 +4003,7 @@
         "userInput": "服务差点没关系"
       },
       "httpStatus": 200,
-      "elapsedMs": 1961.6,
+      "elapsedMs": 2175.8,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -3493,7 +4023,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -3511,7 +4044,15 @@
         "restaurantName": "江南轩",
         "cuisine": "中餐-江浙菜",
         "avgPrice": 70,
+        "distanceMinutes": 24,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 24,
+        "totalActionCostMinutes": 54,
+        "reason": "这家在你最在意的口味方面表现突出，预计约 24 分钟到店，到店后可能还需等约 10 分钟，值得等"
       }
     },
     {
@@ -3523,7 +4064,7 @@
         "userInput": "环境无所谓"
       },
       "httpStatus": 200,
-      "elapsedMs": 1528.7,
+      "elapsedMs": 1938.8,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -3543,7 +4084,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -3561,7 +4105,15 @@
         "restaurantName": "江南轩",
         "cuisine": "中餐-江浙菜",
         "avgPrice": 70,
+        "distanceMinutes": 24,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 24,
+        "totalActionCostMinutes": 54,
+        "reason": "这家在你最在意的口味方面表现突出，预计约 24 分钟到店，到店后可能还需等约 10 分钟，值得等"
       }
     },
     {
@@ -3573,7 +4125,7 @@
         "userInput": "不想去网红店"
       },
       "httpStatus": 200,
-      "elapsedMs": 2076.8,
+      "elapsedMs": 1939.5,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -3595,7 +4147,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -3623,7 +4178,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -3635,7 +4198,7 @@
         "userInput": "人均100以内，但要米其林环境"
       },
       "httpStatus": 200,
-      "elapsedMs": 1986.8,
+      "elapsedMs": 1867.7,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -3655,7 +4218,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": false,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -3685,7 +4251,15 @@
         "restaurantName": "深处山间",
         "cuisine": "中餐-川菜",
         "avgPrice": 77,
+        "distanceMinutes": 31,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 31,
+        "totalActionCostMinutes": 61,
+        "reason": "这家在你最在意的环境、性价比方面表现突出，预计约 31 分钟到店，到店后可能还需等约 11 分钟，值得等"
       }
     },
     {
@@ -3697,7 +4271,7 @@
         "userInput": "不排队，但想去最火的网红店"
       },
       "httpStatus": 200,
-      "elapsedMs": 2002.9,
+      "elapsedMs": 2129.1,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -3713,14 +4287,17 @@
         "priceSensitivity": "medium",
         "dietConstraints": [],
         "avoidRisks": [
-          "long_queue",
-          "influencer_hype"
+          "influencer_hype",
+          "long_queue"
         ],
         "waitToleranceMinutes": 10,
         "diningTimingIntent": "unknown",
         "timeFlexibility": "low",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -3766,7 +4343,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 10,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 38,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -3778,7 +4363,7 @@
         "userInput": "不想吃辣，但想吃重辣湘菜"
       },
       "httpStatus": 200,
-      "elapsedMs": 2071.1,
+      "elapsedMs": 2261.1,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -3802,7 +4387,10 @@
         "needsPlanB": true,
         "semanticWarnings": [
           "你同时表达了不想吃辣和重辣偏好，系统会优先避免过辣，同时保留口味/菜系偏好。"
-        ]
+        ],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [
@@ -3839,7 +4427,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -3851,7 +4447,7 @@
         "userInput": "随便"
       },
       "httpStatus": 200,
-      "elapsedMs": 2009.8,
+      "elapsedMs": 2122.3,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -3871,7 +4467,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": false,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -3894,7 +4493,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -3906,7 +4513,7 @@
         "userInput": "帮我选"
       },
       "httpStatus": 200,
-      "elapsedMs": 2118.7,
+      "elapsedMs": 2036.4,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -3926,7 +4533,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -3949,7 +4559,15 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
       }
     },
     {
@@ -3961,7 +4579,7 @@
         "userInput": "心情不好，不想纠结"
       },
       "httpStatus": 200,
-      "elapsedMs": 2046.8,
+      "elapsedMs": 1908.6,
       "failures": [],
       "mealIntent": {
         "scene": "casual",
@@ -3983,7 +4601,10 @@
         "diningTimingIntent": "unknown",
         "timeFlexibility": "unknown",
         "needsPlanB": true,
-        "semanticWarnings": []
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
       },
       "constraintProfile": {
         "hardConstraints": [],
@@ -4006,7 +4627,646 @@
         "restaurantName": "巷尾角落",
         "cuisine": "中餐-湘菜",
         "avgPrice": 75,
+        "distanceMinutes": 28,
         "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 28,
+        "totalActionCostMinutes": 58,
+        "reason": "这家在你最在意的性价比、稳定性方面表现突出，预计约 28 分钟到店，到店后可能还需等约 4 分钟，值得等"
+      }
+    },
+    {
+      "caseId": "H01",
+      "category": "距离",
+      "description": "附近有什么好吃的",
+      "endpoint": "decide",
+      "payload": {
+        "userInput": "附近有什么好吃的"
+      },
+      "httpStatus": 200,
+      "elapsedMs": 1963.2,
+      "failures": [],
+      "mealIntent": {
+        "scene": "casual",
+        "cuisinePreference": [],
+        "budgetMax": null,
+        "budgetMin": null,
+        "budgetTarget": null,
+        "budgetRange": {
+          "min": null,
+          "max": null
+        },
+        "budgetIntent": "unknown",
+        "priceSensitivity": "medium",
+        "dietConstraints": [],
+        "avoidRisks": [],
+        "waitToleranceMinutes": null,
+        "diningTimingIntent": "unknown",
+        "timeFlexibility": "unknown",
+        "needsPlanB": true,
+        "semanticWarnings": [],
+        "distanceConcerned": true,
+        "distanceToleranceMinutes": 15,
+        "locationPreference": "nearby"
+      },
+      "constraintProfile": {
+        "hardConstraints": [
+          {
+            "type": "distance_limit",
+            "value": 15,
+            "reason": "用户给出距离/到店时间上限 15 分钟",
+            "severity": "strong"
+          }
+        ],
+        "strongPreferences": [
+          {
+            "type": "taste_first",
+            "value": true,
+            "reason": "味道是本次核心偏好"
+          }
+        ],
+        "softPreferences": []
+      },
+      "topRecommendation": {
+        "restaurantId": "r217",
+        "restaurantName": "辣府小炒",
+        "cuisine": "川菜",
+        "avgPrice": 366,
+        "distanceMinutes": 15,
+        "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 15,
+        "distanceMinutes": 15,
+        "totalActionCostMinutes": 30,
+        "reason": "这家在你最在意的口味方面表现突出，预计约 15 分钟到店，到店后可能还需等约 43 分钟，值得等"
+      }
+    },
+    {
+      "caseId": "H02",
+      "category": "距离",
+      "description": "走路10分钟以内",
+      "endpoint": "decide",
+      "payload": {
+        "userInput": "走路10分钟以内"
+      },
+      "httpStatus": 200,
+      "elapsedMs": 1813.7,
+      "failures": [],
+      "mealIntent": {
+        "scene": "casual",
+        "cuisinePreference": [],
+        "budgetMax": null,
+        "budgetMin": null,
+        "budgetTarget": null,
+        "budgetRange": {
+          "min": null,
+          "max": null
+        },
+        "budgetIntent": "unknown",
+        "priceSensitivity": "medium",
+        "dietConstraints": [],
+        "avoidRisks": [],
+        "waitToleranceMinutes": null,
+        "diningTimingIntent": "unknown",
+        "timeFlexibility": "unknown",
+        "needsPlanB": true,
+        "semanticWarnings": [],
+        "distanceConcerned": true,
+        "distanceToleranceMinutes": 10,
+        "locationPreference": "walking"
+      },
+      "constraintProfile": {
+        "hardConstraints": [
+          {
+            "type": "distance_limit",
+            "value": 10,
+            "reason": "用户给出距离/到店时间上限 10 分钟",
+            "severity": "strong"
+          }
+        ],
+        "strongPreferences": [
+          {
+            "type": "taste_first",
+            "value": true,
+            "reason": "味道是本次核心偏好"
+          },
+          {
+            "type": "value_first",
+            "value": true,
+            "reason": "用户明确希望价格友好或性价比更稳"
+          }
+        ],
+        "softPreferences": []
+      },
+      "topRecommendation": {
+        "restaurantId": "r121",
+        "restaurantName": "苏堤本帮菜",
+        "cuisine": "中餐-江浙菜",
+        "avgPrice": 52,
+        "distanceMinutes": 8,
+        "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 8,
+        "totalActionCostMinutes": 38,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 8 分钟到店，到店后可能还需等约 23 分钟，值得等"
+      }
+    },
+    {
+      "caseId": "H03",
+      "category": "距离",
+      "description": "远点也行，只要好吃",
+      "endpoint": "decide",
+      "payload": {
+        "userInput": "远点也行，只要好吃"
+      },
+      "httpStatus": 200,
+      "elapsedMs": 2052.7,
+      "failures": [],
+      "mealIntent": {
+        "scene": "casual",
+        "cuisinePreference": [],
+        "budgetMax": null,
+        "budgetMin": null,
+        "budgetTarget": null,
+        "budgetRange": {
+          "min": null,
+          "max": null
+        },
+        "budgetIntent": "unknown",
+        "priceSensitivity": "medium",
+        "dietConstraints": [],
+        "avoidRisks": [],
+        "waitToleranceMinutes": null,
+        "diningTimingIntent": "unknown",
+        "timeFlexibility": "unknown",
+        "needsPlanB": true,
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": null,
+        "locationPreference": null
+      },
+      "constraintProfile": {
+        "hardConstraints": [],
+        "strongPreferences": [
+          {
+            "type": "taste_first",
+            "value": true,
+            "reason": "味道是本次核心偏好"
+          },
+          {
+            "type": "stable_output",
+            "value": true,
+            "reason": "用户需要更省心、稳定、少踩雷的选择"
+          }
+        ],
+        "softPreferences": []
+      },
+      "topRecommendation": {
+        "restaurantId": "r97",
+        "restaurantName": "江南轩",
+        "cuisine": "中餐-江浙菜",
+        "avgPrice": 70,
+        "distanceMinutes": 24,
+        "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 24,
+        "totalActionCostMinutes": 54,
+        "reason": "这家在你最在意的口味、稳定性方面表现突出，预计约 24 分钟到店，到店后可能还需等约 10 分钟，值得等"
+      }
+    },
+    {
+      "caseId": "H04",
+      "category": "距离",
+      "description": "从公司出发，走路15分钟以内，随便吃点",
+      "endpoint": "decide",
+      "payload": {
+        "userInput": "从公司出发，走路15分钟以内，随便吃点"
+      },
+      "httpStatus": 200,
+      "elapsedMs": 1831.6,
+      "failures": [],
+      "mealIntent": {
+        "scene": "casual",
+        "cuisinePreference": [],
+        "budgetMax": null,
+        "budgetMin": null,
+        "budgetTarget": null,
+        "budgetRange": {
+          "min": null,
+          "max": null
+        },
+        "budgetIntent": "unknown",
+        "priceSensitivity": "medium",
+        "dietConstraints": [],
+        "avoidRisks": [
+          "long_queue"
+        ],
+        "waitToleranceMinutes": 15,
+        "diningTimingIntent": "unknown",
+        "timeFlexibility": "low",
+        "needsPlanB": true,
+        "semanticWarnings": [],
+        "distanceConcerned": true,
+        "distanceToleranceMinutes": 15,
+        "locationPreference": "walking"
+      },
+      "constraintProfile": {
+        "hardConstraints": [
+          {
+            "type": "no_queue",
+            "value": 15,
+            "reason": "用户明确不想排队，长等待不能被其他软偏好覆盖",
+            "severity": "must"
+          },
+          {
+            "type": "wait_limit",
+            "value": 15,
+            "reason": "用户等待容忍较低，建议控制在 15 分钟以内",
+            "severity": "must"
+          },
+          {
+            "type": "distance_limit",
+            "value": 15,
+            "reason": "用户给出距离/到店时间上限 15 分钟",
+            "severity": "strong"
+          }
+        ],
+        "strongPreferences": [
+          {
+            "type": "taste_first",
+            "value": true,
+            "reason": "味道是本次核心偏好"
+          },
+          {
+            "type": "low_wait",
+            "value": true,
+            "reason": "等待成本会显著影响本次决策"
+          },
+          {
+            "type": "value_first",
+            "value": true,
+            "reason": "用户明确希望价格友好或性价比更稳"
+          }
+        ],
+        "softPreferences": []
+      },
+      "topRecommendation": {
+        "restaurantId": "r21",
+        "restaurantName": "夜半大排档",
+        "cuisine": "烧烤",
+        "avgPrice": 81,
+        "distanceMinutes": 15,
+        "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 15,
+        "distanceMinutes": 15,
+        "totalActionCostMinutes": 30,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 15 分钟到店，到店后可能还需等约 3 分钟，值得等"
+      }
+    },
+    {
+      "caseId": "H05",
+      "category": "距离",
+      "description": "现在就吃，不想走远，不想排队",
+      "endpoint": "decide",
+      "payload": {
+        "userInput": "现在就吃，不想走远，不想排队"
+      },
+      "httpStatus": 200,
+      "elapsedMs": 1774.4,
+      "failures": [],
+      "mealIntent": {
+        "scene": "casual",
+        "cuisinePreference": [],
+        "budgetMax": null,
+        "budgetMin": null,
+        "budgetTarget": null,
+        "budgetRange": {
+          "min": null,
+          "max": null
+        },
+        "budgetIntent": "unknown",
+        "priceSensitivity": "medium",
+        "dietConstraints": [],
+        "avoidRisks": [
+          "long_queue"
+        ],
+        "waitToleranceMinutes": 15,
+        "diningTimingIntent": "eat_now",
+        "timeFlexibility": "low",
+        "needsPlanB": true,
+        "semanticWarnings": [],
+        "distanceConcerned": true,
+        "distanceToleranceMinutes": 15,
+        "locationPreference": "nearby"
+      },
+      "constraintProfile": {
+        "hardConstraints": [
+          {
+            "type": "no_queue",
+            "value": 15,
+            "reason": "用户明确不想排队，长等待不能被其他软偏好覆盖",
+            "severity": "must"
+          },
+          {
+            "type": "wait_limit",
+            "value": 15,
+            "reason": "用户等待容忍较低，建议控制在 15 分钟以内",
+            "severity": "must"
+          },
+          {
+            "type": "distance_limit",
+            "value": 15,
+            "reason": "用户给出距离/到店时间上限 15 分钟",
+            "severity": "strong"
+          }
+        ],
+        "strongPreferences": [
+          {
+            "type": "taste_first",
+            "value": true,
+            "reason": "味道是本次核心偏好"
+          },
+          {
+            "type": "low_wait",
+            "value": true,
+            "reason": "等待成本会显著影响本次决策"
+          },
+          {
+            "type": "value_first",
+            "value": true,
+            "reason": "用户明确希望价格友好或性价比更稳"
+          }
+        ],
+        "softPreferences": []
+      },
+      "topRecommendation": {
+        "restaurantId": "r21",
+        "restaurantName": "夜半大排档",
+        "cuisine": "烧烤",
+        "avgPrice": 81,
+        "distanceMinutes": 15,
+        "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 15,
+        "distanceMinutes": 15,
+        "totalActionCostMinutes": 30,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 15 分钟到店，到店后可能还需等约 3 分钟，值得等"
+      }
+    },
+    {
+      "caseId": "H06",
+      "category": "距离",
+      "description": "可以远一点，值得跑远去吃的",
+      "endpoint": "decide",
+      "payload": {
+        "userInput": "可以远一点，值得跑远去吃的"
+      },
+      "httpStatus": 200,
+      "elapsedMs": 1852.8,
+      "failures": [],
+      "mealIntent": {
+        "scene": "casual",
+        "cuisinePreference": [],
+        "budgetMax": null,
+        "budgetMin": null,
+        "budgetTarget": null,
+        "budgetRange": {
+          "min": null,
+          "max": null
+        },
+        "budgetIntent": "unknown",
+        "priceSensitivity": "medium",
+        "dietConstraints": [],
+        "avoidRisks": [],
+        "waitToleranceMinutes": null,
+        "diningTimingIntent": "unknown",
+        "timeFlexibility": "unknown",
+        "needsPlanB": true,
+        "semanticWarnings": [],
+        "distanceConcerned": false,
+        "distanceToleranceMinutes": 40,
+        "locationPreference": "no_preference"
+      },
+      "constraintProfile": {
+        "hardConstraints": [],
+        "strongPreferences": [
+          {
+            "type": "taste_first",
+            "value": true,
+            "reason": "味道是本次核心偏好"
+          },
+          {
+            "type": "stable_output",
+            "value": true,
+            "reason": "用户需要更省心、稳定、少踩雷的选择"
+          },
+          {
+            "type": "value_first",
+            "value": true,
+            "reason": "用户明确希望价格友好或性价比更稳"
+          }
+        ],
+        "softPreferences": []
+      },
+      "topRecommendation": {
+        "restaurantId": "r97",
+        "restaurantName": "江南轩",
+        "cuisine": "中餐-江浙菜",
+        "avgPrice": 70,
+        "distanceMinutes": 24,
+        "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 24,
+        "totalActionCostMinutes": 54,
+        "reason": "这家在你最在意的口味、稳定性方面表现突出，预计约 24 分钟到店，到店后可能还需等约 10 分钟，值得等"
+      }
+    },
+    {
+      "caseId": "H07",
+      "category": "距离",
+      "description": "地铁附近，湘菜，人均100以内",
+      "endpoint": "decide",
+      "payload": {
+        "userInput": "地铁附近，湘菜，人均100以内"
+      },
+      "httpStatus": 200,
+      "elapsedMs": 1958.4,
+      "failures": [],
+      "mealIntent": {
+        "scene": "casual",
+        "cuisinePreference": [
+          "中餐-湘菜"
+        ],
+        "budgetMax": 100,
+        "budgetMin": null,
+        "budgetTarget": null,
+        "budgetRange": {
+          "min": null,
+          "max": 100
+        },
+        "budgetIntent": "strict_limit",
+        "priceSensitivity": "high",
+        "dietConstraints": [],
+        "avoidRisks": [],
+        "waitToleranceMinutes": null,
+        "diningTimingIntent": "unknown",
+        "timeFlexibility": "unknown",
+        "needsPlanB": true,
+        "semanticWarnings": [
+          "当前 demo 数据对交通便利支持有限，系统仅作为弱偏好处理。"
+        ],
+        "distanceConcerned": true,
+        "distanceToleranceMinutes": 15,
+        "locationPreference": "subway_nearby"
+      },
+      "constraintProfile": {
+        "hardConstraints": [
+          {
+            "type": "cuisine_required",
+            "value": [
+              "中餐-湘菜"
+            ],
+            "reason": "用户明确指定想吃中餐-湘菜，菜系要求不能被评分高的非目标菜系覆盖",
+            "severity": "must"
+          },
+          {
+            "type": "budget_strict",
+            "value": 100,
+            "reason": "用户给出预算上限，需要优先守住人均 100",
+            "severity": "must"
+          },
+          {
+            "type": "distance_limit",
+            "value": 15,
+            "reason": "用户给出距离/到店时间上限 15 分钟",
+            "severity": "strong"
+          }
+        ],
+        "strongPreferences": [
+          {
+            "type": "value_first",
+            "value": true,
+            "reason": "用户明确希望价格友好或性价比更稳"
+          },
+          {
+            "type": "transport_convenient",
+            "value": true,
+            "reason": "用户希望交通更方便；当前 demo 仅作为弱偏好处理"
+          }
+        ],
+        "softPreferences": []
+      },
+      "topRecommendation": {
+        "restaurantId": "r162",
+        "restaurantName": "川巷食府",
+        "cuisine": "中餐-湘菜",
+        "avgPrice": 44,
+        "distanceMinutes": 9,
+        "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 9,
+        "totalActionCostMinutes": 39,
+        "reason": "这家在你最在意的性价比方面表现突出，预计约 9 分钟到店，到店后可能还需等约 10 分钟，值得等"
+      }
+    },
+    {
+      "caseId": "H08",
+      "category": "距离",
+      "description": "不远不近，大概20分钟走路能到就行",
+      "endpoint": "decide",
+      "payload": {
+        "userInput": "不远不近，大概20分钟走路能到就行"
+      },
+      "httpStatus": 200,
+      "elapsedMs": 1849.0,
+      "failures": [],
+      "mealIntent": {
+        "scene": "casual",
+        "cuisinePreference": [],
+        "budgetMax": null,
+        "budgetMin": null,
+        "budgetTarget": 20,
+        "budgetRange": {
+          "min": 16,
+          "max": 24
+        },
+        "budgetIntent": "target_around",
+        "priceSensitivity": "medium",
+        "dietConstraints": [],
+        "avoidRisks": [],
+        "waitToleranceMinutes": null,
+        "diningTimingIntent": "unknown",
+        "timeFlexibility": "unknown",
+        "needsPlanB": true,
+        "semanticWarnings": [],
+        "distanceConcerned": true,
+        "distanceToleranceMinutes": 20,
+        "locationPreference": "walking"
+      },
+      "constraintProfile": {
+        "hardConstraints": [
+          {
+            "type": "distance_limit",
+            "value": 20,
+            "reason": "用户给出距离/到店时间上限 20 分钟",
+            "severity": "strong"
+          }
+        ],
+        "strongPreferences": [
+          {
+            "type": "taste_first",
+            "value": true,
+            "reason": "味道是本次核心偏好"
+          },
+          {
+            "type": "budget_target",
+            "value": 20,
+            "reason": "用户给出目标价位，接近该价位更合适"
+          },
+          {
+            "type": "value_first",
+            "value": true,
+            "reason": "用户明确希望价格友好或性价比更稳"
+          }
+        ],
+        "softPreferences": []
+      },
+      "topRecommendation": {
+        "restaurantId": "r121",
+        "restaurantName": "苏堤本帮菜",
+        "cuisine": "中餐-江浙菜",
+        "avgPrice": 52,
+        "distanceMinutes": 8,
+        "feasibility": {}
+      },
+      "waitWorthAdvice": {
+        "worthWaiting": true,
+        "maxSuggestedWaitMinutes": 30,
+        "distanceMinutes": 8,
+        "totalActionCostMinutes": 38,
+        "reason": "这家在你最在意的性价比、口味方面表现突出，预计约 8 分钟到店，到店后可能还需等约 23 分钟，值得等"
       }
     }
   ]

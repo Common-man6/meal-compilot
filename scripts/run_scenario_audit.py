@@ -51,6 +51,19 @@ DEFAULT_TIMEOUT = int(os.environ.get("AUDIT_TIMEOUT", "45"))
 REPORT_MD = REPO_ROOT / "outputs" / "scenario_audit_report.md"
 REPORT_JSON = REPO_ROOT / "outputs" / "scenario_audit_raw.json"
 
+
+def _safe_write_text(path: Path, text: str) -> Path:
+    """Write report text; fall back to a timestamped path if the target is locked."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        path.write_text(text, encoding="utf-8")
+        return path
+    except PermissionError:
+        fallback = path.with_name(f"{path.stem}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{path.suffix}")
+        fallback.write_text(text, encoding="utf-8")
+        print(f"[WARN] Could not write {path}; wrote fallback report to {fallback}", file=sys.stderr)
+        return fallback
+
 PRICE_REASON_WORDS = ["性价比", "划算", "便宜", "价格友好", "预算合适", "人均更低"]
 PHOTO_REASON_WORDS = ["拍照", "出片", "打卡"]
 SERVICE_REASON_WORDS = ["服务"]
@@ -1250,10 +1263,14 @@ def run_audit(
     if write_report:
         REPORT_MD.parent.mkdir(parents=True, exist_ok=True)
         REPORT_JSON.parent.mkdir(parents=True, exist_ok=True)
-        REPORT_MD.write_text(_render_md_report(summary), encoding="utf-8")
-        REPORT_JSON.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+        written_md = _safe_write_text(REPORT_MD, _render_md_report_clean(summary))
+        written_json = _safe_write_text(REPORT_JSON, json.dumps(summary, ensure_ascii=False, indent=2))
+        summary["reportPaths"] = {
+            "markdown": str(written_md),
+            "json": str(written_json),
+        }
         if verbose:
-            print(f"\nReport written to:\n  {REPORT_MD}\n  {REPORT_JSON}")
+            print(f"\nReport written to:\n  {written_md}\n  {written_json}")
 
     return summary
 
@@ -1369,6 +1386,93 @@ def _render_md_report(summary: dict) -> str:
 #  CLI entry point
 # ══════════════════════════════════════════════════════════════
 
+def _render_md_report_clean(summary: dict) -> str:
+    lines = [
+        "# Scenario Audit Report",
+        "",
+        f"- Generated at: {summary['auditTimestamp']}",
+        f"- Target service: `{summary['baseUrl']}`",
+        "- Scope: black-box HTTP audit; no business code is modified.",
+        "",
+        "## Summary",
+        "",
+        "| Metric | Value |",
+        "| --- | ---: |",
+        f"| Total cases | {summary['totalCases']} |",
+        f"| Invariant checks | {summary['totalInvariantChecks']} |",
+        f"| Passed cases | {summary['passedCases']} |",
+        f"| Failed cases | {summary['failedCases']} |",
+        f"| Elapsed | {summary['totalElapsedSeconds']}s |",
+        f"| Pass rate | {summary['passedCases']}/{summary['totalCases']} ({100*summary['passedCases']/max(summary['totalCases'],1):.1f}%) |",
+        "",
+        "## Category Breakdown",
+        "",
+        "| Category | Total | Passed | Failed | Pass Rate |",
+        "| --- | ---: | ---: | ---: | ---: |",
+    ]
+
+    for cat, data in summary["byCategory"].items():
+        rate = 100 * data["passed"] / max(data["total"], 1)
+        lines.append(f"| {cat} | {data['total']} | {data['passed']} | {data['failed']} | {rate:.0f}% |")
+
+    lines.extend(["", "## Failure Priority Breakdown", ""])
+    for priority in ["P0", "P1", "P2"]:
+        lines.append(f"- **{priority}**: {summary['failuresByPriority'].get(priority, 0)}")
+
+    failed_results = [r for r in summary["results"] if r["failures"]]
+    if failed_results:
+        lines.extend(["", "## Failed Cases", ""])
+        for item in failed_results:
+            lines.append(f"### {item['caseId']} - {item['category']}")
+            lines.append("")
+            lines.append(f"- Description: {item['description']}")
+            lines.append(f"- Endpoint: `/api/{item['endpoint']}`")
+            lines.append(f"- HTTP status: {item['httpStatus']}")
+            lines.append(f"- Elapsed: {item['elapsedMs']:.0f}ms")
+            payload_str = json.dumps(item["payload"], ensure_ascii=False)
+            if len(payload_str) > 300:
+                payload_str = payload_str[:300] + "..."
+            lines.append(f"- Request: `{payload_str}`")
+            lines.append(f"- mealIntent: `{json.dumps(item['mealIntent'], ensure_ascii=False)}`")
+            profile_str = json.dumps(item["constraintProfile"], ensure_ascii=False)
+            if len(profile_str) > 800:
+                profile_str = profile_str[:800] + "..."
+            lines.append(f"- constraintProfile: `{profile_str}`")
+            lines.append(f"- topRecommendation: `{json.dumps(item['topRecommendation'], ensure_ascii=False)}`")
+            lines.append("- Failed invariants:")
+            for failure in item["failures"]:
+                lines.append(f"  - `{failure['invariant']}` [{failure['priority']}]: {failure['message']}")
+                lines.append(f"    - Likely files: {failure['likelyFiles']}")
+            lines.append("")
+
+    passed_results = [r for r in summary["results"] if not r["failures"]]
+    if passed_results:
+        lines.extend(["", "## Passed Cases", ""])
+        for item in passed_results:
+            lines.append(
+                f"- {item['caseId']} - {item['category']} - {item['description']} ({item['elapsedMs']:.0f}ms)"
+            )
+
+    lines.extend([
+        "",
+        "## Audit Boundary",
+        "",
+        "- This audit only calls the HTTP API.",
+        "- It does not modify `services/`, `app.py`, data files, API contracts, scoring, ranking, Plan B, or Replan logic.",
+        "- All data is synthetic and does not represent real consumer advice.",
+        "- Failed cases should be investigated separately.",
+        "",
+        "## How to Run",
+        "",
+        "```bash",
+        "python -m uvicorn app:app --host 127.0.0.1 --port 8001",
+        "python scripts/run_scenario_audit.py",
+        "```",
+        "",
+    ])
+    return "\n".join(lines)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Black-box semantic scenario audit for Meal Decision Copilot",
@@ -1440,14 +1544,15 @@ def main() -> None:
             if count:
                 print(f"  {p} 失败: {count}")
     print(f"  耗时: {data['totalElapsedSeconds']}s")
-    print(f"  报告: {REPORT_MD}")
-    print(f"  原始数据: {REPORT_JSON}")
+    report_paths = data.get("reportPaths", {})
+    print(f"  报告: {report_paths.get('markdown', str(REPORT_MD))}")
+    print(f"  原始数据: {report_paths.get('json', str(REPORT_JSON))}")
     print("=" * 60)
 
     # Exit with non-zero if any P0 failures
     p0_count = data["failuresByPriority"].get("P0", 0)
     if p0_count > 0:
-        print(f"\n⚠️  存在 {p0_count} 个 P0 级别失败，请检查报告！")
+        print(f"\n[WARN] 存在 {p0_count} 个 P0 级别失败，请检查报告。")
         sys.exit(1)
 
 

@@ -3,12 +3,26 @@
 # python scripts/run_manual_semantic_check.py
 
 import json
+import sys
 import urllib.request
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 
 BASE_URL = "http://localhost:8001"
+
+
+def safe_write_text(path: Path, text: str) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        path.write_text(text, encoding="utf-8")
+        return path
+    except PermissionError:
+        fallback = path.with_name(f"{path.stem}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{path.suffix}")
+        fallback.write_text(text, encoding="utf-8")
+        print(f"[WARN] Could not write {path}; wrote fallback report to {fallback}", file=sys.stderr)
+        return fallback
 
 
 def post_json(path: str, payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -393,12 +407,12 @@ def write_report(results: List[Dict[str, Any]]) -> None:
             lines.append(jdump(r["constraintProfile"]))
             lines.append("\n```\n")
 
-    md_path.write_text("".join(lines), encoding="utf-8")
-    json_path.write_text(jdump(results), encoding="utf-8")
+    written_md = safe_write_text(md_path, "".join(lines))
+    written_json = safe_write_text(json_path, jdump(results))
 
     print(f"\nDone.")
-    print(f"Markdown report: {md_path}")
-    print(f"Raw JSON: {json_path}")
+    print(f"Markdown report: {written_md}")
+    print(f"Raw JSON: {written_json}")
 
 
 def main() -> None:

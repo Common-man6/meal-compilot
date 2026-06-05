@@ -1,195 +1,156 @@
-# 饭局决策 Copilot
+# Meal Decision Copilot
 
-> **平台评分告诉你"大家觉得怎样"；饭局决策 Copilot 告诉你"这顿饭该不该选、最多等多久、什么时候换"。**
+> A FastAPI-based AI application for meal decision making: platform-score correction, multi-constraint ranking, Plan B, and Replan.
 
-## 核心表达
+Meal Decision Copilot is **not another restaurant recommender**. A normal restaurant ranking answers "which shop has the highest platform score"; this project answers:
 
-| 平台评分榜 | 饭局决策榜 |
-|-----------|-----------|
-| 评分最高 = 大众平均体验最好 | 决策排序 = 本次饭局是否适合你 |
-| 高分店可能排队久、价格高、不适合约会 | 高分但本次不优先，有明确理由 |
-| 中分店口味扎实但不吸引眼球 | 分数不最高但更适合本次饭局 |
-| 不解释为什么重排 | 解释为什么平台第一被降权 |
-| 没有后续行动 | 等待阈值 → 到店成本 → Plan B → 点菜建议 |
+- Where should we go for this specific meal?
+- Why is this better than the platform top-ranked shop?
+- What trade-offs are we accepting?
+- How long is it worth waiting?
+- What should we order?
+- What is the fallback if the first plan fails?
 
-**核心原则：少讲分数，多讲取舍；少讲推荐，多讲拍板。**
+The system uses an LLM only for bounded tasks: intent parsing, Replan change understanding, and explanation generation. The final ranking is produced by a reproducible constraint and scoring workflow, not by an LLM directly choosing a restaurant.
 
-## 在线 Demo
+Current data is synthetic demo data. It does not use real Meituan/Dianping merchant data, does not scrape real reviews, does not predict real queues, and does not represent real consumer advice.
 
-**http://47.93.46.60:8001/**
+## Core Positioning
 
-部署在云服务器上的完整演示，可直接体验前端页面和决策流程。
-
-> 当前公网 Demo 为**安全演示模式**：默认使用规则解析 + 约束引擎 + 可解释评分链路运行，不暴露真实 LLM API Key。项目代码支持通过 `.env` 接入 OpenAI-compatible LLM 服务作为自然语言理解增强，但 LLM 不直接决定最终排名。
-
-## CatPaw 使用说明
-
-本项目在开发和调试过程中使用 **CatPaw**（AI 编程助手）辅助完成，具体参与如下：
-
-- **Python/FastAPI 后端逻辑迭代**：约束引擎、评分排序、等待建议、Plan B、Replan 二次决策等核心链路的代码编写与调试
-- **约束与决策链路调试**：多约束冲突、菜系硬约束、预算/距离/等待等场景的边界问题排查
-- **前端 static Demo 页面重构**：从初始简单页面到杂志级 AI 拍板看板的 UI 迭代和交互优化
-- **scenario audit / data quality 等检查脚本完善**：语义场景审计、数据质量检查、验收不变量测试等
-- **部署和文档收束**：README、API 契约、提交摘要、部署清单等文档整理
-
-CatPaw 不是自动完成全部项目——产品定位、决策算法设计、数据构造和最终验收均由人工主导完成。AI 辅助加速了代码实现和调试迭代，但核心决策逻辑和产品质量由开发者负责。
-
-## 项目简介
-
-这是一个面向本地生活餐饮场景的多约束决策 Copilot。
-
-项目最初想解决的问题是：平台评分只能告诉用户"大家总体觉得怎样"，但真实吃饭前，用户更需要知道"这家店是否适合我这顿饭"。有些高分店环境好、出片强，却未必适合味道优先的人；有些中分店可能被服务、排队或位置拖低评分，但菜品稳定，反而更适合只想吃好吃的人。
-
-因此，它不是普通餐厅推荐系统。普通推荐回答"哪家评分高"，本项目回答"这顿饭该去哪家、为什么不是平台第一、值不值得等、点什么菜、现场满了怎么办"。
-
-围绕一次具体饭局，系统综合用户需求、平台评分、等待时间、距离、预算、同行人偏好、菜品建议和 Plan B，输出可执行的决策建议。
-
-**⚠️ 合成数据边界**：当前 Demo 使用**合成虚构餐厅数据**（约 235 家），不包含真实商家数据、不爬取平台评论、不代表真实消费建议。真实落地需要接入平台授权数据。
-
-## 为什么不是再做一个餐厅榜单
-
-真实吃饭前，用户并不只是想看更多餐厅信息，而是想减少纠结和后悔。一次饭局里，味道、预算、等待、距离、同行人忌口、拍照需求和 Plan B 往往同时存在，单一评分很难直接给出答案。
-
-饭局决策 Copilot 的目标不是替代平台评分，而是在评分之上补一层"本次饭局决策"：看清哪些是硬约束，哪些是偏好，哪些可以牺牲，然后给出一个可执行的拍板建议。
-
-| 普通推荐 | 饭局决策 Copilot |
-|---------|-----------------|
-| 平台评分 = 大众平均体验 | 决策排序 = 本次饭局是否适合 |
-| 评分最高的就是推荐的 | 平台第一不一定适合当前饭局 |
-| 给一个榜单 | 给一个拍板 + 理由 + 行动链路 |
-| 不解释为什么重排 | 解释为什么平台第一被降权 |
-| 没有后续行动 | 等待阈值 → Plan B → 点菜建议 |
-
-核心原则：**少讲分数，多讲取舍；少讲推荐，多讲拍板。**
-
-## 核心功能
-
-- **自然语言饭局需求输入** — 说一句话，系统自动提取场景、预算、口味、饮食限制等约束
-- **多约束解析与排序** — 硬约束不能被高评分压过去，菜系/饮食限制/预算红线优先保障
-- **平台榜 vs 决策榜** — 并排对比，直观展示为什么平台第一不是本次首选
-- **最终拍板 finalDecision** — 斩钉截铁推荐一家，附关键理由和最大风险
-- **等待建议 waitWorthAdvice** — 判断值不值得等，给出等待阈值和行动成本
-- **点菜建议 dishAdvice** — 推荐菜、避雷菜、预算组合、饮食约束复核
-- **Plan B 兜底方案** — 有触发条件的备选，不是简单备选，而是风险兜底策略
-- **行动执行链路** — 从出发到 Plan B 切换，完整预设行动步骤
-- **证据卡片 evidenceCards** — 选它的理由、要注意的风险、等位和预算情况
-- **Top5 重排证据** — 展开查看完整排名变化和调权说明
-- **评委模式** — AI 解释、决策复核、反事实分析、Agent 执行过程
-- **Replan 二次决策** — 计划变化时重新拍板，不是开放式聊天，而是结构化重规划
-- **轻量反馈记忆** — 用餐后反馈准不准，浏览器本地记录偏好，下次决策可作为弱参考（localStorage，无需登录）
-
-## 页面展示流程
-
-1. 在左侧输入这顿饭的需求（或点击快速场景模板）
-2. 点击「让 Copilot 拍板」
-3. 查看右侧主决策卡片：本次拍板去哪家、关键理由、最大风险、Plan B
-4. 查看「为什么不选平台第一」：两侧对比 + Top5 重排证据
-5. 查看行动执行链路：出发 → 等待阈值 → 风险红线 → Plan B 切换
-6. 查看点菜小票和用餐反馈
-
-## 技术架构
-
-```
-Backend:  Python + FastAPI
-Frontend: HTML + Tailwind CSS + Vanilla JS
-Data:     合成餐厅数据（约 235 家虚构餐厅）
-LLM:      可选增强自然语言饭局需求理解；公网 Demo 默认安全规则模式，避免暴露 API Key
-Deploy:   云服务器部署
+```text
+User input
+-> mealIntent
+-> constraintProfile
+-> scoped candidate set
+-> weightProfile
+-> scoring / ranking
+-> decision review
+-> finalDecision / waitWorthAdvice / dishAdvice / Plan B
+-> Replan when the situation changes
 ```
 
-核心链路：
+The product goal is to turn "I do not know where to eat" into an executable decision:
 
+- `finalDecision`: the final pick and why
+- `waitWorthAdvice`: whether it is worth waiting and the maximum suggested wait
+- `distance cost`: approximate distance and arrival-cost reasoning from synthetic fields
+- `dishAdvice`: recommended dishes, risky dishes, and budget-aware ordering notes
+- `Plan B`: a fallback that keeps important constraints when the first plan fails
+- `Replan`: structured re-decision after changes such as "one more person does not eat spicy food" or "the current shop is full"
+
+## What Makes It AI-Application-Oriented
+
+- **Structured context engineering**: natural language is normalized into `mealIntent`, `constraintProfile`, `candidateSetScope`, and Replan operations.
+- **Agentic workflow**: the backend orchestrates intent parsing, constraint checking, scoring, review, Plan B generation, explanation, and Replan as a tool-chain style workflow.
+- **Bounded LLM usage**: the LLM improves understanding and explanation, while deterministic modules own hard constraints and final ranking.
+- **Explainable decision output**: the response exposes platform ranking, decision ranking, ranking-change reasons, evidence cards, and constraint satisfaction.
+- **Synthetic evaluation boundary**: ranking evaluation and label-leakage checks are included, but all reported metrics are synthetic proxy checks, not real business outcomes.
+
+## Feature Overview
+
+| Area | Capability |
+| --- | --- |
+| Backend API | FastAPI endpoints for decision, Replan, diagnose, health, and tags |
+| Intent parsing | Rule-first parsing with optional LLM enhancement and fallback |
+| Constraint engine | Budget, cuisine, diet, wait, distance, group preference, and scene constraints |
+| Ranking | Platform ranking vs decision ranking under the current meal context |
+| Review layer | Hard-constraint review and constraint satisfaction summary |
+| Plan B | Fallback plan with trigger conditions and trade-offs |
+| Replan | Structured update after situation changes |
+| Evidence | Explanation-only synthetic review evidence retrieval |
+| Evaluation | Scenario audit, manual semantic check, data quality check, proxy ranking evaluation, label-leakage check |
+
+## API Endpoints
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/health` | Simple health check |
+| `GET` | `/api/health` | Detailed health check |
+| `GET` | `/api/tags` | Tag configuration |
+| `POST` | `/api/decide` | Main meal decision |
+| `POST` | `/api/replan` | Replan after a change |
+| `POST` | `/api/diagnose` | Single-restaurant fit diagnosis |
+
+The generated OpenAPI docs are available at:
+
+```text
+http://localhost:8001/docs
 ```
-用户输入 → 意图解析 → 约束分层 → 可行性检查 → 候选集 → 动态权重 → 评分排序
-→ 最终拍板 → 等待建议 / 点菜建议 / Plan B / 证据卡片
-```
 
-LLM 不直接拍脑袋推荐餐厅。无论是否启用 LLM，最终 ranking 都由 `constraintProfile`、候选可行性检查、等待/预算/距离/偏好等结构化信号和 scorer 共同完成；平台评分榜代表大众平均体验，决策榜代表本次饭局约束下的综合适配。
+## Local Setup
 
-## 本地运行
-
-> **Python 版本要求：3.11+（推荐 3.13）**
-> 项目使用了 `dict[str, str]` 等新式类型注解语法，Python 3.10 及以下会报语法错误。
+Recommended Python version: **Python 3.11+**.
 
 ```bash
-# 创建虚拟环境（需要 Python 3.11+）
-python3.13 -m venv .venv   # 或 python3.11，取决于你的安装
-# Windows
+python -m venv .venv
 .venv\Scripts\activate
-# macOS / Linux
-source .venv/bin/activate
-
-# 安装依赖
 pip install -r requirements.txt
-
-# 配置环境变量（可选，不配置则使用规则模式）
-cp .env.example .env
-# 编辑 .env 填入 LLM API Key（如果需要 LLM 模式）
-
-# 启动服务
 python -m uvicorn app:app --host 0.0.0.0 --port 8001
 ```
 
-访问 http://localhost:8001/
+Open:
 
-## API 接口
+```text
+http://localhost:8001/
+```
 
-| Method | Path | 说明 |
-|--------|------|------|
-| GET | `/` | 前端页面 |
-| GET | `/api/health` | 健康检查 |
-| GET | `/api/tags` | 标签配置 |
-| POST | `/api/decide` | 主决策接口 |
-| POST | `/api/replan` | 二次决策接口 |
-| POST | `/api/diagnose` | 单店适配体检 |
+LLM configuration is optional. Without an API key, the project runs in rule/fallback mode.
 
-**POST /api/decide** — 输入用户饭局需求、预算、偏好等，输出最终决策、等待建议、点菜建议、Plan B、证据卡片、排名对比等完整结果。
+```bash
+copy .env.example .env
+```
 
-**POST /api/replan** — 输入变化内容（如"多了一个不吃辣的人"），系统合并原意图后重新决策。
+Do not commit `.env` or real API keys.
 
-接口文档：http://localhost:8001/docs
+## Verification Commands
 
-## 数据说明
+```bash
+python -m pytest tests/ -q
+python scripts/check_data_quality.py
+python scripts/run_manual_semantic_check.py
+python scripts/run_scenario_audit.py
+python scripts/check_runtime_label_leakage.py
+python scripts/evaluate_decision_ranking.py
+```
 
-当前版本使用**合成虚构餐厅数据**（约 235 家），用于验证决策流程、多约束重排和产品交互。
+`run_scenario_audit.py` requires the local API service to be running at `http://localhost:8001`.
 
-- 不包含真实美团/大众点评商家数据
-- 不爬取真实平台评论
-- 不接入真实平台内部评论、排队、订单或用户数据
-- 不代表真实消费建议
-- 不声称能预测真实等待、排队或刷评情况
+Recent local verification:
 
-真实落地时需要接入平台授权的商家信息、评论、菜单、排队状态、地理位置和用户反馈等数据。
+- `pytest`: 736 passed
+- `check_data_quality.py`: hard errors 0
+- `runtime_label_leakage`: high-risk direct reads 0
+- `decision_ranking_proxy_eval`: synthetic proxy evaluation only
 
-## 项目亮点
+## Data Boundary
 
-- **从"推荐餐厅"升级为"饭局决策"** — 不是给榜单，而是给拍板
-- **平台榜与决策榜对比** — 直观展示为什么重排，为什么平台第一不适合
-- **多约束硬保障** — 菜系、饮食限制、预算红线不能被评分压过去
-- **可解释推荐** — 每次推荐都有关键理由、最大风险和调权说明
-- **行动链路 + Plan B** — 从出发到备选切换，完整行动预设
-- **点菜建议小票** — 推荐菜、避雷菜、预算组合、饮食约束复核
-- **轻量反馈记忆** — 当前为前端 localStorage 级别的 Demo 个性化，不是后端真实用户画像系统
+This repository uses synthetic restaurant data for demo and testing.
 
-## 后续规划
+It does **not**:
 
-- 接入真实商家、评论、排队数据
-- 扩展为账号体系和服务端长期用户画像
-- 更稳定的 LLM 约束解析（减少 fallback）
-- 移动端体验优化
-- 可对接 NoCode 或本地生活平台（当前主要展示路径为公网 Web Demo + FastAPI 后端；开发过程使用 CatPaw 辅助，详见上方 CatPaw 使用说明）
+- use real Meituan or Dianping merchant data
+- scrape real platform reviews
+- predict real queue time or real waiting status
+- identify real fake-review merchants
+- claim real users, online traffic, or business impact
+- provide real consumer advice
 
-## 安全与配置
+Real production use would require authorized merchant data, review data, menu data, queue state, location data, user consent, monitoring, logging, and compliance review.
 
-- **不要提交 `.env` 文件**，使用 `.env.example` 作为配置模板
-- **不要提交真实 API Key**
-- `LLM_ENABLE=false` 时系统完全使用规则模式，不需要任何 API Key
-- 公网 Demo 可保持 `LLM_ENABLE=false` 的安全规则模式；如需展示 LLM 增强，可在服务器私有 `.env` 中配置 `LLM_ENABLE=true`、`LLM_MODE=intent_only` 和对应模型服务 Key
+## Resume-Safe Project Description
 
-## 文档导航
+**Meal Decision Copilot: Multi-constraint AI decision workflow for meal planning**
 
-- [API 字段契约](nocode_api_contract.md)
-- [MealIntent 语义契约](docs/intent_semantic_contract.md)
-- [合成数据质量报告](docs/data_quality_report.md)
-- [Demo 演示脚本](docs/demo_script.md)
-- [Agent 设计文档](docs/agent_design.md)
+Built a FastAPI-based AI application that converts natural-language meal needs into structured context, applies hard/soft constraints, ranks candidate restaurants with a reproducible scoring workflow, and returns final decision, wait advice, dish advice, Plan B, and Replan results. LLMs are used for bounded intent/explanation tasks, while final ranking is controlled by deterministic constraint and scoring modules.
+
+## Documentation
+
+- [JD alignment](docs/jd_alignment.md)
+- [Interview guide](docs/interview_guide.md)
+- [Failure cases and boundaries](docs/failure_cases.md)
+- [Final checklist](docs/final_checklist.md)
+- [Submission summary](docs/submission_summary.md)
+- [Evidence and evaluation layer](docs/evidence_and_evaluation.md)
+- [Agent design](docs/agent_design.md)
+- [Deployment checklist](docs/deploy_checklist.md)
+- [API contract](nocode_api_contract.md)
